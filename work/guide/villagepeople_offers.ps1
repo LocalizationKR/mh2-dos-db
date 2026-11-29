@@ -111,7 +111,7 @@ A '<p class="note">사람 이름을 누르면 그 사람의 <b>고정 의뢰</b>
 $order = @(); foreach ($kd in 0, 1, 2) { for ($i = 0; $i -lt 14; $i++) { if ($vNpc[$i].Kind -eq $kd) { $order += $i } } }
 A '<div class="ptabs">'
 foreach ($kd in 0, 1, 2) { A "<div class=""pgrp""><span class=""pk"">$($kindName[$kd])</span>"; foreach ($i in $order | Where-Object { $vNpc[$_].Kind -eq $kd }) { A "<button type=""button"" class=""$((LvC $people[$i]).Trim())"" data-p=""p$i"">$(Esc $people[$i])</button>" }; A '</div>' }
-A '<div class="pgrp"><span class="pk">기타</span><button type="button" data-p="p14">행상 할머니</button></div></div>'
+A '<div class="pgrp"><span class="pk">기타</span><button type="button" data-p="p14">행상 할머니</button><button type="button" data-p="p15">발굴 마니아 (갱도)</button></div></div>'
 
 function FixedTable([string]$who) {
   $rows = $fixed[$who]; if (-not $rows) { return '<p class="note">고정 의뢰 없음.</p>' }
@@ -140,6 +140,18 @@ for ($i = 0; $i -lt 14; $i++) { $n = $vNpc[$i]; $pw = $people[$i]
   A '</section>' }
 A '<section class="person" id="p14" hidden><h3>행상 할머니 <span class="sub">기타</span></h3><h4>고정 의뢰</h4>'
 A (FixedTable '행상 할머니'); A '<p class="note">반복 의뢰는 없습니다.</p></section>'
+# 갱도: 마을 의뢰와 관계없음. 발굴 마니아에게 곡괭이를 맡기고 퀘스트를 다녀온 캔 횟수로 LV이 오른다
+# (mh2-decomp mine_model_objects.c Mine_Dig, village_records.c Village_QuestTick, place_info.c: 화면 LV = 내부 단계 / 3 + 1)
+$mb = @(); for ($k = 0; $k -lt 8; $k++) { $mb += [BitConverter]::ToInt16($ov3, 0x7DBF40 - 0x6AF200 + 2 * $k) }
+if (($mb -join ',') -ne '7,8,10,10,10,15,15,15') { throw "mine bonus table changed: $($mb -join ',')" }
+$mLv2 = $mb[0] + $mb[1] + $mb[2]; $mLv3 = $mLv2 + $mb[3] + $mb[4] + $mb[5]; $mTop = $mLv3 + $mb[6] + $mb[7]
+A '<section class="person" id="p15" hidden><h3>발굴 마니아 <span class="sub">기타 ・ 갱도</span></h3>'
+A '<p><b class="redb">갱도 LV은 마을 의뢰・친밀도와 관계없습니다.</b> 갱도의 발굴 마니아에게 곡괭이를 맡기고 퀘스트를 다녀오면(리타이어 제외) 캔 횟수가 쌓이고, 쌓인 횟수로 LV이 오릅니다. 한 번 맡기면 퀘스트 1번 다녀오는 동안 캡니다.</p>'
+A '<h4>곡괭이별 한 번에 캐는 횟수</h4><div class="xw"><table class="rp"><tr><th>곡괭이</th><th>캐는 횟수</th></tr>'
+A ("<tr><td>{0}</td><td>1~2번</td></tr><tr><td>{1}</td><td>1~4번</td></tr><tr><td>{2}</td><td>2~6번</td></tr></table></div>" -f (VItem 150), (VItem 151), (VItem 152))
+A '<h4>갱도 LV에 필요한 누적 캔 횟수</h4><div class="xw"><table class="rp"><tr><th>갱도 LV</th><th>누적 캔 횟수</th></tr>'
+A ("<tr><td>LV1 → <span class=""lvup"">LV2</span></td><td>{0}번</td></tr><tr><td>LV2 → <span class=""lvup"">LV3</span></td><td>{1}번</td></tr><tr><td>LV3 (최고)</td><td>{2}번에서 더 오르지 않음</td></tr></table></div>" -f $mLv2, $mLv3, $mTop)
+A '<p class="note">캐 오는 아이템은 맡긴 곡괭이 종류에 따라 정해집니다. 곡괭이G를 쓰면 가장 빨리 오릅니다.</p></section>'
 A @'
 <script>
 (function(){ var bs=document.querySelectorAll('.ptabs button'), ps=document.querySelectorAll('section.person');
