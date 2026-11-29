@@ -121,7 +121,6 @@ details.ref { margin-top:32px } details.ref > summary { cursor:pointer; font-siz
 <header class="top"><div class="wrap"><a class="logo" href="index.html">몬스터헌터2 (DOS) DB</a><nav><a href="index.html">홈</a><a href="weapons.html">무기</a><a href="armor.html">방어구</a><a href="armor-skills.html">스킬</a><a href="items.html">아이템</a><a href="bestiary.html">몬스터</a><a href="quests.html">퀘스트</a><a href="maps.html">맵</a><a href="meals.html">식사</a><a href="miscellany.html">기타</a><a href="villagepeople.html" class="on">⭐마을의뢰⭐</a><a href="simulator.html">장비 시뮬</a></nav></div></header>
 <main>
 <h1>마을 사람과의 교류</h1>
-<ul class="sum"><li>의뢰를 끝내면 친밀도가 오른다</li><li>친밀도가 쌓이면 선물・식사 초대</li><li>고정 의뢰로 주점・공방・항구 LV업</li></ul>
 '@
 # 효율: 1개당 친밀도(요구 수 단계 중 가장 좋은 값). 상위 15%에 ⭐
 $eff = @{}; $bestTier = @{}; foreach ($k in $req.Keys) { $best = 0.0; foreach ($t in $req[$k].tiers) { $c = [double](($t[0] -replace '[^0-9]', '')); $pt = [double](($t[1] -replace '[^0-9]', '')); if ($c -gt 0 -and $pt / $c -gt $best) { $best = $pt / $c; $bestTier[$k] = "$($t[0]) → $($t[1])" } }; $eff[$k] = $best }
