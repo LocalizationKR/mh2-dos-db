@@ -108,7 +108,7 @@ foreach ($g in @(@('공방 할머니', 0, '공방', '공방'), @('조선소 대�
   $fixed[$g[0]] = $rows }
 
 A '<h2>마을 사람별 의뢰</h2>'
-A '<p class="note">사람 이름을 누르면 그 사람의 <b>고정 의뢰</b>(순서대로 한 번씩)와 <b>반복 의뢰</b>(무작위, 계속 나옴)가 나옵니다. <span class="lvnpc"><b>초록 이름</b></span>은 주점・공방・항구 LV을 올려 주는 사람입니다.</p>'
+A '<p class="note"><span class="lvnpc"><b>초록 이름</b></span>은 주점・공방・항구 LV을 올려 주는 NPC입니다.</p>'
 $order = @(); foreach ($kd in 0, 1, 2) { for ($i = 0; $i -lt 14; $i++) { if ($vNpc[$i].Kind -eq $kd) { $order += $i } } }
 A '<div class="ptabs">'
 foreach ($kd in 0, 1, 2) { A "<div class=""pgrp""><span class=""pk"">$($kindName[$kd])</span>"; foreach ($i in $order | Where-Object { $vNpc[$_].Kind -eq $kd }) { A "<button type=""button"" class=""$((LvC $people[$i]).Trim())"" data-p=""p$i"">$(Esc $people[$i])</button>" }; A '</div>' }
