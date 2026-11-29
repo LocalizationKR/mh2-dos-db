@@ -87,7 +87,7 @@ h2.why { color:var(--red); font-weight:700 } .whybox, .whybox b { color:var(--in
 ol.tips { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px 14px 8px 34px } ol.tips > li { margin:8px 0 } ol.best { margin:6px 0; padding-left:22px } ol.best li { margin:2px 0 }
 footer { margin-top:40px; color:var(--sub) }
 :root { --grn:#1f7a3a } :root[data-theme="dark"] { --grn:#6fd08c }
-.lvup { color:var(--grn); font-weight:700 } .who { font-weight:700 } .pt { color:var(--sub); white-space:nowrap }
+.lvup { color:var(--grn); font-weight:700 } .lvnpc { color:var(--grn) } .ptabs button.lvnpc { color:var(--grn); border-color:var(--grn) } .ptabs button.lvnpc.on { background:var(--grn); border-color:var(--grn); color:var(--bg) } .who { font-weight:700 } .pt { color:var(--sub); white-space:nowrap }
 .late { display:inline-block; font-size:11px; line-height:1.4; padding:0 6px; border-radius:9px; color:var(--acc); border:1px solid var(--acc); vertical-align:1px }
 ol.story { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px 14px 8px 34px } ol.story > li { margin:6px 0 } ol.story > li.sub2 { list-style:none; margin-left:-4px; color:var(--sub); font-size:13px }
 .ptabs { display:flex; flex-direction:column; gap:6px; margin:8px 0 12px } .pgrp { display:flex; flex-wrap:wrap; gap:6px; align-items:center } .pk { width:84px; color:var(--sub); font-size:13px }

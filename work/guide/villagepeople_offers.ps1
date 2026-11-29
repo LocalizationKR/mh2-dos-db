@@ -17,7 +17,9 @@ function VItem([int]$id) { $n = VName $id; $i = $vLink[$n]; if ($i) { "<a class=
 function VWants($st) { ($st.Wants | ForEach-Object { "$(VItem $_.Item) ×$($_.Count)" }) -join ', ' }
 function S([int]$i) { "「$(Esc (VTitle $vSt[$i].Title))」" }
 function Lv([string]$s) { "<span class=""lvup"">$s</span>" }
-function Who([string]$s) { "<span class=""who"">$s</span>" }
+$lvNpc = @("촌장", "공방 할머니", "조선소 대장")   # 주점・공방・항구 LV을 올리는 의뢰를 주는 사람(초록 이름)
+function LvC([string]$s) { if ($lvNpc -contains $s) { " lvnpc" } else { "" } }
+function Who([string]$s) { "<span class=""who$(LvC $s)"">$s</span>" }
 
 $kindName = '일반', '공방 관계자', '항구 관계자'
 $people = '촌장', '교관', '라이벌 헌터', '잡화고양이', '용인족 언니', '수행 중인 여자 헌터', '공방 할머니', '공방 둘째 제자', '공방 새 제자', '공방 수제자', '조선소 대장', '조합점 주인', '도구점 주인', '식재료 상인'
@@ -70,10 +72,10 @@ foreach ($g in @(@('공방 할머니', 0, '공방', '공방'), @('조선소 대�
   $fixed[$g[0]] = $rows }
 
 A '<h2>마을 사람별 의뢰</h2>'
-A '<p class="note">사람 이름을 누르면 그 사람의 <b>고정 의뢰</b>(순서대로 한 번씩)와 <b>반복 의뢰</b>(무작위, 계속 나옴)가 나옵니다.</p>'
+A '<p class="note">사람 이름을 누르면 그 사람의 <b>고정 의뢰</b>(순서대로 한 번씩)와 <b>반복 의뢰</b>(무작위, 계속 나옴)가 나옵니다. <span class="lvnpc"><b>초록 이름</b></span>은 주점・공방・항구 LV을 올려 주는 사람입니다.</p>'
 $order = @(); foreach ($kd in 0, 1, 2) { for ($i = 0; $i -lt 14; $i++) { if ($vNpc[$i].Kind -eq $kd) { $order += $i } } }
 A '<div class="ptabs">'
-foreach ($kd in 0, 1, 2) { A "<div class=""pgrp""><span class=""pk"">$($kindName[$kd])</span>"; foreach ($i in $order | Where-Object { $vNpc[$_].Kind -eq $kd }) { A "<button type=""button"" data-p=""p$i"">$(Esc $people[$i])</button>" }; A '</div>' }
+foreach ($kd in 0, 1, 2) { A "<div class=""pgrp""><span class=""pk"">$($kindName[$kd])</span>"; foreach ($i in $order | Where-Object { $vNpc[$_].Kind -eq $kd }) { A "<button type=""button"" class=""$((LvC $people[$i]).Trim())"" data-p=""p$i"">$(Esc $people[$i])</button>" }; A '</div>' }
 A '<div class="pgrp"><span class="pk">기타</span><button type="button" data-p="p14">행상 할머니</button></div></div>'
 
 function FixedTable([string]$who) {
@@ -94,7 +96,7 @@ function RepTable($early, $late) {
 
 for ($i = 0; $i -lt 14; $i++) { $n = $vNpc[$i]; $pw = $people[$i]
   $early = @($n.Defs[0], $n.Defs[1] | Select-Object -Unique); $late = @($n.Defs[2], $n.Defs[3] | Select-Object -Unique | Where-Object { $early -notcontains $_ })
-  A "<section class=""person"" id=""p$i"" hidden><h3>$(Esc $pw) <span class=""sub"">$($kindName[$n.Kind])</span></h3>"
+  A "<section class=""person"" id=""p$i"" hidden><h3><span class=""$((LvC $pw).Trim())"">$(Esc $pw)</span> <span class=""sub"">$($kindName[$n.Kind])</span></h3>"
   A '<h4>고정 의뢰 (순서대로 한 번씩)</h4>'; A (FixedTable $pw)
   A '<h4>반복 의뢰 (무작위, 끝 없음)</h4>'
   A '<p class="note">아래 목록에서 아이템 <b>1~3종</b>이 무작위로 뽑히고, 아이템마다 두 요구 수 중 하나가 나옵니다. 친밀도 = 뽑힌 아이템 pt의 합. 납품 의뢰와 퀘스트 의뢰(그때 받을 수 있는 마을 퀘스트 중 무작위, ★1 6pt ~ ★4 12pt)가 번갈아 나옵니다.'
