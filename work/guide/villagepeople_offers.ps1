@@ -119,15 +119,15 @@ function FixedTable([string]$who) {
   foreach ($r in $rows) { $s += "<li><div class=""fq"">$($r[1])</div><div class=""fc"">열리는 조건: $($r[0])</div>"; if ($r[2]) { $s += "<div class=""fe"">끝내면 → $($r[2])</div>" }; $s += '</li>' }
   $s + '</ol>' }
 function RepTable($early, $late) {
-  $seen = @{}; $s = '<div class="xw"><table class="rp"><tr><th>아이템</th><th>요구 수 → 친밀도</th></tr>'
+  $seen = @{}; $cnt = 0; $s = '<div class="xw"><table class="rp"><tr><th>아이템</th><th>요구 수 → 친밀도</th></tr>'
   foreach ($set in @(@($early, $false), @($late, $true))) { foreach ($d in $set[0]) { foreach ($it in $vDef[$d].Items) {
     $key = "$($it.Item)/$($it.C1)/$($it.C2)"; if ($seen[$key]) { continue }; $seen[$key] = 1
     $opt = if ($it.C1 -eq $it.C2) { "$($it.C1)개 → $($it.P1)pt" } else { "$($it.C1)개 → $($it.P1)pt <span class=pt>/</span> $($it.C2)개 → $($it.P2)pt" }
     $best = [Math]::Max($it.P1 / [double]$it.C1, $it.P2 / [double]$it.C2)
     $star = if ($best -ge $cut) { '<span class="star" title="1개당 친밀도가 높은 납품">⭐</span> ' } else { '' }
     $tag = if ($set[1]) { ' <span class="late">후반</span>' } else { '' }
-    $s += "<tr><td>$star$(VItem $it.Item)$tag</td><td>$opt</td></tr>" } } }
-  $s + '</table></div>' }
+    $cnt++; $s += "<tr><td>$star$(VItem $it.Item)$tag</td><td>$opt</td></tr>" } } }
+  "<details class=""rep""><summary>아이템 목록 <span class=""cnt"">${cnt}개</span></summary>" + $s + '</table></div></details>' }
 
 for ($i = 0; $i -lt 14; $i++) { $n = $vNpc[$i]; $pw = $people[$i]
   $early = @($n.Defs[0], $n.Defs[1] | Select-Object -Unique); $late = @($n.Defs[2], $n.Defs[3] | Select-Object -Unique | Where-Object { $early -notcontains $_ })
