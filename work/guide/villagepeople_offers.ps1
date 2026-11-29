@@ -24,7 +24,11 @@ function Who([string]$s) { "<span class=""who$(LvC $s)"">$s</span>" }
 $kindName = '일반', '공방 관계자', '항구 관계자'
 $people = '촌장', '교관', '라이벌 헌터', '잡화고양이', '용인족 언니', '수행 중인 여자 헌터', '공방 할머니', '공방 둘째 제자', '공방 새 제자', '공방 수제자', '조선소 대장', '조합점 주인', '도구점 주인', '식재료 상인'
 $QN = @{ 1001 = '밀림 환경을 익혀라!'; 5001 = '방패게 수렵 작전!'; 5002 = '밀림을 가르는 폭우'; 5003 = '모래폭풍의 용'; 5004 = '눈보라의 소환자'; 5005 = '홍염 왕비'; 5006 = '모래에 진 태양'; 5007 = '염비룡이 깃든 탑'; 6001 = '흑랑조의 역습!' }
-function Qn([int]$id) { "「$(Esc $QN[$id])」" }
+# 퀘스트 페이지(quests.html) 앵커: 점보 마을 긴급・이야기 퀘스트. 빌드 때 앵커와 제목이 맞는지 확인한다
+$QA = @{ 1001 = "q-jumbo-0-0-0"; 5001 = "q-jumbo-2-1-0"; 5002 = "q-jumbo-2-0-1"; 5003 = "q-jumbo-2-1-1"; 5004 = "q-jumbo-2-2-0"; 5005 = "q-jumbo-2-3-0"; 5006 = "q-jumbo-2-1-2"; 5007 = "q-jumbo-2-4-0"; 6001 = "q-jumbo-2-0-0" }
+$qh = [IO.File]::ReadAllText("$root\guide\quests.html", $u8)
+foreach ($k in $QA.Keys) { if ($qh -notmatch ('id="' + $QA[$k] + '"><summary>[^\n]*?<b>' + [regex]::Escape($QN[$k]) + '</b>')) { throw "quest anchor mismatch: $k $($QA[$k])" } }
+function Qn([int]$id) { "「<a class=""xlink"" href=""quests.html#$($QA[$id])"">$(Esc $QN[$id])</a>」" }
 $m1 = $vMile[0]; $m2 = $vMile[1]
 if (($m1 -join ',') -ne ($m2 -join ',')) { throw "공방・항구 단계 pt가 다름: $($m1 -join ',') / $($m2 -join ',')" }
 
@@ -100,7 +104,7 @@ for ($i = 0; $i -lt 14; $i++) { $n = $vNpc[$i]; $pw = $people[$i]
   A '<h4>고정 의뢰 (순서대로 한 번씩)</h4>'; A (FixedTable $pw)
   A '<h4>반복 의뢰 (무작위, 끝 없음)</h4>'
   A '<p class="note"><b class="redb">아래 목록에서 아이템 1~3종이 무작위로 뽑히고,</b> 아이템마다 두 요구 수 중 하나가 나옵니다. 친밀도 = 뽑힌 아이템 pt의 합. 납품 의뢰와 퀘스트 의뢰(그때 받을 수 있는 마을 퀘스트 중 무작위, ★1 6pt ~ ★4 12pt)가 번갈아 나옵니다.'
-  if ($late.Count) { A ' <span class="late">후반</span> = 촌장 퀘스트 「눈보라의 소환자」(풍상룡 토벌) 클리어 뒤 추가되는 아이템(그 뒤 의뢰의 절반이 후반 목록에서 나옴).</p>' } else { A ' 후반에도 목록이 바뀌지 않습니다.</p>' }
+  if ($late.Count) { A (' <span class="late">후반</span> = 촌장 퀘스트 ' + (Qn 5004) + '(풍상룡 토벌) 클리어 뒤 추가되는 아이템(그 뒤 의뢰의 절반이 후반 목록에서 나옴).</p>') } else { A ' 후반에도 목록이 바뀌지 않습니다.</p>' }
   A (RepTable $early $late)
   A '</section>' }
 A '<section class="person" id="p14" hidden><h3>행상 할머니 <span class="sub">기타</span></h3><h4>고정 의뢰</h4>'
