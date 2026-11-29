@@ -86,6 +86,7 @@ p.note { color:var(--sub); margin:6px 0 } .tips { background:var(--card); border
 h2.why { color:var(--red); font-weight:700 } .whybox, .whybox b { color:var(--ink); font-weight:700 } u.lv { text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:3px } .whybox { background:var(--card); border:2px solid var(--red); border-radius:8px; padding:4px 14px } ul.why { margin:6px 0 10px; padding-left:20px } ul.why li { margin:4px 0 }
 ol.tips { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px 14px 8px 34px } ol.tips > li { margin:8px 0 } ol.best { margin:6px 0; padding-left:22px } ol.best li { margin:2px 0 }
 footer { margin-top:40px; color:var(--sub) }
+ul.sum { margin:6px 0 4px; padding-left:20px; font-size:15px } ul.sum li { margin:2px 0 }
 :root { --grn:#1f7a3a } :root[data-theme="dark"] { --grn:#6fd08c }
 .redb { color:var(--red); font-weight:700 } .lvup { color:var(--grn); font-weight:700 } .lvnpc { color:var(--grn) } .ptabs button.lvnpc { color:var(--grn); border-color:var(--grn) } .ptabs button.lvnpc.on { background:var(--grn); border-color:var(--grn); color:var(--bg) } .who { font-weight:700 } .pt { color:var(--sub); white-space:nowrap }
 .late { display:inline-block; font-size:11px; line-height:1.4; padding:0 6px; border-radius:9px; color:var(--acc); border:1px solid var(--acc); vertical-align:1px }
@@ -110,7 +111,7 @@ ol.story { background:var(--card); border:1px solid var(--line); border-radius:8
 .ptabs { display:flex; flex-direction:column; gap:6px; margin:8px 0 12px } .pgrp { display:flex; flex-wrap:wrap; gap:6px; align-items:center } .pk { width:84px; color:var(--sub); font-size:13px }
 .ptabs button { font:inherit; padding:4px 12px; border:1px solid var(--line); border-radius:16px; background:var(--card); color:var(--ink); cursor:pointer } .ptabs button:hover { border-color:var(--acc) } .ptabs button.on { background:var(--acc); border-color:var(--acc); color:var(--bg); font-weight:700 }
 section.person { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:4px 14px 12px } section.person h3 { font-size:20px; margin:10px 0 2px } section.person h3 .sub { font-size:14px; font-weight:400 } section.person h4 { margin:14px 0 6px; font-size:15px; color:var(--acc) }
-ol.fx { margin:0; padding-left:26px } ol.fx > li { margin:0 0 10px; padding:6px 10px; border:1px solid var(--line); border-radius:6px; background:var(--bg) } ol.fx .fc { color:var(--sub); font-size:13px } ol.fx .fe { font-size:13px }
+ol.fixq { margin:0; padding-left:26px } ol.fixq > li { margin:0 0 10px; padding:6px 10px; border:1px solid var(--line); border-radius:6px; background:var(--bg) } ol.fixq .fc { color:var(--sub); font-size:13px } ol.fixq .fe { font-size:13px }
 table.rp { max-width:560px } table.rp td { padding:4px 8px }
 details.ref { margin-top:32px } details.ref > summary { cursor:pointer; font-size:18px; font-weight:700; color:var(--acc); padding:8px 0 }
 @media (max-width:600px) { .pk { width:100% } }
@@ -119,25 +120,13 @@ details.ref { margin-top:32px } details.ref > summary { cursor:pointer; font-siz
 <header class="top"><div class="wrap"><a class="logo" href="index.html">몬스터헌터2 (DOS) DB</a><nav><a href="index.html">홈</a><a href="weapons.html">무기</a><a href="armor.html">방어구</a><a href="armor-skills.html">스킬</a><a href="items.html">아이템</a><a href="bestiary.html">몬스터</a><a href="quests.html">퀘스트</a><a href="maps.html">맵</a><a href="meals.html">식사</a><a href="miscellany.html">기타</a><a href="villagepeople.html" class="on">⭐마을의뢰⭐</a><a href="simulator.html">장비 시뮬</a></nav></div></header>
 <main>
 <h1>마을 사람과의 교류</h1>
-<div class="sub">점보 마을 사람들의 납품 의뢰와 친밀도</div>
-<p>의뢰하면 수주할 수 있는 퀘스트가 늘어납니다.</p>
+<ul class="sum"><li>의뢰를 끝내면 친밀도가 오른다</li><li>친밀도가 쌓이면 선물・식사 초대</li><li>고정 의뢰로 주점・공방・항구 LV업</li></ul>
 '@
 # 효율: 1개당 친밀도(요구 수 단계 중 가장 좋은 값). 상위 15%에 ⭐
 $eff = @{}; $bestTier = @{}; foreach ($k in $req.Keys) { $best = 0.0; foreach ($t in $req[$k].tiers) { $c = [double](($t[0] -replace '[^0-9]', '')); $pt = [double](($t[1] -replace '[^0-9]', '')); if ($c -gt 0 -and $pt / $c -gt $best) { $best = $pt / $c; $bestTier[$k] = "$($t[0]) → $($t[1])" } }; $eff[$k] = $best }
 $sorted = @($eff.Values | Sort-Object -Descending); $cut = $sorted[[Math]::Min($sorted.Count - 1, [Math]::Ceiling($sorted.Count * 0.15) - 1)]
 $starKeys = @($eff.Keys | Where-Object { $eff[$_] -ge $cut } | Sort-Object @{ e = { $eff[$_] }; Descending = $true }, @{ e = { $_ } })
 
-# 1) 왜 해야 하나 (가장 중요 — 맨 위, 빨간 굵은 글씨)
-A '<h2 class="why">★ 왜 마을의뢰를 해야 하나? (가장 중요)</h2><div class="whybox">'
-A '<p class="why">마을 사람의 의뢰를 해결해 친밀도를 쌓으면 아래 이벤트가 생깁니다. 선물로 회복약・광석・성철을 받고, 식사 초대로 능력치가 오르고, 마을 특매・용 장인・행상 같은 시설 이벤트가 열립니다.</p><ul class="why">'
-foreach ($r in $ev) {
-  $extra = if ($r[3]) { " + <u class=lv>$(Esc $r[3])</u>" } else { '' }
-  $what = switch ($r[0]) {
-    '선물' { " → $(Esc $gift[0][1]) / $(Esc $gift[0][2]) / $(Esc $gift[0][3]) 등 (마을 사람 유형마다 다름)" }
-    '식사 초대' { " → 식사 효과: $(Esc (($mealRows[-1][1..3] | ForEach-Object { $_ -replace "`n", ', ' }) -join ' / ')) (최고 마이하우스 LV 기준)" }
-    default { '' } }
-  A ("<li><b>{0}</b>: {1} {2}{3}{4}</li>" -f (Esc $r[0]), (Esc $r[1]), (Esc $r[2]), $extra, $what) }
-A ('<li><b>성철</b>: 선물을 준 마을 사람이 누적 {0}가 될 때마다 성철을 따로 받습니다.</li></ul></div>' -f (Esc (($cum | ForEach-Object { $_[0] }) -join '・')))
 
 # 1-2) 마을 진행 순서 + 마을 사람별 의뢰 (게임 데이터 ov3에서 직접 읽음, tools/VillageReq.cs)
 . "$PSScriptRoot\villagepeople_offers.ps1"

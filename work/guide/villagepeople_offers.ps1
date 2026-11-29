@@ -115,7 +115,7 @@ A '<div class="pgrp"><span class="pk">기타</span><button type="button" data-p=
 
 function FixedTable([string]$who) {
   $rows = $fixed[$who]; if (-not $rows) { return '<p class="note">고정 의뢰 없음.</p>' }
-  $s = '<ol class="fx">'
+  $s = '<ol class="fixq">'
   foreach ($r in $rows) { $s += "<li><div class=""fq"">$($r[1])</div><div class=""fc"">열리는 조건: $($r[0])</div>"; if ($r[2]) { $s += "<div class=""fe"">끝내면 → $($r[2])</div>" }; $s += '</li>' }
   $s + '</ol>' }
 function RepTable($early, $late) {
