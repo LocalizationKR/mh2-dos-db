@@ -23,9 +23,9 @@ function Who([string]$s) { "<span class=""who$(LvC $s)"">$s</span>" }
 
 $kindName = '일반', '공방 관계자', '항구 관계자'
 $people = '촌장', '교관', '라이벌 헌터', '잡화고양이', '용인족 언니', '수행 중인 여자 헌터', '공방 할머니', '공방 둘째 제자', '공방 새 제자', '공방 수제자', '조선소 대장', '조합점 주인', '도구점 주인', '식재료 상인'
-$QN = @{ 1001 = '밀림 환경을 익혀라!'; 5001 = '방패게 수렵 작전!'; 5002 = '밀림을 가르는 폭우'; 5003 = '모래폭풍의 용'; 5004 = '눈보라의 소환자'; 5005 = '홍염 왕비'; 5006 = '모래에 진 태양'; 5007 = '염비룡이 깃든 탑'; 6001 = '흑랑조의 역습!'; 6002 = '노산룡을 격퇴하라!' }
+$QN = @{ 1001 = '밀림 환경을 익혀라!'; 5001 = '방패게 수렵 작전!'; 5002 = '밀림을 가르는 폭우'; 5003 = '모래폭풍의 용'; 5004 = '눈보라의 소환자'; 5005 = '홍염 왕비'; 5006 = '모래에 진 태양'; 5007 = '염비룡이 깃든 탑'; 6001 = '흑랑조의 역습!'; 6002 = '노산룡을 격퇴하라!'; 1076 = '하늘의 왕의 땅'; 1029 = '고고한 일각룡'; 5008 = '고고한 일각룡을 수렵하라!'; 1019 = '짙은 숲의 환영'; 1052 = '사일런트'; 1079 = '정적의 용' }
 # 퀘스트 페이지(quests.html) 앵커: 점보 마을 긴급・이야기 퀘스트. 빌드 때 앵커와 제목이 맞는지 확인한다
-$QA = @{ 1001 = "q-jumbo-0-0-0"; 5001 = "q-jumbo-2-1-0"; 5002 = "q-jumbo-2-0-1"; 5003 = "q-jumbo-2-1-1"; 5004 = "q-jumbo-2-2-0"; 5005 = "q-jumbo-2-3-0"; 5006 = "q-jumbo-2-1-2"; 5007 = "q-jumbo-2-4-0"; 6001 = "q-jumbo-2-0-0"; 6002 = "q-jumbo-1-0-0" }
+$QA = @{ 1001 = "q-jumbo-0-0-0"; 5001 = "q-jumbo-2-1-0"; 5002 = "q-jumbo-2-0-1"; 5003 = "q-jumbo-2-1-1"; 5004 = "q-jumbo-2-2-0"; 5005 = "q-jumbo-2-3-0"; 5006 = "q-jumbo-2-1-2"; 5007 = "q-jumbo-2-4-0"; 6001 = "q-jumbo-2-0-0"; 6002 = "q-jumbo-1-0-0"; 1076 = "q-kokoto-0-3-0"; 1029 = "q-kokoto-0-1-1"; 5008 = "q-kokoto-1-0-0"; 1019 = "q-kokoto-0-0-0"; 1052 = "q-kokoto-0-2-0"; 1079 = "q-kokoto-0-3-1" }
 $qh = [IO.File]::ReadAllText("$root\guide\quests.html", $u8)
 foreach ($k in $QA.Keys) { if ($qh -notmatch ('id="' + $QA[$k] + '"><summary>[^\n]*?<b>' + [regex]::Escape($QN[$k]) + '</b>')) { throw "quest anchor mismatch: $k $($QA[$k])" } }
 function Qn([int]$id) { "「<a class=""xlink"" href=""quests.html#$($QA[$id])"">$(Esc $QN[$id])</a>」" }
@@ -52,14 +52,32 @@ $steps += ("{0} 납품 {1} → {2} 퀘스트 {3} → {4} → {5}(염비룡)" -f 
 $steps += '그 뒤로는 반복 의뢰만 계속 나옵니다(끝 없음). 고정 의뢰는 한 번씩만 나옵니다.'
 # 슬롯머신 릴: 한 칸에 한 단계. ▶/◀・번호 칸・자동 진행으로 굴리고, 마지막 칸에서 멈춘다(처음으로 돌아가지 않음).
 # 스크립트가 없으면 모든 칸이 차례로 보인다(.reel.js 일 때만 창을 한 칸 높이로 자름).
-A '<div class="reel" id="reel"><div class="reel-win"><div class="reel-strip">'
-for ($i = 0; $i -lt $steps.Count; $i++) { A ("<div class=""cell"" data-n=""{0}""><div class=""no"">{0}<small>/{1}</small></div><div class=""tx"">{2}</div></div>" -f ($i + 1), $steps.Count, $steps[$i]) }
-A '</div></div><div class="reel-nav"><button type="button" class="rv prev" aria-label="이전 단계">◀</button><div class="reel-nums">'
-for ($i = 0; $i -lt $steps.Count; $i++) { A ("<button type=""button"" class=""rn"" data-i=""{0}"">{1}</button>" -f $i, ($i + 1)) }
-A '</div><button type="button" class="rv next" aria-label="다음 단계">▶</button></div><div class="reel-ctl"><button type="button" class="rv play">▶ 1번부터 자동 진행</button></div></div>'
+function Reel([string]$id, $st) {
+  $cols = if ($st.Count -ne 14) { " style=""grid-template-columns:repeat($($st.Count), 1fr)""" } else { '' }
+  A "<div class=""reel"" id=""$id""><div class=""reel-win""><div class=""reel-strip"">"
+  for ($i = 0; $i -lt $st.Count; $i++) { A ("<div class=""cell"" data-n=""{0}""><div class=""no"">{0}<small>/{1}</small></div><div class=""tx"">{2}</div></div>" -f ($i + 1), $st.Count, $st[$i]) }
+  A "</div></div><div class=""reel-nav""><button type=""button"" class=""rv prev"" aria-label=""이전 단계"">◀</button><div class=""reel-nums""$cols>"
+  for ($i = 0; $i -lt $st.Count; $i++) { A ("<button type=""button"" class=""rn"" data-i=""{0}"">{1}</button>" -f $i, ($i + 1)) }
+  A '</div><button type="button" class="rv next" aria-label="다음 단계">▶</button></div><div class="reel-ctl"><button type="button" class="rv play">▶ 1번부터 자동 진행</button></div></div>' }
+Reel 'reel' $steps
+
+# ── 코코트 마을 진행 순서 (점보 마을 엔딩 뒤) ──
+# mh2-decomp: ship_mine_menus.c ShipMenu_IsOffered(조건 26 + 항구 LV3), talk_scripts.c Talk_Check69(코코트 촌장 = NPC 105),
+#   town_input.c Town_SleepEventPending(조건 81), quest_desk_draw.c Monster_IsAvailableOffline(리오레우스 = 조건 79 + 코코트, 모노블로스 = 조건 82, 오나즈치 = 조건 84)
+$ks = @()
+$ks += ("{0} 퀘스트 {1} 클리어 + {2} → {3}에게 말 걸어 대형선을 타고 코코트 마을로" -f (Who '촌장'), (Qn 5007), (Lv '항구 LV3'), (Who '조선소 대장'))
+$ks += ("<b>코코트 촌장</b>에게 말 걸기 → 리오레우스 퀘스트가 열림({0} 등, 코코트에 있을 때만)" -f (Qn 1076))
+$ks += '프리 퀘스트에서 리오레우스 사냥 → <b>코코트 촌장</b>에게 다시 말 걸기'
+$ks += '코코트의 <b>마이하우스 침대에서 자기</b> → 이벤트 + 태도 1개를 장비 상자에 받음(<b class="redb">장비 상자에 빈칸이 있어야 함</b>)'
+$ks += ("모노블로스 퀘스트({0} 등)와 <b>코코트 촌장</b> 긴급 퀘스트 {1}이 열림" -f (Qn 1029), (Qn 5008))
+$ks += ("다른 몬스터를 모두 사냥(오나즈치・얀가루루가 제외) → 오나즈치 퀘스트 {0}・{1}・{2}가 열림" -f (Qn 1019), (Qn 1052), (Qn 1079))
+$ks += '프리 퀘스트에서 오나즈치 사냥 → <b>코코트 촌장</b>에게 말 걸면 마지막 이벤트'
+A '<h2>코코트 마을 진행 순서</h2>'
+A '<p class="note">점보 마을 엔딩(「염비룡이 깃든 탑」) 뒤에 열리는 코코트 마을 순서입니다. 코코트 마을에는 납품 의뢰가 없고 퀘스트는 모두 토벌・수렵입니다.</p>'
+Reel 'reel-kokoto' $ks
 A @'
 <script>
-(function(){ var R=document.getElementById('reel'); if(!R) return; R.classList.add('js');
+(function(){ function initReel(R){ R.classList.add('js');
  var win=R.querySelector('.reel-win'), strip=R.querySelector('.reel-strip'), cells=strip.querySelectorAll('.cell'), nums=R.querySelectorAll('.rn'),
    prev=R.querySelector('.prev'), next=R.querySelector('.next'), play=R.querySelector('.play'), N=cells.length, cur=0, H=0, timer=null,
    still=window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -77,7 +95,8 @@ A @'
    timer=setInterval(function(){ if(cur>=N-1){ stop(); return; } go(cur+1, true); if(cur>=N-1) stop(); }, 2600); };
  win.addEventListener('keydown', function(e){ if(e.key==='ArrowDown'||e.key==='ArrowRight'){ stop(); go(cur+1,true); e.preventDefault(); } if(e.key==='ArrowUp'||e.key==='ArrowLeft'){ stop(); go(cur-1,true); e.preventDefault(); } });
  win.tabIndex=0; window.addEventListener('resize', size); size(); go(0, false);
- if(document.fonts && document.fonts.ready) document.fonts.ready.then(size); })();
+ if(document.fonts && document.fonts.ready) document.fonts.ready.then(size); }
+ var all=document.querySelectorAll('.reel'); for(var r=0;r<all.length;r++) initReel(all[r]); })();
 </script>
 '@
 

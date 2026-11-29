@@ -94,8 +94,27 @@ details.ref { margin-top:32px } details.ref > summary { cursor:pointer; font-siz
 <button type="button" class="rn" data-i="12">13</button>
 <button type="button" class="rn" data-i="13">14</button>
 </div><button type="button" class="rv next" aria-label="다음 단계">▶</button></div><div class="reel-ctl"><button type="button" class="rv play">▶ 1번부터 자동 진행</button></div></div>
+<h2>코코트 마을 진행 순서</h2>
+<p class="note">점보 마을 엔딩(「염비룡이 깃든 탑」) 뒤에 열리는 코코트 마을 순서입니다. 코코트 마을에는 납품 의뢰가 없고 퀘스트는 모두 토벌・수렵입니다.</p>
+<div class="reel" id="reel-kokoto"><div class="reel-win"><div class="reel-strip">
+<div class="cell" data-n="1"><div class="no">1<small>/7</small></div><div class="tx"><span class="who lvnpc">촌장</span> 퀘스트 「<a class="xlink" href="quests.html#q-jumbo-2-4-0">염비룡이 깃든 탑</a>」 클리어 + <span class="lvup">항구 LV3</span> → <span class="who lvnpc">조선소 대장</span>에게 말 걸어 대형선을 타고 코코트 마을로</div></div>
+<div class="cell" data-n="2"><div class="no">2<small>/7</small></div><div class="tx"><b>코코트 촌장</b>에게 말 걸기 → 리오레우스 퀘스트가 열림(「<a class="xlink" href="quests.html#q-kokoto-0-3-0">하늘의 왕의 땅</a>」 등, 코코트에 있을 때만)</div></div>
+<div class="cell" data-n="3"><div class="no">3<small>/7</small></div><div class="tx">프리 퀘스트에서 리오레우스 사냥 → <b>코코트 촌장</b>에게 다시 말 걸기</div></div>
+<div class="cell" data-n="4"><div class="no">4<small>/7</small></div><div class="tx">코코트의 <b>마이하우스 침대에서 자기</b> → 이벤트 + 태도 1개를 장비 상자에 받음(<b class="redb">장비 상자에 빈칸이 있어야 함</b>)</div></div>
+<div class="cell" data-n="5"><div class="no">5<small>/7</small></div><div class="tx">모노블로스 퀘스트(「<a class="xlink" href="quests.html#q-kokoto-0-1-1">고고한 일각룡</a>」 등)와 <b>코코트 촌장</b> 긴급 퀘스트 「<a class="xlink" href="quests.html#q-kokoto-1-0-0">고고한 일각룡을 수렵하라!</a>」이 열림</div></div>
+<div class="cell" data-n="6"><div class="no">6<small>/7</small></div><div class="tx">다른 몬스터를 모두 사냥(오나즈치・얀가루루가 제외) → 오나즈치 퀘스트 「<a class="xlink" href="quests.html#q-kokoto-0-0-0">짙은 숲의 환영</a>」・「<a class="xlink" href="quests.html#q-kokoto-0-2-0">사일런트</a>」・「<a class="xlink" href="quests.html#q-kokoto-0-3-1">정적의 용</a>」가 열림</div></div>
+<div class="cell" data-n="7"><div class="no">7<small>/7</small></div><div class="tx">프리 퀘스트에서 오나즈치 사냥 → <b>코코트 촌장</b>에게 말 걸면 마지막 이벤트</div></div>
+</div></div><div class="reel-nav"><button type="button" class="rv prev" aria-label="이전 단계">◀</button><div class="reel-nums" style="grid-template-columns:repeat(7, 1fr)">
+<button type="button" class="rn" data-i="0">1</button>
+<button type="button" class="rn" data-i="1">2</button>
+<button type="button" class="rn" data-i="2">3</button>
+<button type="button" class="rn" data-i="3">4</button>
+<button type="button" class="rn" data-i="4">5</button>
+<button type="button" class="rn" data-i="5">6</button>
+<button type="button" class="rn" data-i="6">7</button>
+</div><button type="button" class="rv next" aria-label="다음 단계">▶</button></div><div class="reel-ctl"><button type="button" class="rv play">▶ 1번부터 자동 진행</button></div></div>
 <script>
-(function(){ var R=document.getElementById('reel'); if(!R) return; R.classList.add('js');
+(function(){ function initReel(R){ R.classList.add('js');
  var win=R.querySelector('.reel-win'), strip=R.querySelector('.reel-strip'), cells=strip.querySelectorAll('.cell'), nums=R.querySelectorAll('.rn'),
    prev=R.querySelector('.prev'), next=R.querySelector('.next'), play=R.querySelector('.play'), N=cells.length, cur=0, H=0, timer=null,
    still=window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -113,7 +132,8 @@ details.ref { margin-top:32px } details.ref > summary { cursor:pointer; font-siz
    timer=setInterval(function(){ if(cur>=N-1){ stop(); return; } go(cur+1, true); if(cur>=N-1) stop(); }, 2600); };
  win.addEventListener('keydown', function(e){ if(e.key==='ArrowDown'||e.key==='ArrowRight'){ stop(); go(cur+1,true); e.preventDefault(); } if(e.key==='ArrowUp'||e.key==='ArrowLeft'){ stop(); go(cur-1,true); e.preventDefault(); } });
  win.tabIndex=0; window.addEventListener('resize', size); size(); go(0, false);
- if(document.fonts && document.fonts.ready) document.fonts.ready.then(size); })();
+ if(document.fonts && document.fonts.ready) document.fonts.ready.then(size); }
+ var all=document.querySelectorAll('.reel'); for(var r=0;r<all.length;r++) initReel(all[r]); })();
 </script>
 <h2>마을 사람별 의뢰</h2>
 <p class="note"><span class="lvnpc"><b>초록 이름</b></span>은 주점・공방・항구 LV을 올려 주는 NPC입니다.</p>
