@@ -99,7 +99,7 @@ for ($i = 0; $i -lt 14; $i++) { $n = $vNpc[$i]; $pw = $people[$i]
   A "<section class=""person"" id=""p$i"" hidden><h3><span class=""$((LvC $pw).Trim())"">$(Esc $pw)</span> <span class=""sub"">$($kindName[$n.Kind])</span></h3>"
   A '<h4>고정 의뢰 (순서대로 한 번씩)</h4>'; A (FixedTable $pw)
   A '<h4>반복 의뢰 (무작위, 끝 없음)</h4>'
-  A '<p class="note">아래 목록에서 아이템 <b>1~3종</b>이 무작위로 뽑히고, 아이템마다 두 요구 수 중 하나가 나옵니다. 친밀도 = 뽑힌 아이템 pt의 합. 납품 의뢰와 퀘스트 의뢰(그때 받을 수 있는 마을 퀘스트 중 무작위, ★1 6pt ~ ★4 12pt)가 번갈아 나옵니다.'
+  A '<p class="note"><b class="redb">아래 목록에서 아이템 1~3종이 무작위로 뽑히고,</b> 아이템마다 두 요구 수 중 하나가 나옵니다. 친밀도 = 뽑힌 아이템 pt의 합. 납품 의뢰와 퀘스트 의뢰(그때 받을 수 있는 마을 퀘스트 중 무작위, ★1 6pt ~ ★4 12pt)가 번갈아 나옵니다.'
   if ($late.Count) { A ' <span class="late">후반</span> = 촌장 퀘스트 「눈보라의 소환자」(풍상룡 토벌) 클리어 뒤 추가되는 아이템(그 뒤 의뢰의 절반이 후반 목록에서 나옴).</p>' } else { A ' 후반에도 목록이 바뀌지 않습니다.</p>' }
   A (RepTable $early $late)
   A '</section>' }
