@@ -100,7 +100,7 @@ ul.sum { margin:6px 0 4px; padding-left:20px; font-size:15px } ul.sum li { margi
 .reel.js .reel-strip { transition:transform .5s cubic-bezier(.18,1.25,.4,1); will-change:transform }
 .reel.spin .reel-strip { filter:blur(1.5px) }
 .reel.end .no { background:var(--acc); color:var(--bg); border-color:var(--acc) } .reel.end .no small { color:var(--bg) }
-.reel-nav, .reel-ctl { display:none } .reel.js .reel-nav { display:flex; align-items:center; gap:6px; margin-top:10px } .reel.js .reel-ctl { display:flex; justify-content:center; margin-top:8px }
+.reel-nav { display:none } .reel.js .reel-nav { display:flex; align-items:center; gap:6px; margin-top:10px }
 .reel-nums { flex:1; display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:4px } .reel .rn { font-size:13px; white-space:nowrap }
 .reel button { font:inherit; cursor:pointer; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:4px 0 }
 .reel button:hover:not(:disabled) { border-color:var(--acc) } .reel button:disabled { opacity:.35; cursor:default }

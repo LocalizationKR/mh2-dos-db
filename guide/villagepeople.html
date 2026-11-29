@@ -40,7 +40,7 @@ ul.sum { margin:6px 0 4px; padding-left:20px; font-size:15px } ul.sum li { margi
 .reel.js .reel-strip { transition:transform .5s cubic-bezier(.18,1.25,.4,1); will-change:transform }
 .reel.spin .reel-strip { filter:blur(1.5px) }
 .reel.end .no { background:var(--acc); color:var(--bg); border-color:var(--acc) } .reel.end .no small { color:var(--bg) }
-.reel-nav, .reel-ctl { display:none } .reel.js .reel-nav { display:flex; align-items:center; gap:6px; margin-top:10px } .reel.js .reel-ctl { display:flex; justify-content:center; margin-top:8px }
+.reel-nav { display:none } .reel.js .reel-nav { display:flex; align-items:center; gap:6px; margin-top:10px }
 .reel-nums { flex:1; display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:4px } .reel .rn { font-size:13px; white-space:nowrap }
 .reel button { font:inherit; cursor:pointer; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:4px 0 }
 .reel button:hover:not(:disabled) { border-color:var(--acc) } .reel button:disabled { opacity:.35; cursor:default }
@@ -92,7 +92,7 @@ details.ref { margin-top:32px } details.ref > summary { cursor:pointer; font-siz
 <button type="button" class="rn" data-i="11">챕터 12</button>
 <button type="button" class="rn" data-i="12">챕터 13</button>
 <button type="button" class="rn" data-i="13">챕터 14</button>
-</div><button type="button" class="rv next" aria-label="다음 단계">▶</button></div><div class="reel-ctl"><button type="button" class="rv play">▶ 챕터 1부터 자동 진행</button></div></div>
+</div><button type="button" class="rv next" aria-label="다음 단계">▶</button></div></div>
 <h2>코코트 마을 진행 순서</h2>
 <p class="note">점보 마을 엔딩(「염비룡이 깃든 탑」) 뒤에 열리는 코코트 마을 순서입니다. 코코트 마을에는 납품 의뢰가 없고 퀘스트는 모두 토벌・수렵입니다.</p>
 <div class="reel" id="reel-kokoto"><div class="reel-win"><div class="reel-strip">
@@ -111,11 +111,11 @@ details.ref { margin-top:32px } details.ref > summary { cursor:pointer; font-siz
 <button type="button" class="rn" data-i="4">챕터 5</button>
 <button type="button" class="rn" data-i="5">챕터 6</button>
 <button type="button" class="rn" data-i="6">챕터 7</button>
-</div><button type="button" class="rv next" aria-label="다음 단계">▶</button></div><div class="reel-ctl"><button type="button" class="rv play">▶ 챕터 1부터 자동 진행</button></div></div>
+</div><button type="button" class="rv next" aria-label="다음 단계">▶</button></div></div>
 <script>
 (function(){ function initReel(R){ R.classList.add('js');
  var win=R.querySelector('.reel-win'), strip=R.querySelector('.reel-strip'), cells=strip.querySelectorAll('.cell'), nums=R.querySelectorAll('.rn'),
-   prev=R.querySelector('.prev'), next=R.querySelector('.next'), play=R.querySelector('.play'), N=cells.length, cur=0, H=0, timer=null,
+   prev=R.querySelector('.prev'), next=R.querySelector('.next'), N=cells.length, cur=0, H=0,
    still=window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
  function size(){ H=0; for(var i=0;i<N;i++){ cells[i].style.height=''; H=Math.max(H, cells[i].offsetHeight); } for(var j=0;j<N;j++) cells[j].style.height=H+'px'; win.style.height=H+'px'; place(false); }
  function place(anim){ strip.style.transition = anim && !still ? '' : 'none'; strip.style.transform='translateY('+(-cur*H)+'px)'; if(!anim) void strip.offsetHeight; }
@@ -124,12 +124,9 @@ details.ref { margin-top:32px } details.ref > summary { cursor:pointer; font-siz
    place(anim); prev.disabled = cur===0; next.disabled = cur===N-1; R.classList.toggle('end', cur===N-1);
    for(var k=0;k<N;k++){ nums[k].classList.toggle('on', k===cur); nums[k].classList.toggle('done', k<cur); cells[k].setAttribute('aria-hidden', k===cur?'false':'true'); } }
  strip.addEventListener('transitionend', function(){ R.classList.remove('spin'); });
- function stop(){ if(timer){ clearInterval(timer); timer=null; play.textContent='▶ 챕터 1부터 자동 진행'; } }
- prev.onclick=function(){ stop(); go(cur-1, true); }; next.onclick=function(){ stop(); go(cur+1, true); };
- for(var k=0;k<N;k++) nums[k].onclick=function(){ stop(); go(+this.getAttribute('data-i'), true); };
- play.onclick=function(){ if(timer){ stop(); return; } go(0, cur!==0); play.textContent='■ 멈춤';
-   timer=setInterval(function(){ if(cur>=N-1){ stop(); return; } go(cur+1, true); if(cur>=N-1) stop(); }, 2600); };
- win.addEventListener('keydown', function(e){ if(e.key==='ArrowDown'||e.key==='ArrowRight'){ stop(); go(cur+1,true); e.preventDefault(); } if(e.key==='ArrowUp'||e.key==='ArrowLeft'){ stop(); go(cur-1,true); e.preventDefault(); } });
+ prev.onclick=function(){ go(cur-1, true); }; next.onclick=function(){ go(cur+1, true); };
+ for(var k=0;k<N;k++) nums[k].onclick=function(){ go(+this.getAttribute('data-i'), true); };
+ win.addEventListener('keydown', function(e){ if(e.key==='ArrowDown'||e.key==='ArrowRight'){ go(cur+1,true); e.preventDefault(); } if(e.key==='ArrowUp'||e.key==='ArrowLeft'){ go(cur-1,true); e.preventDefault(); } });
  win.tabIndex=0; window.addEventListener('resize', size); size(); go(0, false);
  if(document.fonts && document.fonts.ready) document.fonts.ready.then(size); }
  var all=document.querySelectorAll('.reel'); for(var r=0;r<all.length;r++) initReel(all[r]); })();

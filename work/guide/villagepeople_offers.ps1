@@ -49,7 +49,7 @@ $steps += ("{0} 퀘스트 {1}(풍상룡 토벌) 클리어 → <b>반복 의뢰�
 $steps += ("프리 퀘스트에서 쇼군기자미・그라비모스 사냥 (퀘스트를 클리어해야 인정) → {0} 납품 {1} → {2}" -f (Who '촌장'), (S 16), (Lv '주점 LV3'))
 $steps += ("{0} 납품 {1} → {2} 퀘스트 {3} → {4} → {5}(염비룡)" -f (Who '용인족 언니'), (S 17), (Who '촌장'), (Qn 5005), (Qn 5006), (Qn 5007))
 $steps += '그 뒤로는 반복 의뢰만 계속 나옵니다(끝 없음). 고정 의뢰는 한 번씩만 나옵니다.'
-# 슬롯머신 릴: 한 칸에 한 단계. ▶/◀・번호 칸・자동 진행으로 굴리고, 마지막 칸에서 멈춘다(처음으로 돌아가지 않음).
+# 슬롯머신 릴: 한 칸에 한 단계. ▶/◀・번호 칸으로 굴리고, 마지막 칸에서 멈춘다(처음으로 돌아가지 않음).
 # 스크립트가 없으면 모든 칸이 차례로 보인다(.reel.js 일 때만 창을 한 칸 높이로 자름).
 function Reel([string]$id, $st) {
   $cols = ''
@@ -57,7 +57,7 @@ function Reel([string]$id, $st) {
   for ($i = 0; $i -lt $st.Count; $i++) { A ("<div class=""cell"" data-n=""{0}""><div class=""no""><small>챕터</small>{0}</div><div class=""tx"">{2}</div></div>" -f ($i + 1), $st.Count, $st[$i]) }
   A "</div></div><div class=""reel-nav""><button type=""button"" class=""rv prev"" aria-label=""이전 단계"">◀</button><div class=""reel-nums""$cols>"
   for ($i = 0; $i -lt $st.Count; $i++) { A ("<button type=""button"" class=""rn"" data-i=""{0}"">챕터 {1}</button>" -f $i, ($i + 1)) }
-  A '</div><button type="button" class="rv next" aria-label="다음 단계">▶</button></div><div class="reel-ctl"><button type="button" class="rv play">▶ 챕터 1부터 자동 진행</button></div></div>' }
+  A '</div><button type="button" class="rv next" aria-label="다음 단계">▶</button></div></div>' }
 Reel 'reel' $steps
 
 # ── 코코트 마을 진행 순서 (점보 마을 엔딩 뒤) ──
@@ -78,7 +78,7 @@ A @'
 <script>
 (function(){ function initReel(R){ R.classList.add('js');
  var win=R.querySelector('.reel-win'), strip=R.querySelector('.reel-strip'), cells=strip.querySelectorAll('.cell'), nums=R.querySelectorAll('.rn'),
-   prev=R.querySelector('.prev'), next=R.querySelector('.next'), play=R.querySelector('.play'), N=cells.length, cur=0, H=0, timer=null,
+   prev=R.querySelector('.prev'), next=R.querySelector('.next'), N=cells.length, cur=0, H=0,
    still=window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
  function size(){ H=0; for(var i=0;i<N;i++){ cells[i].style.height=''; H=Math.max(H, cells[i].offsetHeight); } for(var j=0;j<N;j++) cells[j].style.height=H+'px'; win.style.height=H+'px'; place(false); }
  function place(anim){ strip.style.transition = anim && !still ? '' : 'none'; strip.style.transform='translateY('+(-cur*H)+'px)'; if(!anim) void strip.offsetHeight; }
@@ -87,12 +87,9 @@ A @'
    place(anim); prev.disabled = cur===0; next.disabled = cur===N-1; R.classList.toggle('end', cur===N-1);
    for(var k=0;k<N;k++){ nums[k].classList.toggle('on', k===cur); nums[k].classList.toggle('done', k<cur); cells[k].setAttribute('aria-hidden', k===cur?'false':'true'); } }
  strip.addEventListener('transitionend', function(){ R.classList.remove('spin'); });
- function stop(){ if(timer){ clearInterval(timer); timer=null; play.textContent='▶ 챕터 1부터 자동 진행'; } }
- prev.onclick=function(){ stop(); go(cur-1, true); }; next.onclick=function(){ stop(); go(cur+1, true); };
- for(var k=0;k<N;k++) nums[k].onclick=function(){ stop(); go(+this.getAttribute('data-i'), true); };
- play.onclick=function(){ if(timer){ stop(); return; } go(0, cur!==0); play.textContent='■ 멈춤';
-   timer=setInterval(function(){ if(cur>=N-1){ stop(); return; } go(cur+1, true); if(cur>=N-1) stop(); }, 2600); };
- win.addEventListener('keydown', function(e){ if(e.key==='ArrowDown'||e.key==='ArrowRight'){ stop(); go(cur+1,true); e.preventDefault(); } if(e.key==='ArrowUp'||e.key==='ArrowLeft'){ stop(); go(cur-1,true); e.preventDefault(); } });
+ prev.onclick=function(){ go(cur-1, true); }; next.onclick=function(){ go(cur+1, true); };
+ for(var k=0;k<N;k++) nums[k].onclick=function(){ go(+this.getAttribute('data-i'), true); };
+ win.addEventListener('keydown', function(e){ if(e.key==='ArrowDown'||e.key==='ArrowRight'){ go(cur+1,true); e.preventDefault(); } if(e.key==='ArrowUp'||e.key==='ArrowLeft'){ go(cur-1,true); e.preventDefault(); } });
  win.tabIndex=0; window.addEventListener('resize', size); size(); go(0, false);
  if(document.fonts && document.fonts.ready) document.fonts.ready.then(size); }
  var all=document.querySelectorAll('.reel'); for(var r=0;r<all.length;r++) initReel(all[r]); })();
