@@ -23,9 +23,9 @@ function Who([string]$s) { "<span class=""who$(LvC $s)"">$s</span>" }
 
 $kindName = '일반', '공방 관계자', '항구 관계자'
 $people = '촌장', '교관', '라이벌 헌터', '잡화고양이', '용인족 언니', '수행 중인 여자 헌터', '공방 할머니', '공방 둘째 제자', '공방 새 제자', '공방 수제자', '조선소 대장', '조합점 주인', '도구점 주인', '식재료 상인'
-$QN = @{ 1001 = '밀림 환경을 익혀라!'; 5001 = '방패게 수렵 작전!'; 5002 = '밀림을 가르는 폭우'; 5003 = '모래폭풍의 용'; 5004 = '눈보라의 소환자'; 5005 = '홍염 왕비'; 5006 = '모래에 진 태양'; 5007 = '염비룡이 깃든 탑'; 6001 = '흑랑조의 역습!' }
+$QN = @{ 1001 = '밀림 환경을 익혀라!'; 5001 = '방패게 수렵 작전!'; 5002 = '밀림을 가르는 폭우'; 5003 = '모래폭풍의 용'; 5004 = '눈보라의 소환자'; 5005 = '홍염 왕비'; 5006 = '모래에 진 태양'; 5007 = '염비룡이 깃든 탑'; 6001 = '흑랑조의 역습!'; 6002 = '노산룡을 격퇴하라!' }
 # 퀘스트 페이지(quests.html) 앵커: 점보 마을 긴급・이야기 퀘스트. 빌드 때 앵커와 제목이 맞는지 확인한다
-$QA = @{ 1001 = "q-jumbo-0-0-0"; 5001 = "q-jumbo-2-1-0"; 5002 = "q-jumbo-2-0-1"; 5003 = "q-jumbo-2-1-1"; 5004 = "q-jumbo-2-2-0"; 5005 = "q-jumbo-2-3-0"; 5006 = "q-jumbo-2-1-2"; 5007 = "q-jumbo-2-4-0"; 6001 = "q-jumbo-2-0-0" }
+$QA = @{ 1001 = "q-jumbo-0-0-0"; 5001 = "q-jumbo-2-1-0"; 5002 = "q-jumbo-2-0-1"; 5003 = "q-jumbo-2-1-1"; 5004 = "q-jumbo-2-2-0"; 5005 = "q-jumbo-2-3-0"; 5006 = "q-jumbo-2-1-2"; 5007 = "q-jumbo-2-4-0"; 6001 = "q-jumbo-2-0-0"; 6002 = "q-jumbo-1-0-0" }
 $qh = [IO.File]::ReadAllText("$root\guide\quests.html", $u8)
 foreach ($k in $QA.Keys) { if ($qh -notmatch ('id="' + $QA[$k] + '"><summary>[^\n]*?<b>' + [regex]::Escape($QN[$k]) + '</b>')) { throw "quest anchor mismatch: $k $($QA[$k])" } }
 function Qn([int]$id) { "「<a class=""xlink"" href=""quests.html#$($QA[$id])"">$(Esc $QN[$id])</a>」" }
@@ -99,6 +99,7 @@ $fixed['용인족 언니'] = @(
   @("촌장의 $(S 16) 완료", "납품 $(S 17) — $(VWants $vSt[17]) <span class=pt>$($vSt[17].Points)pt</span>", '촌장 염비룡 퀘스트로 이어짐'))
 $fixed['라이벌 헌터'] = @(, @('조건 확인 못 함', "퀘스트 $(Qn 6001)", ''))
 $fixed['행상 할머니'] = @(, @('프리 퀘스트에서 게리오스・바바콩가 사냥', "납품 $(S 14) — $(VWants $vSt[14]) <span class=pt>$($vSt[14].Points)pt</span>", '용인족 언니 풍상룡 퀘스트로 이어짐'))
+$fixed['용 장인'] = @(, @("공방 LV3일 때 공방 관계자 친밀도 합계가 20pt 단위를 넘으면, 다음 퀘스트 뒤 마을에 와서 <b>퀘스트 3번 동안</b> 머묾", "퀘스트 $(Qn 6002)(요새 방어전, 라오샨룽 격퇴)", "클리어 뒤 용 장인에게 말 걸면 이벤트"))
 foreach ($g in @(@('공방 할머니', 0, '공방', '공방'), @('조선소 대장', 5, '항구', '항구'))) {
   $rows = @(); for ($k = 0; $k -lt 5; $k++) { $si = $g[1] + $k
     $cond = if ($k -eq 0) { "촌장 긴급 퀘스트 $(Qn 5001) 클리어" } else { "앞 납품 완료 + $($g[2]) 관계자 반복 의뢰 누적 $($m1[$k])pt" }
@@ -111,7 +112,7 @@ A '<p class="note">사람 이름을 누르면 그 사람의 <b>고정 의뢰</b>
 $order = @(); foreach ($kd in 0, 1, 2) { for ($i = 0; $i -lt 14; $i++) { if ($vNpc[$i].Kind -eq $kd) { $order += $i } } }
 A '<div class="ptabs">'
 foreach ($kd in 0, 1, 2) { A "<div class=""pgrp""><span class=""pk"">$($kindName[$kd])</span>"; foreach ($i in $order | Where-Object { $vNpc[$_].Kind -eq $kd }) { A "<button type=""button"" class=""$((LvC $people[$i]).Trim())"" data-p=""p$i"">$(Esc $people[$i])</button>" }; A '</div>' }
-A '<div class="pgrp"><span class="pk">기타</span><button type="button" data-p="p14">행상 할머니</button><button type="button" data-p="p15">발굴 마니아 (갱도)</button></div></div>'
+A '<div class="pgrp"><span class="pk">기타</span><button type="button" data-p="p14">행상 할머니</button><button type="button" data-p="p16">용 장인</button><button type="button" data-p="p15">발굴 마니아 (갱도)</button></div></div>'
 
 function FixedTable([string]$who) {
   $rows = $fixed[$who]; if (-not $rows) { return '<p class="note">고정 의뢰 없음.</p>' }
@@ -140,6 +141,8 @@ for ($i = 0; $i -lt 14; $i++) { $n = $vNpc[$i]; $pw = $people[$i]
   A '</section>' }
 A '<section class="person" id="p14" hidden><h3>행상 할머니 <span class="sub">기타</span></h3><h4>고정 의뢰</h4>'
 A (FixedTable '행상 할머니'); A '<p class="note">반복 의뢰는 없습니다.</p></section>'
+A '<section class="person" id="p16" hidden><h3>용 장인 <span class="sub">기타</span></h3><p class="note">무기・방어구를 다루는 용인족 장인. 늘 마을에 있지 않고 가끔 찾아옵니다.</p><h4>고정 의뢰</h4>'
+A (FixedTable '용 장인'); A '<p class="note">반복 의뢰는 없습니다. 다시 오게 하려면 공방 관계자 반복 의뢰로 친밀도를 20pt 더 쌓으면 됩니다.</p></section>'
 # 갱도: 마을 의뢰와 관계없음. 발굴 마니아에게 곡괭이를 맡기고 퀘스트를 다녀온 캔 횟수로 LV이 오른다
 # (mh2-decomp mine_model_objects.c Mine_Dig, village_records.c Village_QuestTick, place_info.c: 화면 LV = 내부 단계 / 3 + 1)
 $mb = @(); for ($k = 0; $k -lt 8; $k++) { $mb += [BitConverter]::ToInt16($ov3, 0x7DBF40 - 0x6AF200 + 2 * $k) }
