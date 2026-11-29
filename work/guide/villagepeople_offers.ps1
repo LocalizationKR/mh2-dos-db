@@ -33,8 +33,8 @@ $m1 = $vMile[0]; $m2 = $vMile[1]
 if (($m1 -join ',') -ne ($m2 -join ',')) { throw "공방・항구 단계 pt가 다름: $($m1 -join ',') / $($m2 -join ',')" }
 
 # ── 마을 진행 순서 ──
-A '<h2>점보마을 진행 순서</h2>'
-A '<p class="note">점보마을 스토리 순서입니다. ◀ ▶나 번호 칸을 누르거나 [자동 진행]으로 넘겨 확인할 수 있습니다. <span class="lvup">초록 글씨</span>는 시설 LV이 오르는 단계입니다. 시설 LV은 조건을 채운 뒤 <b>마을로 돌아오거나 날이 바뀔 때 한 번에 한 단계씩</b> 오릅니다. 사냥 = 마을의 <b>프리 퀘스트</b>에서 그 몬스터를 토벌 또는 포획.</p>'
+A '<h2>점보 마을 진행 순서</h2>'
+A '<p class="note">점보 마을 스토리 순서입니다. ◀ ▶나 번호 칸을 누르거나 [자동 진행]으로 넘겨 확인할 수 있습니다. <span class="lvup">초록 글씨</span>는 시설 LV이 오르는 단계입니다. 시설 LV은 조건을 채운 뒤 <b>마을로 돌아오거나 날이 바뀔 때 한 번에 한 단계씩</b> 오릅니다. 사냥 = 마을의 <b>프리 퀘스트</b>에서 그 몬스터를 토벌 또는 포획.</p>'
 $steps = @()
 $steps += ("첫 퀘스트 {0} 클리어 → {1} 납품 {2}" -f (Qn 1001), (Who '촌장'), (S 10))
 $steps += ("프리 퀘스트에서 도스람포스 사냥 → {0} 납품 {1} → 조합점이 열림" -f (Who '조합점 주인'), (S 11))
@@ -42,7 +42,7 @@ $steps += ("프리 퀘스트에서 도스팡고 사냥 → {0} 납품 {1} → <b
 $steps += ("{0} 납품 {1} → 프리 퀘스트에서 도스가레오스 사냥 → {0} 긴급 퀘스트 {2} 클리어 → {3}, 공방 할머니・조선소 대장의 고정 납품이 열림" -f (Who '촌장'), (S 13), (Qn 5001), (Lv '주점 LV2'))
 $steps += ("{0} 고정 납품 5개(아래 「공방 할머니」 버튼) → 2번째 {1} 완료 {2}, 5번째 {3} 완료 {4}" -f (Who '공방 할머니'), (S 1), (Lv '공방 LV2'), (S 4), (Lv '공방 LV3'))
 $steps += ("{0} 고정 납품 5개(아래 「조선소 대장」 버튼) → 2번째 {1} 완료 {2}, 5번째 {3} 완료 {4}" -f (Who '조선소 대장'), (S 6), (Lv '항구 LV2'), (S 9), (Lv '항구 LV3'))
-$steps += ('<b>공방・항구 다음 납품 열기:</b> ' + '공방・항구 고정 납품은 앞 납품을 끝내고, 그쪽 관계자(공방 4명 / 항구 4명)의 <b>반복 의뢰(납품・퀘스트)로 친밀도를 쌓아야</b> 다음 것이 나옵니다. 1번째를 끝낸 뒤부터 센 누적 pt: 2번째 {0}pt, 3번째 {1}pt, 4번째 {2}pt, 5번째 {3}pt (다음 납품이 나와 기다리는 동안 쌓은 pt는 세지 않음). 8번 이후 이야기와 함께 진행됩니다.' -f $m1[1], $m1[2], $m1[3], $m1[4])
+$steps += ('<b>공방・항구 다음 납품 열기:</b> ' + '공방・항구 고정 납품은 앞 납품을 끝내고, 그쪽 관계자(공방 4명 / 항구 4명)의 <b>반복 의뢰(납품・퀘스트)로 친밀도를 쌓아야</b> 다음 단계로 진행됩니다. 1번째를 끝낸 뒤부터 센 누적 pt: 2번째 {0}pt, 3번째 {1}pt, 4번째 {2}pt, 5번째 {3}pt (다음 납품이 나와 기다리는 동안 쌓은 pt는 세지 않음). 챕터 8 이후 이야기와 함께 진행됩니다.' -f $m1[1], $m1[2], $m1[3], $m1[4])
 $steps += ("프리 퀘스트에서 게리오스 사냥 → 바바콩가 사냥 → {0} 납품 {1}" -f (Who '행상 할머니'), (S 14))
 $steps += ("{0} 퀘스트 {1} → {2} 클리어 → 주점(오후)의 용인족 언니에게 말 걸기" -f (Who '용인족 언니'), (Qn 5002), (Qn 5003))
 $steps += ("프리 퀘스트에서 도도블랑고・리오레이아 사냥 → {0} 납품 {1} → 용인족 언니에게 다시 말 걸기" -f (Who '잡화고양이'), (S 15))
@@ -53,12 +53,12 @@ $steps += '그 뒤로는 반복 의뢰만 계속 나옵니다(끝 없음). 고�
 # 슬롯머신 릴: 한 칸에 한 단계. ▶/◀・번호 칸・자동 진행으로 굴리고, 마지막 칸에서 멈춘다(처음으로 돌아가지 않음).
 # 스크립트가 없으면 모든 칸이 차례로 보인다(.reel.js 일 때만 창을 한 칸 높이로 자름).
 function Reel([string]$id, $st) {
-  $cols = if ($st.Count -ne 14) { " style=""grid-template-columns:repeat($($st.Count), 1fr)""" } else { '' }
+  $cols = ''
   A "<div class=""reel"" id=""$id""><div class=""reel-win""><div class=""reel-strip"">"
-  for ($i = 0; $i -lt $st.Count; $i++) { A ("<div class=""cell"" data-n=""{0}""><div class=""no"">{0}<small>/{1}</small></div><div class=""tx"">{2}</div></div>" -f ($i + 1), $st.Count, $st[$i]) }
+  for ($i = 0; $i -lt $st.Count; $i++) { A ("<div class=""cell"" data-n=""{0}""><div class=""no""><small>챕터</small>{0}</div><div class=""tx"">{2}</div></div>" -f ($i + 1), $st.Count, $st[$i]) }
   A "</div></div><div class=""reel-nav""><button type=""button"" class=""rv prev"" aria-label=""이전 단계"">◀</button><div class=""reel-nums""$cols>"
-  for ($i = 0; $i -lt $st.Count; $i++) { A ("<button type=""button"" class=""rn"" data-i=""{0}"">{1}</button>" -f $i, ($i + 1)) }
-  A '</div><button type="button" class="rv next" aria-label="다음 단계">▶</button></div><div class="reel-ctl"><button type="button" class="rv play">▶ 1번부터 자동 진행</button></div></div>' }
+  for ($i = 0; $i -lt $st.Count; $i++) { A ("<button type=""button"" class=""rn"" data-i=""{0}"">챕터 {1}</button>" -f $i, ($i + 1)) }
+  A '</div><button type="button" class="rv next" aria-label="다음 단계">▶</button></div><div class="reel-ctl"><button type="button" class="rv play">▶ 챕터 1부터 자동 진행</button></div></div>' }
 Reel 'reel' $steps
 
 # ── 코코트 마을 진행 순서 (점보 마을 엔딩 뒤) ──
@@ -88,7 +88,7 @@ A @'
    place(anim); prev.disabled = cur===0; next.disabled = cur===N-1; R.classList.toggle('end', cur===N-1);
    for(var k=0;k<N;k++){ nums[k].classList.toggle('on', k===cur); nums[k].classList.toggle('done', k<cur); cells[k].setAttribute('aria-hidden', k===cur?'false':'true'); } }
  strip.addEventListener('transitionend', function(){ R.classList.remove('spin'); });
- function stop(){ if(timer){ clearInterval(timer); timer=null; play.textContent='▶ 1번부터 자동 진행'; } }
+ function stop(){ if(timer){ clearInterval(timer); timer=null; play.textContent='▶ 챕터 1부터 자동 진행'; } }
  prev.onclick=function(){ stop(); go(cur-1, true); }; next.onclick=function(){ stop(); go(cur+1, true); };
  for(var k=0;k<N;k++) nums[k].onclick=function(){ stop(); go(+this.getAttribute('data-i'), true); };
  play.onclick=function(){ if(timer){ stop(); return; } go(0, cur!==0); play.textContent='■ 멈춤';
