@@ -34,21 +34,52 @@ if (($m1 -join ',') -ne ($m2 -join ',')) { throw "공방・항구 단계 pt가 �
 
 # ── 마을 진행 순서 ──
 A '<h2>마을 진행 순서</h2>'
-A '<p class="note">이야기 순서대로 적었습니다. <span class="lvup">초록 글씨</span>는 시설 LV이 오르는 단계입니다. 시설 LV은 조건을 채운 뒤 <b>마을로 돌아오거나 날이 바뀔 때 한 번에 한 단계씩</b> 오릅니다. 사냥 = 토벌 또는 포획.</p><ol class="story">'
-A ("<li>첫 퀘스트 {0} 클리어 → {1} 납품 {2}</li>" -f (Qn 1001), (Who '촌장'), (S 10))
-A ("<li>도스람포스 사냥 → {0} 납품 {1} → 조합점이 열림</li>" -f (Who '조합점 주인'), (S 11))
-A ("<li>도스팡고 사냥 → {0} 납품 {1} → <b>마을 사람 반복 의뢰가 생기기 시작</b></li>" -f (Who '촌장'), (S 12))
-A ("<li>{0} 납품 {1} → 도스가레오스 사냥 → {0} 긴급 퀘스트 {2} 클리어 → {3}, 공방 할머니・조선소 대장의 고정 납품이 열림</li>" -f (Who '촌장'), (S 13), (Qn 5001), (Lv '주점 LV2'))
-A ("<li>{0} 고정 납품 5개(아래 「공방 할머니」 버튼) → 2번째 {1} 완료 {2}, 5번째 {3} 완료 {4}</li>" -f (Who '공방 할머니'), (S 1), (Lv '공방 LV2'), (S 4), (Lv '공방 LV3'))
-A ("<li>{0} 고정 납품 5개(아래 「조선소 대장」 버튼) → 2번째 {1} 완료 {2}, 5번째 {3} 완료 {4}</li>" -f (Who '조선소 대장'), (S 6), (Lv '항구 LV2'), (S 9), (Lv '항구 LV3'))
-A ('<li class="sub2">공방・항구 고정 납품은 앞 납품을 끝내고, 그쪽 관계자(공방 4명 / 항구 4명)의 <b>반복 의뢰(납품・퀘스트)로 친밀도를 쌓아야</b> 다음 것이 나옵니다. 1번째를 끝낸 뒤부터 센 누적 pt: 2번째 {0}pt, 3번째 {1}pt, 4번째 {2}pt, 5번째 {3}pt (다음 납품이 나와 기다리는 동안 쌓은 pt는 세지 않음). 아래 7번 이후 이야기와 함께 진행됩니다.</li>' -f $m1[1], $m1[2], $m1[3], $m1[4])
-A ("<li>게리오스 사냥 → 바바콩가 사냥 → {0} 납품 {1}</li>" -f (Who '행상 할머니'), (S 14))
-A ("<li>{0} 퀘스트 {1} → {2} 클리어 → 주점(오후)의 용인족 언니에게 말 걸기</li>" -f (Who '용인족 언니'), (Qn 5002), (Qn 5003))
-A ("<li>도도블랑고・리오레이아 사냥 → {0} 납품 {1} → 용인족 언니에게 다시 말 걸기</li>" -f (Who '잡화고양이'), (S 15))
-A ("<li>{0} 퀘스트 {1}(풍상룡 토벌) 클리어 → <b>반복 의뢰에 후반 목록이 추가됨</b></li>" -f (Who '촌장'), (Qn 5004))
-A ("<li>쇼군기자미・그라비모스 사냥 → {0} 납품 {1} → {2}</li>" -f (Who '촌장'), (S 16), (Lv '주점 LV3'))
-A ("<li>{0} 납품 {1} → {2} 퀘스트 {3} → {4} → {5}(염비룡)</li>" -f (Who '용인족 언니'), (S 17), (Who '촌장'), (Qn 5005), (Qn 5006), (Qn 5007))
-A '<li>그 뒤로는 반복 의뢰만 계속 나옵니다(끝 없음). 고정 의뢰는 한 번씩만 나옵니다.</li></ol>'
+A '<p class="note">이야기 순서대로 14칸입니다. ◀ ▶나 번호 칸을 누르거나 [자동 진행]으로 넘겨 보세요. <span class="lvup">초록 글씨</span>는 시설 LV이 오르는 단계입니다. 시설 LV은 조건을 채운 뒤 <b>마을로 돌아오거나 날이 바뀔 때 한 번에 한 단계씩</b> 오릅니다. 사냥 = 토벌 또는 포획.</p>'
+$steps = @()
+$steps += ("첫 퀘스트 {0} 클리어 → {1} 납품 {2}" -f (Qn 1001), (Who '촌장'), (S 10))
+$steps += ("도스람포스 사냥 → {0} 납품 {1} → 조합점이 열림" -f (Who '조합점 주인'), (S 11))
+$steps += ("도스팡고 사냥 → {0} 납품 {1} → <b>마을 사람 반복 의뢰가 생기기 시작</b>" -f (Who '촌장'), (S 12))
+$steps += ("{0} 납품 {1} → 도스가레오스 사냥 → {0} 긴급 퀘스트 {2} 클리어 → {3}, 공방 할머니・조선소 대장의 고정 납품이 열림" -f (Who '촌장'), (S 13), (Qn 5001), (Lv '주점 LV2'))
+$steps += ("{0} 고정 납품 5개(아래 「공방 할머니」 버튼) → 2번째 {1} 완료 {2}, 5번째 {3} 완료 {4}" -f (Who '공방 할머니'), (S 1), (Lv '공방 LV2'), (S 4), (Lv '공방 LV3'))
+$steps += ("{0} 고정 납품 5개(아래 「조선소 대장」 버튼) → 2번째 {1} 완료 {2}, 5번째 {3} 완료 {4}" -f (Who '조선소 대장'), (S 6), (Lv '항구 LV2'), (S 9), (Lv '항구 LV3'))
+$steps += ('<b>공방・항구 다음 납품 열기:</b> ' + '공방・항구 고정 납품은 앞 납품을 끝내고, 그쪽 관계자(공방 4명 / 항구 4명)의 <b>반복 의뢰(납품・퀘스트)로 친밀도를 쌓아야</b> 다음 것이 나옵니다. 1번째를 끝낸 뒤부터 센 누적 pt: 2번째 {0}pt, 3번째 {1}pt, 4번째 {2}pt, 5번째 {3}pt (다음 납품이 나와 기다리는 동안 쌓은 pt는 세지 않음). 8번 이후 이야기와 함께 진행됩니다.' -f $m1[1], $m1[2], $m1[3], $m1[4])
+$steps += ("게리오스 사냥 → 바바콩가 사냥 → {0} 납품 {1}" -f (Who '행상 할머니'), (S 14))
+$steps += ("{0} 퀘스트 {1} → {2} 클리어 → 주점(오후)의 용인족 언니에게 말 걸기" -f (Who '용인족 언니'), (Qn 5002), (Qn 5003))
+$steps += ("도도블랑고・리오레이아 사냥 → {0} 납품 {1} → 용인족 언니에게 다시 말 걸기" -f (Who '잡화고양이'), (S 15))
+$steps += ("{0} 퀘스트 {1}(풍상룡 토벌) 클리어 → <b>반복 의뢰에 후반 목록이 추가됨</b>" -f (Who '촌장'), (Qn 5004))
+$steps += ("쇼군기자미・그라비모스 사냥 → {0} 납품 {1} → {2}" -f (Who '촌장'), (S 16), (Lv '주점 LV3'))
+$steps += ("{0} 납품 {1} → {2} 퀘스트 {3} → {4} → {5}(염비룡)" -f (Who '용인족 언니'), (S 17), (Who '촌장'), (Qn 5005), (Qn 5006), (Qn 5007))
+$steps += '그 뒤로는 반복 의뢰만 계속 나옵니다(끝 없음). 고정 의뢰는 한 번씩만 나옵니다.'
+# 슬롯머신 릴: 한 칸에 한 단계. ▶/◀・번호 칸・자동 진행으로 굴리고, 마지막 칸에서 멈춘다(처음으로 돌아가지 않음).
+# 스크립트가 없으면 모든 칸이 차례로 보인다(.reel.js 일 때만 창을 한 칸 높이로 자름).
+A '<div class="reel" id="reel"><div class="reel-win"><div class="reel-strip">'
+for ($i = 0; $i -lt $steps.Count; $i++) { A ("<div class=""cell"" data-n=""{0}""><div class=""no"">{0}<small>/{1}</small></div><div class=""tx"">{2}</div></div>" -f ($i + 1), $steps.Count, $steps[$i]) }
+A '</div></div><div class="reel-nav"><button type="button" class="rv prev" aria-label="이전 단계">◀</button><div class="reel-nums">'
+for ($i = 0; $i -lt $steps.Count; $i++) { A ("<button type=""button"" class=""rn"" data-i=""{0}"">{1}</button>" -f $i, ($i + 1)) }
+A '</div><button type="button" class="rv next" aria-label="다음 단계">▶</button></div><div class="reel-ctl"><button type="button" class="rv play">▶ 1번부터 자동 진행</button></div></div>'
+A @'
+<script>
+(function(){ var R=document.getElementById('reel'); if(!R) return; R.classList.add('js');
+ var win=R.querySelector('.reel-win'), strip=R.querySelector('.reel-strip'), cells=strip.querySelectorAll('.cell'), nums=R.querySelectorAll('.rn'),
+   prev=R.querySelector('.prev'), next=R.querySelector('.next'), play=R.querySelector('.play'), N=cells.length, cur=0, H=0, timer=null,
+   still=window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function size(){ H=0; for(var i=0;i<N;i++){ cells[i].style.height=''; H=Math.max(H, cells[i].offsetHeight); } for(var j=0;j<N;j++) cells[j].style.height=H+'px'; win.style.height=H+'px'; place(false); }
+ function place(anim){ strip.style.transition = anim && !still ? '' : 'none'; strip.style.transform='translateY('+(-cur*H)+'px)'; if(!anim) void strip.offsetHeight; }
+ function go(i, anim){ i=Math.max(0, Math.min(N-1, i)); if(i===cur && anim) return; var far=Math.abs(i-cur); cur=i;
+   R.classList.toggle('spin', anim && !still && far>1); strip.style.transitionDuration = (anim ? Math.min(1.4, 0.35+0.09*far) : 0)+'s';
+   place(anim); prev.disabled = cur===0; next.disabled = cur===N-1; R.classList.toggle('end', cur===N-1);
+   for(var k=0;k<N;k++){ nums[k].classList.toggle('on', k===cur); nums[k].classList.toggle('done', k<cur); cells[k].setAttribute('aria-hidden', k===cur?'false':'true'); } }
+ strip.addEventListener('transitionend', function(){ R.classList.remove('spin'); });
+ function stop(){ if(timer){ clearInterval(timer); timer=null; play.textContent='▶ 1번부터 자동 진행'; } }
+ prev.onclick=function(){ stop(); go(cur-1, true); }; next.onclick=function(){ stop(); go(cur+1, true); };
+ for(var k=0;k<N;k++) nums[k].onclick=function(){ stop(); go(+this.getAttribute('data-i'), true); };
+ play.onclick=function(){ if(timer){ stop(); return; } go(0, cur!==0); play.textContent='■ 멈춤';
+   timer=setInterval(function(){ if(cur>=N-1){ stop(); return; } go(cur+1, true); if(cur>=N-1) stop(); }, 2600); };
+ win.addEventListener('keydown', function(e){ if(e.key==='ArrowDown'||e.key==='ArrowRight'){ stop(); go(cur+1,true); e.preventDefault(); } if(e.key==='ArrowUp'||e.key==='ArrowLeft'){ stop(); go(cur-1,true); e.preventDefault(); } });
+ win.tabIndex=0; window.addEventListener('resize', size); size(); go(0, false);
+ if(document.fonts && document.fonts.ready) document.fonts.ready.then(size); })();
+</script>
+'@
 
 # ── 마을 사람별 의뢰 (버튼 탭) ──
 # 고정 의뢰: 사람 → (열리는 조건, 의뢰, 끝내면)
@@ -102,7 +133,7 @@ for ($i = 0; $i -lt 14; $i++) { $n = $vNpc[$i]; $pw = $people[$i]
   $early = @($n.Defs[0], $n.Defs[1] | Select-Object -Unique); $late = @($n.Defs[2], $n.Defs[3] | Select-Object -Unique | Where-Object { $early -notcontains $_ })
   A "<section class=""person"" id=""p$i"" hidden><h3><span class=""$((LvC $pw).Trim())"">$(Esc $pw)</span> <span class=""sub"">$($kindName[$n.Kind])</span></h3>"
   A '<h4>고정 의뢰 (순서대로 한 번씩)</h4>'; A (FixedTable $pw)
-  A '<h4>반복 의뢰 (무작위, 끝 없음)</h4>'
+  A '<h4>반복 의뢰</h4>'
   A '<p class="note"><b class="redb">아래 목록에서 아이템 1~3종이 무작위로 뽑히고,</b> 아이템마다 두 요구 수 중 하나가 나옵니다. 친밀도 = 뽑힌 아이템 pt의 합. 납품 의뢰와 퀘스트 의뢰(그때 받을 수 있는 마을 퀘스트 중 무작위, ★1 6pt ~ ★4 12pt)가 번갈아 나옵니다.'
   if ($late.Count) { A (' <span class="late">후반</span> = 촌장 퀘스트 ' + (Qn 5004) + '(풍상룡 토벌) 클리어 뒤 추가되는 아이템(그 뒤 의뢰의 절반이 후반 목록에서 나옴).</p>') } else { A ' 후반에도 목록이 바뀌지 않습니다.</p>' }
   A (RepTable $early $late)

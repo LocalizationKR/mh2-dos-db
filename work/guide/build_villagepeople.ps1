@@ -89,6 +89,23 @@ footer { margin-top:40px; color:var(--sub) }
 :root { --grn:#1f7a3a } :root[data-theme="dark"] { --grn:#6fd08c }
 .redb { color:var(--red); font-weight:700 } .lvup { color:var(--grn); font-weight:700 } .lvnpc { color:var(--grn) } .ptabs button.lvnpc { color:var(--grn); border-color:var(--grn) } .ptabs button.lvnpc.on { background:var(--grn); border-color:var(--grn); color:var(--bg) } .who { font-weight:700 } .pt { color:var(--sub); white-space:nowrap }
 .late { display:inline-block; font-size:11px; line-height:1.4; padding:0 6px; border-radius:9px; color:var(--acc); border:1px solid var(--acc); vertical-align:1px }
+.reel { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px; box-shadow:inset 0 0 0 3px var(--head) }
+.reel .cell { display:flex; gap:12px; align-items:center; padding:10px 6px; border-bottom:1px dashed var(--line) }
+.reel.js .cell { border-bottom:0; box-sizing:border-box }
+.reel .no { flex:none; width:54px; height:54px; border-radius:10px; background:var(--head); border:2px solid var(--acc); color:var(--acc); font-size:24px; font-weight:700; display:flex; align-items:center; justify-content:center; line-height:1 } .reel .no small { font-size:11px; color:var(--sub); font-weight:400; margin-left:1px; align-self:flex-end; margin-bottom:9px }
+.reel .tx { flex:1; font-size:15px; line-height:1.75 }
+.reel.js .reel-win { overflow:hidden; position:relative; border-radius:8px; background:var(--bg); outline:none; -webkit-mask-image:linear-gradient(transparent 0, #000 10px, #000 calc(100% - 10px), transparent 100%); mask-image:linear-gradient(transparent 0, #000 10px, #000 calc(100% - 10px), transparent 100%) }
+.reel.js .reel-win:focus-visible { box-shadow:0 0 0 2px var(--acc) }
+.reel.js .reel-strip { transition:transform .5s cubic-bezier(.18,1.25,.4,1); will-change:transform }
+.reel.spin .reel-strip { filter:blur(1.5px) }
+.reel.end .no { background:var(--acc); color:var(--bg); border-color:var(--acc) } .reel.end .no small { color:var(--bg) }
+.reel-nav, .reel-ctl { display:none } .reel.js .reel-nav { display:flex; align-items:center; gap:6px; margin-top:10px } .reel.js .reel-ctl { display:flex; justify-content:center; margin-top:8px }
+.reel-nums { flex:1; display:grid; grid-template-columns:repeat(14, 1fr); gap:4px }
+.reel button { font:inherit; cursor:pointer; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:4px 0 }
+.reel button:hover:not(:disabled) { border-color:var(--acc) } .reel button:disabled { opacity:.35; cursor:default }
+.reel .rv { padding:4px 12px } .reel .rn.done { color:var(--sub); background:var(--head) } .reel .rn.on { background:var(--acc); border-color:var(--acc); color:var(--bg); font-weight:700 }
+@media (max-width:600px) { .reel-nums { grid-template-columns:repeat(7, 1fr) } .reel .no { width:44px; height:44px; font-size:20px } .reel .tx { font-size:14px } }
+@media (prefers-reduced-motion: reduce) { .reel.js .reel-strip { transition:none } }
 ol.story { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px 14px 8px 34px } ol.story > li { margin:6px 0 } ol.story > li.sub2 { list-style:none; margin-left:-4px; color:var(--sub); font-size:13px }
 .ptabs { display:flex; flex-direction:column; gap:6px; margin:8px 0 12px } .pgrp { display:flex; flex-wrap:wrap; gap:6px; align-items:center } .pk { width:84px; color:var(--sub); font-size:13px }
 .ptabs button { font:inherit; padding:4px 12px; border:1px solid var(--line); border-radius:16px; background:var(--card); color:var(--ink); cursor:pointer } .ptabs button:hover { border-color:var(--acc) } .ptabs button.on { background:var(--acc); border-color:var(--acc); color:var(--bg); font-weight:700 }
