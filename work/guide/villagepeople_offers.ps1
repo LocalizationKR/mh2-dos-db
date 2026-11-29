@@ -1,0 +1,114 @@
+﻿# build_villagepeople.ps1 안에서 점(.)으로 불러 쓴다: 「마을 진행 순서」와 「마을 사람별 의뢰」(버튼 탭) 부분.
+# 자료: ov3 원본(work/img_backup/ov3_iso.bin)의 의뢰 표(tools/VillageReq.cs), 진행 조건은 mh2-decomp(CC0)의
+#   src/lobby/village_progress.c(Village_UpdateProgress), offer_menu.c(OfferMenu_BuildList, OfferMenu_Deliver), village_offers.c(Offer_Generate, Offer_AddPoints)
+Add-Type -Path "$root\work\guide\tools\VillageReq.cs"
+$ov3 = [IO.File]::ReadAllBytes("$root\work\img_backup\ov3_iso.bin")
+$vNpc = [VillageReq]::Npcs($ov3); $vDef = [VillageReq]::Defs($ov3); $vSt = [VillageReq]::Stories($ov3); $vMile = [VillageReq]::Milestones($ov3)
+
+# 아이템 번호 → 한글 이름(세이브 에디터의 이름 표, ov0 원본에서 만든 것), 의뢰 제목 일본어 → 한글(ov3 번역 사전)
+$idName = @{}; foreach ($l in [IO.File]::ReadAllLines("$root\work\saveeditor\Core\Data\items.tsv", $u8) | Select-Object -Skip 1) { $c = $l -split "`t"; $idName[[int]$c[0]] = $c[1] }
+$ttl = @{}; foreach ($l in [IO.File]::ReadAllLines("$root\work\trans\dict_ov3_b14.tsv", $u8) | Select-Object -Skip 1) { $c = $l -split "`t"; if ($c.Count -ge 2 -and -not $ttl.ContainsKey($c[0])) { $ttl[$c[0]] = $c[1] } }
+function VName([int]$id) { $n = $idName[$id]; if (-not $n) { throw "no item name: $id" }; $n }
+function VTitle([string]$ja) { $k = $ttl[$ja]; if (-not $k) { throw "no title: $ja" }; ($k -replace '^[◆◇]', '' -replace '[◆◇]$', '') }
+# 아이템 페이지 링크(한글 이름 → items.html#item-N)
+$vLink = @{}; $ihv = [IO.File]::ReadAllText("$root\guide\items.html", $u8)
+foreach ($m in [regex]::Matches($ihv, '<tr id="item-(\d+)"><td>.*?<b>((?:[^<]|<wbr>)+?) <span class="ja">')) { $k = ($m.Groups[2].Value -replace '<wbr>', '').Trim(); if (-not $vLink[$k]) { $vLink[$k] = $m.Groups[1].Value } }
+function VItem([int]$id) { $n = VName $id; $i = $vLink[$n]; if ($i) { "<a class=""xlink"" href=""items.html#item-$i"">$(Esc $n)</a>" } else { Esc $n } }
+function VWants($st) { ($st.Wants | ForEach-Object { "$(VItem $_.Item) ×$($_.Count)" }) -join ', ' }
+function S([int]$i) { "「$(Esc (VTitle $vSt[$i].Title))」" }
+function Lv([string]$s) { "<span class=""lvup"">$s</span>" }
+function Who([string]$s) { "<span class=""who"">$s</span>" }
+
+$kindName = '일반', '공방 관계자', '항구 관계자'
+$people = '촌장', '교관', '라이벌 헌터', '잡화고양이', '용인족 언니', '수행 중인 여자 헌터', '공방 할머니', '공방 둘째 제자', '공방 새 제자', '공방 수제자', '조선소 대장', '조합점 주인', '도구점 주인', '식재료 상인'
+$QN = @{ 1001 = '밀림 환경을 익혀라!'; 5001 = '방패게 수렵 작전!'; 5002 = '밀림을 가르는 폭우'; 5003 = '모래폭풍의 용'; 5004 = '눈보라의 소환자'; 5005 = '홍염 왕비'; 5006 = '모래에 진 태양'; 5007 = '염비룡이 깃든 탑'; 6001 = '흑랑조의 역습!' }
+function Qn([int]$id) { "「$(Esc $QN[$id])」" }
+$m1 = $vMile[0]; $m2 = $vMile[1]
+if (($m1 -join ',') -ne ($m2 -join ',')) { throw "공방・항구 단계 pt가 다름: $($m1 -join ',') / $($m2 -join ',')" }
+
+# ── 마을 진행 순서 ──
+A '<h2>마을 진행 순서</h2>'
+A '<p class="note">이야기 순서대로 적었습니다. <span class="lvup">초록 글씨</span>는 시설 LV이 오르는 단계입니다. 시설 LV은 조건을 채운 뒤 <b>마을로 돌아오거나 날이 바뀔 때 한 번에 한 단계씩</b> 오릅니다. 사냥 = 토벌 또는 포획.</p><ol class="story">'
+A ("<li>첫 퀘스트 {0} 클리어 → {1} 납품 {2}</li>" -f (Qn 1001), (Who '촌장'), (S 10))
+A ("<li>도스람포스 사냥 → {0} 납품 {1} → 조합점이 열림</li>" -f (Who '조합점 주인'), (S 11))
+A ("<li>도스팡고 사냥 → {0} 납품 {1} → <b>마을 사람 반복 의뢰가 생기기 시작</b></li>" -f (Who '촌장'), (S 12))
+A ("<li>{0} 납품 {1} → 도스가레오스 사냥 → {0} 긴급 퀘스트 {2} 클리어 → {3}, 공방 할머니・조선소 대장의 고정 납품이 열림</li>" -f (Who '촌장'), (S 13), (Qn 5001), (Lv '주점 LV2'))
+A ("<li>{0} 고정 납품 5개(아래 「공방 할머니」 버튼) → 2번째 {1} 완료 {2}, 5번째 {3} 완료 {4}</li>" -f (Who '공방 할머니'), (S 1), (Lv '공방 LV2'), (S 4), (Lv '공방 LV3'))
+A ("<li>{0} 고정 납품 5개(아래 「조선소 대장」 버튼) → 2번째 {1} 완료 {2}, 5번째 {3} 완료 {4}</li>" -f (Who '조선소 대장'), (S 6), (Lv '항구 LV2'), (S 9), (Lv '항구 LV3'))
+A ('<li class="sub2">공방・항구 고정 납품은 앞 납품을 끝내고, 그쪽 관계자(공방 4명 / 항구 4명)의 <b>반복 의뢰(납품・퀘스트)로 친밀도를 쌓아야</b> 다음 것이 나옵니다. 1번째를 끝낸 뒤부터 센 누적 pt: 2번째 {0}pt, 3번째 {1}pt, 4번째 {2}pt, 5번째 {3}pt (다음 납품이 나와 기다리는 동안 쌓은 pt는 세지 않음). 아래 7번 이후 이야기와 함께 진행됩니다.</li>' -f $m1[1], $m1[2], $m1[3], $m1[4])
+A ("<li>게리오스 사냥 → 바바콩가 사냥 → {0} 납품 {1}</li>" -f (Who '행상 할머니'), (S 14))
+A ("<li>{0} 퀘스트 {1} → {2} 클리어 → 주점(오후)의 용인족 언니에게 말 걸기</li>" -f (Who '용인족 언니'), (Qn 5002), (Qn 5003))
+A ("<li>도도블랑고・리오레이아 사냥 → {0} 납품 {1} → 용인족 언니에게 다시 말 걸기</li>" -f (Who '잡화고양이'), (S 15))
+A ("<li>{0} 퀘스트 {1}(풍상룡 토벌) 클리어 → <b>반복 의뢰에 후반 목록이 추가됨</b></li>" -f (Who '촌장'), (Qn 5004))
+A ("<li>쇼군기자미・그라비모스 사냥 → {0} 납품 {1} → {2}</li>" -f (Who '촌장'), (S 16), (Lv '주점 LV3'))
+A ("<li>{0} 납품 {1} → {2} 퀘스트 {3} → {4} → {5}(염비룡)</li>" -f (Who '용인족 언니'), (S 17), (Who '촌장'), (Qn 5005), (Qn 5006), (Qn 5007))
+A '<li>그 뒤로는 반복 의뢰만 계속 나옵니다(끝 없음). 고정 의뢰는 한 번씩만 나옵니다.</li></ol>'
+
+# ── 마을 사람별 의뢰 (버튼 탭) ──
+# 고정 의뢰: 사람 → (열리는 조건, 의뢰, 끝내면)
+$fixed = @{}
+$fixed['촌장'] = @(
+  @("첫 퀘스트 $(Qn 1001) 클리어", "납품 $(S 10) — $(VWants $vSt[10]) <span class=pt>$($vSt[10].Points)pt</span>", '조합점 주인 납품으로 이어짐'),
+  @('도스팡고 사냥', "납품 $(S 12) — $(VWants $vSt[12]) <span class=pt>$($vSt[12].Points)pt</span>", '<b>반복 의뢰 시작</b>'),
+  @("$(S 12) 완료", "납품 $(S 13) — $(VWants $vSt[13]) <span class=pt>$($vSt[13].Points)pt</span>", '도스가레오스 사냥으로 이어짐'),
+  @('도스가레오스 사냥', "긴급 퀘스트 $(Qn 5001)", "$(Lv '주점 LV2'), 공방・항구 고정 납품 시작"),
+  @("$(S 15) 완료 뒤 용인족 언니와 대화", "퀘스트 $(Qn 5004)(풍상룡 토벌)", '<b>반복 의뢰 후반 목록 추가</b>'),
+  @('쇼군기자미・그라비모스 사냥', "납품 $(S 16) — $(VWants $vSt[16]) <span class=pt>$($vSt[16].Points)pt</span>", (Lv '주점 LV3')),
+  @("용인족 언니의 $(S 17) 완료", "퀘스트 $(Qn 5005) → $(Qn 5006) → $(Qn 5007)", '이야기 끝'))
+$fixed['조합점 주인'] = @(, @("촌장의 $(S 10) 완료 뒤 도스람포스 사냥", "납품 $(S 11) — $(VWants $vSt[11]) <span class=pt>$($vSt[11].Points)pt</span>", '조합점이 열림'))
+$fixed['잡화고양이'] = @(, @('도도블랑고・리오레이아 사냥', "납품 $(S 15) — $(VWants $vSt[15]) <span class=pt>$($vSt[15].Points)pt</span>", '용인족 언니와 대화하면 촌장 풍상룡 토벌로 이어짐'))
+$fixed['용인족 언니'] = @(
+  @("행상 할머니의 $(S 14) 완료", "퀘스트 $(Qn 5002) → $(Qn 5003)(풍상룡 격퇴)", '주점(오후)에서 말 걸기 → 도도블랑고・리오레이아로 이어짐'),
+  @("촌장의 $(S 16) 완료", "납품 $(S 17) — $(VWants $vSt[17]) <span class=pt>$($vSt[17].Points)pt</span>", '촌장 염비룡 퀘스트로 이어짐'))
+$fixed['라이벌 헌터'] = @(, @('조건 확인 못 함', "퀘스트 $(Qn 6001)", ''))
+$fixed['행상 할머니'] = @(, @('게리오스・바바콩가 사냥', "납품 $(S 14) — $(VWants $vSt[14]) <span class=pt>$($vSt[14].Points)pt</span>", '용인족 언니 풍상룡 퀘스트로 이어짐'))
+foreach ($g in @(@('공방 할머니', 0, '공방', '공방'), @('조선소 대장', 5, '항구', '항구'))) {
+  $rows = @(); for ($k = 0; $k -lt 5; $k++) { $si = $g[1] + $k
+    $cond = if ($k -eq 0) { "촌장 긴급 퀘스트 $(Qn 5001) 클리어" } else { "앞 납품 완료 + $($g[2]) 관계자 반복 의뢰 누적 $($m1[$k])pt" }
+    $fxEff = switch ($k) { 1 { Lv "$($g[3]) LV2" } 4 { Lv "$($g[3]) LV3" } default { '' } }
+    $rows += , @($cond, "납품 $(S $si) — $(VWants $vSt[$si]) <span class=pt>$($vSt[$si].Points)pt</span>", $fxEff) }
+  $fixed[$g[0]] = $rows }
+
+A '<h2>마을 사람별 의뢰</h2>'
+A '<p class="note">사람 이름을 누르면 그 사람의 <b>고정 의뢰</b>(순서대로 한 번씩)와 <b>반복 의뢰</b>(무작위, 계속 나옴)가 나옵니다.</p>'
+$order = @(); foreach ($kd in 0, 1, 2) { for ($i = 0; $i -lt 14; $i++) { if ($vNpc[$i].Kind -eq $kd) { $order += $i } } }
+A '<div class="ptabs">'
+foreach ($kd in 0, 1, 2) { A "<div class=""pgrp""><span class=""pk"">$($kindName[$kd])</span>"; foreach ($i in $order | Where-Object { $vNpc[$_].Kind -eq $kd }) { A "<button type=""button"" data-p=""p$i"">$(Esc $people[$i])</button>" }; A '</div>' }
+A '<div class="pgrp"><span class="pk">기타</span><button type="button" data-p="p14">행상 할머니</button></div></div>'
+
+function FixedTable([string]$who) {
+  $rows = $fixed[$who]; if (-not $rows) { return '<p class="note">고정 의뢰 없음.</p>' }
+  $s = '<ol class="fx">'
+  foreach ($r in $rows) { $s += "<li><div class=""fq"">$($r[1])</div><div class=""fc"">열리는 조건: $($r[0])</div>"; if ($r[2]) { $s += "<div class=""fe"">끝내면 → $($r[2])</div>" }; $s += '</li>' }
+  $s + '</ol>' }
+function RepTable($early, $late) {
+  $seen = @{}; $s = '<div class="xw"><table class="rp"><tr><th>아이템</th><th>요구 수 → 친밀도</th></tr>'
+  foreach ($set in @(@($early, $false), @($late, $true))) { foreach ($d in $set[0]) { foreach ($it in $vDef[$d].Items) {
+    $key = "$($it.Item)/$($it.C1)/$($it.C2)"; if ($seen[$key]) { continue }; $seen[$key] = 1
+    $opt = if ($it.C1 -eq $it.C2) { "$($it.C1)개 → $($it.P1)pt" } else { "$($it.C1)개 → $($it.P1)pt <span class=pt>/</span> $($it.C2)개 → $($it.P2)pt" }
+    $best = [Math]::Max($it.P1 / [double]$it.C1, $it.P2 / [double]$it.C2)
+    $star = if ($best -ge $cut) { '<span class="star" title="1개당 친밀도가 높은 납품">⭐</span> ' } else { '' }
+    $tag = if ($set[1]) { ' <span class="late">후반</span>' } else { '' }
+    $s += "<tr><td>$star$(VItem $it.Item)$tag</td><td>$opt</td></tr>" } } }
+  $s + '</table></div>' }
+
+for ($i = 0; $i -lt 14; $i++) { $n = $vNpc[$i]; $pw = $people[$i]
+  $early = @($n.Defs[0], $n.Defs[1] | Select-Object -Unique); $late = @($n.Defs[2], $n.Defs[3] | Select-Object -Unique | Where-Object { $early -notcontains $_ })
+  A "<section class=""person"" id=""p$i"" hidden><h3>$(Esc $pw) <span class=""sub"">$($kindName[$n.Kind])</span></h3>"
+  A '<h4>고정 의뢰 (순서대로 한 번씩)</h4>'; A (FixedTable $pw)
+  A '<h4>반복 의뢰 (무작위, 끝 없음)</h4>'
+  A '<p class="note">아래 목록에서 아이템 <b>1~3종</b>이 무작위로 뽑히고, 아이템마다 두 요구 수 중 하나가 나옵니다. 친밀도 = 뽑힌 아이템 pt의 합. 납품 의뢰와 퀘스트 의뢰(그때 받을 수 있는 마을 퀘스트 중 무작위, ★1 6pt ~ ★4 12pt)가 번갈아 나옵니다.'
+  if ($late.Count) { A ' <span class="late">후반</span> = 촌장 퀘스트 「눈보라의 소환자」(풍상룡 토벌) 클리어 뒤 추가되는 아이템(그 뒤 의뢰의 절반이 후반 목록에서 나옴).</p>' } else { A ' 후반에도 목록이 바뀌지 않습니다.</p>' }
+  A (RepTable $early $late)
+  A '</section>' }
+A '<section class="person" id="p14" hidden><h3>행상 할머니 <span class="sub">기타</span></h3><h4>고정 의뢰</h4>'
+A (FixedTable '행상 할머니'); A '<p class="note">반복 의뢰는 없습니다.</p></section>'
+A @'
+<script>
+(function(){ var bs=document.querySelectorAll('.ptabs button'), ps=document.querySelectorAll('section.person');
+ function show(id){ for(var i=0;i<ps.length;i++) ps[i].hidden=(ps[i].id!==id); for(var j=0;j<bs.length;j++) bs[j].classList.toggle('on', bs[j].getAttribute('data-p')===id); try{ history.replaceState(null,'','#'+id); }catch(e){} }
+ for(var k=0;k<bs.length;k++) bs[k].addEventListener('click', function(){ show(this.getAttribute('data-p')); });
+ var h=(location.hash||'').slice(1); show(document.getElementById(h) && /^p\d+$/.test(h) ? h : 'p0'); })();
+</script>
+'@
+"village offers: npcs $($vNpc.Count), defs $($vDef.Count), stories $($vSt.Count), milestones $($m1 -join '/')"

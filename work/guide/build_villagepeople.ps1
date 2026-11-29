@@ -86,6 +86,17 @@ p.note { color:var(--sub); margin:6px 0 } .tips { background:var(--card); border
 h2.why { color:var(--red); font-weight:700 } .whybox, .whybox b { color:var(--ink); font-weight:700 } u.lv { text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:3px } .whybox { background:var(--card); border:2px solid var(--red); border-radius:8px; padding:4px 14px } ul.why { margin:6px 0 10px; padding-left:20px } ul.why li { margin:4px 0 }
 ol.tips { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px 14px 8px 34px } ol.tips > li { margin:8px 0 } ol.best { margin:6px 0; padding-left:22px } ol.best li { margin:2px 0 }
 footer { margin-top:40px; color:var(--sub) }
+:root { --grn:#1f7a3a } :root[data-theme="dark"] { --grn:#6fd08c }
+.lvup { color:var(--grn); font-weight:700 } .who { font-weight:700 } .pt { color:var(--sub); white-space:nowrap }
+.late { display:inline-block; font-size:11px; line-height:1.4; padding:0 6px; border-radius:9px; color:var(--acc); border:1px solid var(--acc); vertical-align:1px }
+ol.story { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px 14px 8px 34px } ol.story > li { margin:6px 0 } ol.story > li.sub2 { list-style:none; margin-left:-4px; color:var(--sub); font-size:13px }
+.ptabs { display:flex; flex-direction:column; gap:6px; margin:8px 0 12px } .pgrp { display:flex; flex-wrap:wrap; gap:6px; align-items:center } .pk { width:84px; color:var(--sub); font-size:13px }
+.ptabs button { font:inherit; padding:4px 12px; border:1px solid var(--line); border-radius:16px; background:var(--card); color:var(--ink); cursor:pointer } .ptabs button:hover { border-color:var(--acc) } .ptabs button.on { background:var(--acc); border-color:var(--acc); color:var(--bg); font-weight:700 }
+section.person { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:4px 14px 12px } section.person h3 { font-size:20px; margin:10px 0 2px } section.person h3 .sub { font-size:14px; font-weight:400 } section.person h4 { margin:14px 0 6px; font-size:15px; color:var(--acc) }
+ol.fx { margin:0; padding-left:26px } ol.fx > li { margin:0 0 10px; padding:6px 10px; border:1px solid var(--line); border-radius:6px; background:var(--bg) } ol.fx .fc { color:var(--sub); font-size:13px } ol.fx .fe { font-size:13px }
+table.rp { max-width:560px } table.rp td { padding:4px 8px }
+details.ref { margin-top:32px } details.ref > summary { cursor:pointer; font-size:18px; font-weight:700; color:var(--acc); padding:8px 0 }
+@media (max-width:600px) { .pk { width:100% } }
 #themebtn { font:inherit; display:inline-flex; align-items:center; gap:6px; padding:3px 10px; cursor:pointer; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:6px } #themebtn.floating { position:fixed; top:12px; right:16px; z-index:30 } #themebtn .ti { color:var(--acc) }
 </style><script src="assets/theme.js"></script></head><body>
 <header class="top"><div class="wrap"><a class="logo" href="index.html">몬스터헌터2 (DOS) DB</a><nav><a href="index.html">홈</a><a href="weapons.html">무기</a><a href="armor.html">방어구</a><a href="armor-skills.html">스킬</a><a href="items.html">아이템</a><a href="bestiary.html">몬스터</a><a href="quests.html">퀘스트</a><a href="maps.html">맵</a><a href="meals.html">식사</a><a href="miscellany.html">기타</a><a href="villagepeople.html" class="on">⭐마을의뢰⭐</a><a href="simulator.html">장비 시뮬</a></nav></div></header>
@@ -111,7 +122,11 @@ foreach ($r in $ev) {
   A ("<li><b>{0}</b>: {1} {2}{3}{4}</li>" -f (Esc $r[0]), (Esc $r[1]), (Esc $r[2]), $extra, $what) }
 A ('<li><b>성철</b>: 선물을 준 마을 사람이 누적 {0}가 될 때마다 성철을 따로 받습니다.</li></ul></div>' -f (Esc (($cum | ForEach-Object { $_[0] }) -join '・')))
 
-# 2) 효율적으로 올리는 팁 (순서대로)
+# 1-2) 마을 진행 순서 + 마을 사람별 의뢰 (게임 데이터 ov3에서 직접 읽음, tools/VillageReq.cs)
+. "$PSScriptRoot\villagepeople_offers.ps1"
+
+# 2) 효율적으로 올리는 팁 (순서대로) — 아래 참고 표와 함께 접어 둔다
+A '<details class="ref"><summary>참고 표 펼치기: 납품 아이템별 친밀도・이벤트 조건・선물・식사 초대</summary>'
 $qpt = ($q | ForEach-Object { "{0} {1}" -f ($_[0] -replace '１','1' -replace '２','2' -replace '３','3' -replace '４','4'), $_[1] }) -join ', '
 A '<h2>친밀도를 효율적으로 올리는 순서</h2><ol class="tips">'
 A ('<li><b>누구에게 할지 정하기:</b> 항구 쪽 이벤트는 <b>항구 관계자</b>({0}), 공방 쪽 이벤트는 <b>공방 관계자</b>({1})의 의뢰를 해결해야 그쪽 친밀도 합계가 쌓입니다. 일반 마을 사람의 의뢰는 마을 전체 친밀도에만 들어갑니다.</li>' -f (Esc (($types['항구 관계자'] | Where-Object { $_ }) -join '・')), (Esc (($types['공방 관계자'] | Where-Object { $_ }) -join '・')))
@@ -119,7 +134,7 @@ A '<li><b>공방부터 노리기:</b> <b><u class=lv>공방 LV3</u></b>이고 �
 A ('<li><b>의뢰 퀘스트는 별이 높은 것부터:</b> 한 번에 오르는 친밀도는 {0}입니다.</li>' -f (Esc $qpt))
 A '<li><b>납품은 아래 순서의 아이템부터:</b> 1개당 친밀도가 높은 순서입니다. 요구 수가 여러 단계면 적힌 단계로 납품할 때 가장 효율이 좋습니다.<ol class="best">'
 foreach ($k in $starKeys) { A ("<li><b>{0}</b> <span class=eff>{1:0.##}pt/개 ({2})</span></li>" -f (Esc $k), $eff[$k], (Esc $bestTier[$k])) }
-A '</ol></li></ol><p class="note">※ 항구・공방 레벨이 몇 pt에서 오르는지는 원문 자료(mh2kaiseki)에도 적혀 있지 않아 여기서는 다루지 않습니다.</p>'
+A '</ol></li></ol>'
 
 A '<h2>마을 사람 유형</h2><div class="xw"><table><tr><th>일반</th><th>공방 관계자</th><th>항구 관계자</th></tr>'
 $max = (($types.Values | ForEach-Object { $_.Count }) | Measure-Object -Maximum).Maximum
@@ -158,7 +173,7 @@ A '<h2>식사 초대</h2><p class="note">식사 효과는 초대한 사람의 �
 A '<div class="xw"><table><tr><th></th><th>A 유형</th><th>B 유형</th><th>C 유형</th></tr>'
 A ("<tr><td>초대하는 사람</td><td>{0}</td><td>{1}</td><td>{2}</td></tr>" -f (Esc $who[0]), (Esc $who[1]), (Esc $who[2]))
 foreach ($r in $mealRows) { A ("<tr><td>{0}</td><td>{1}</td><td>{2}</td><td>{3}</td></tr>" -f (Esc $r[0]), (Esc $r[1]), (Esc $r[2]), (Esc $r[3])) }
-A '</table></div>'
+A '</table></div></details>'
 A @'
 <footer>자료: <a href="https://wiki.mholdschool.com/mh2/">Monster Hunter Oldschool MH2 Wiki</a>, mmPotato 「モンスターハンター２解析情報」<br>조합법: <a href="https://w.atwiki.jp/alter2/pages/32.html">ＭＨ２@Wiki 「調合」</a><br>용어는 몬스터헌터 2 (도스) 한글 패치 표기를 따랐습니다. 지도・아이콘・몬스터 그림은 같은 위키의 것입니다.<br>
 글꼴: <a href="fonts/LICENSE_SpoqaHanSansNeo.txt">Spoqa Han Sans Neo</a>, 영문 <a href="fonts/LICENSE_WantedSans.txt">Wanted Sans</a>, 일본어 <a href="fonts/LICENSE_MPLUSRounded1c.txt">M PLUS Rounded 1c</a> (SIL Open Font License 1.1), 제목 G마켓 산스.</footer>
