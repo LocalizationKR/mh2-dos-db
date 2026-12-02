@@ -132,7 +132,7 @@ $starKeys = @($eff.Keys | Where-Object { $eff[$_] -ge $cut } | Sort-Object @{ e 
 . "$PSScriptRoot\villagepeople_offers.ps1"
 
 # 2) 효율적으로 올리는 팁 (순서대로) — 아래 참고 표와 함께 접어 둔다
-A '<details class="ref"><summary>참고 표 펼치기: 납품 아이템별 친밀도・이벤트 조건・선물・식사 초대</summary>'
+A '<details class="ref"><summary>참고 표 펼치기: 납품 아이템별 친밀도・이벤트 조건・대형선 입항・선물・식사 초대</summary>'
 $qpt = ($q | ForEach-Object { "{0} {1}" -f ($_[0] -replace '１','1' -replace '２','2' -replace '３','3' -replace '４','4'), $_[1] }) -join ', '
 A '<h2>친밀도를 효율적으로 올리는 순서</h2><ol class="tips">'
 A ('<li><b>누구에게 할지 정하기:</b> 항구 쪽 이벤트는 <b>항구 관계자</b>({0}), 공방 쪽 이벤트는 <b>공방 관계자</b>({1})의 의뢰를 해결해야 그쪽 친밀도 합계가 쌓입니다. 일반 마을 사람의 의뢰는 마을 전체 친밀도에만 들어갑니다.</li>' -f (Esc (($types['항구 관계자'] | Where-Object { $_ }) -join '・')), (Esc (($types['공방 관계자'] | Where-Object { $_ }) -join '・')))
@@ -166,6 +166,15 @@ foreach ($k in ($req.Keys | Sort-Object)) { $v = $req[$k]; $tiers = ($v.tiers | 
 A '</table></div>'
 A '<h2>이벤트 발생 조건</h2><div class="xw"><table><tr><th>이벤트</th><th>필요한 친밀도</th><th>필요량</th><th>추가 조건</th></tr>'
 foreach ($r in $ev) { A ("<tr><td>{0}</td><td>{1}</td><td class=n>{2}</td><td>{3}</td></tr>" -f (Esc $r[0]), (Esc $r[1]), (Esc $r[2]), (Esc $r[3])) }
+A '</table></div>'
+# 대형선 입항 조건 (2026-12-03, docs/analysis-14-port-ship.md: mh2-decomp Village_CheckMilestone·Shop_BuildStock, ov3 0x7E8350 확인)
+A '<h2>대형선 입항</h2><p class="note">대형선이 완성된 뒤 가끔 점보 마을 항구에 배가 들어와, 도구점과 식재료점 상품이 늘어납니다. 확률·날짜·계절과는 관계없고 아래 조건으로만 정해집니다.</p><ol class="tips">'
+A '<li><b><u class=lv>항구 LV3</u></b> 상태에서 <b>항구 관계자</b>(조선소 대장・조합점 주인・도구점 주인・식재료 상인) 납품 의뢰로 얻은 친밀도 누적이 <b>50pt 단위</b>(50・100・150…)를 넘을 때마다 입항이 예약됩니다.</li>'
+A '<li>예약된 뒤 <b>다음 퀘스트를 마치고 마을로 돌아오면</b> 배가 들어와 있습니다(퀘스트 성공・실패와 관계없음).</li>'
+A '<li>입항 상태는 <b>퀘스트를 하나 더 마칠 때까지</b> 이어집니다. 그 사이에 장을 보세요.</li></ol>'
+A '<div class="xw"><table><tr><th>가게</th><th>입항 때 바뀌는 상품</th></tr>'
+A '<tr><td>도구점 주인<div class=ja>「방금 항구의 대형선이 돌아왔어요!」</div></td><td>추가: 낚시반딧불, 낚시용파리미끼, 벌꿀, 마비함정, 개축달인・장인술, 개축달인・금전술<br>빠짐: 회복약</td></tr>'
+A '<tr><td>식재료 상인<div class=ja>「오늘은 특별한 날이야!」</div></td><td>추가: 하얀반점토마토, 은쌀풀, 민물장어, 스파이스웜</td></tr>'
 A '</table></div>'
 A '<h2>마을 사람에게 받는 선물</h2><p class="note">선물은 마을 사람 유형마다 다릅니다. 1~5회째는 아래 순서이고, 6회째부터는 같은 유형의 선물 중 무작위입니다.</p>'
 A '<div class="xw"><table><tr><th></th><th>일반</th><th>공방 관계자</th><th>항구 관계자</th></tr>'

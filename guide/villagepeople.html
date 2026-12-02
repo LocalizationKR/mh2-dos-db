@@ -286,7 +286,7 @@ details.ref { margin-top:32px } details.ref > summary { cursor:pointer; font-siz
  for(var k=0;k<bs.length;k++) bs[k].addEventListener('click', function(){ show(this.getAttribute('data-p')); });
  var h=(location.hash||'').slice(1); show(document.getElementById(h) && /^p\d+$/.test(h) ? h : 'p0'); })();
 </script>
-<details class="ref"><summary>참고 표 펼치기: 납품 아이템별 친밀도・이벤트 조건・선물・식사 초대</summary>
+<details class="ref"><summary>참고 표 펼치기: 납품 아이템별 친밀도・이벤트 조건・대형선 입항・선물・식사 초대</summary>
 <h2>친밀도를 효율적으로 올리는 순서</h2><ol class="tips">
 <li><b>누구에게 할지 정하기:</b> 항구 쪽 이벤트는 <b>항구 관계자</b>(조선소 대장・조합점 주인・식재료 상인・도구점 주인), 공방 쪽 이벤트는 <b>공방 관계자</b>(공방 할머니・공방 수제자・공방 둘째 제자・공방 새 제자)의 의뢰를 해결해야 그쪽 친밀도 합계가 쌓입니다. 일반 마을 사람의 의뢰는 마을 전체 친밀도에만 들어갑니다.</li>
 <li><b>공방부터 노리기:</b> <b><u class=lv>공방 LV3</u></b>이고 공방 관계자 친밀도 합계가 <b>20pt</b>면 「용 장인」, <b><u class=lv>항구 LV3</u></b>이고 항구 관계자 합계가 <b>50pt</b>면 「마을 특매」가 생깁니다. 공방 쪽 필요량이 적으니 먼저 노리기 좋습니다.</li>
@@ -464,6 +464,14 @@ details.ref { margin-top:32px } details.ref > summary { cursor:pointer; font-siz
 <tr><td>행상 특매</td><td>마을 전체 친밀도 합계</td><td class=n>50pt</td><td></td></tr>
 <tr><td>미용사 고양이</td><td>마을 전체 친밀도 합계</td><td class=n>80pt</td><td></td></tr>
 <tr><td>촌장</td><td>마을 전체 친밀도 합계</td><td class=n>500pt</td><td></td></tr>
+</table></div>
+<h2>대형선 입항</h2><p class="note">대형선이 완성된 뒤 가끔 점보 마을 항구에 배가 들어와, 도구점과 식재료점 상품이 늘어납니다. 확률·날짜·계절과는 관계없고 아래 조건으로만 정해집니다.</p><ol class="tips">
+<li><b><u class=lv>항구 LV3</u></b> 상태에서 <b>항구 관계자</b>(조선소 대장・조합점 주인・도구점 주인・식재료 상인) 납품 의뢰로 얻은 친밀도 누적이 <b>50pt 단위</b>(50・100・150…)를 넘을 때마다 입항이 예약됩니다.</li>
+<li>예약된 뒤 <b>다음 퀘스트를 마치고 마을로 돌아오면</b> 배가 들어와 있습니다(퀘스트 성공・실패와 관계없음).</li>
+<li>입항 상태는 <b>퀘스트를 하나 더 마칠 때까지</b> 이어집니다. 그 사이에 장을 보세요.</li></ol>
+<div class="xw"><table><tr><th>가게</th><th>입항 때 바뀌는 상품</th></tr>
+<tr><td>도구점 주인<div class=ja>「방금 항구의 대형선이 돌아왔어요!」</div></td><td>추가: 낚시반딧불, 낚시용파리미끼, 벌꿀, 마비함정, 개축달인・장인술, 개축달인・금전술<br>빠짐: 회복약</td></tr>
+<tr><td>식재료 상인<div class=ja>「오늘은 특별한 날이야!」</div></td><td>추가: 하얀반점토마토, 은쌀풀, 민물장어, 스파이스웜</td></tr>
 </table></div>
 <h2>마을 사람에게 받는 선물</h2><p class="note">선물은 마을 사람 유형마다 다릅니다. 1~5회째는 아래 순서이고, 6회째부터는 같은 유형의 선물 중 무작위입니다.</p>
 <div class="xw"><table><tr><th></th><th>일반</th><th>공방 관계자</th><th>항구 관계자</th></tr>
