@@ -123,7 +123,7 @@ foreach ($g in @(@('공방 할머니', 0, '공방', '공방'), @('조선소 대�
   $fixed[$g[0]] = $rows }
 
 A '<h2>마을 사람별 의뢰</h2>'
-A '<p class="note"><span class="lvnpc"><b>초록 이름</b></span>은 주점・공방・항구 LV을 올려 주는 NPC입니다.</p>'
+A ('<p class="note"><span class="lvnpc"><b>초록 이름</b></span> = 주점・공방・항구 LV을 올려 주는 사람. <b>반복 의뢰</b>는 사람마다의 아이템 목록에서 1~3종이 무작위로 나오고(친밀도 = 아이템 pt 합), 의뢰 퀘스트(★1 6pt ~ ★4 12pt)와 번갈아 나옵니다. <span class="late">후반</span> = 촌장 ' + (Qn 5004) + ' 클리어 뒤 추가되는 아이템.</p>')
 $order = @(); foreach ($kd in 0, 1, 2) { for ($i = 0; $i -lt 14; $i++) { if ($vNpc[$i].Kind -eq $kd) { $order += $i } } }
 A '<div class="ptabs">'
 foreach ($kd in 0, 1, 2) { A "<div class=""pgrp""><span class=""pk"">$($kindName[$kd])</span>"; foreach ($i in $order | Where-Object { $vNpc[$_].Kind -eq $kd }) { A "<button type=""button"" class=""$((LvC $people[$i]).Trim())"" data-p=""p$i"">$(Esc $people[$i])</button>" }; A '</div>' }
@@ -132,7 +132,7 @@ A '<div class="pgrp"><span class="pk">기타</span><button type="button" data-p=
 function FixedTable([string]$who) {
   $rows = $fixed[$who]; if (-not $rows) { return '<p class="note">고정 의뢰 없음.</p>' }
   $s = '<ol class="fixq">'
-  foreach ($r in $rows) { $s += "<li><div class=""fq"">$($r[1])</div><div class=""fc"">열리는 조건: $($r[0])</div>"; if ($r[2]) { $s += "<div class=""fe"">끝내면 → $($r[2])</div>" }; $s += '</li>' }
+  foreach ($r in $rows) { $s += "<li><div class=""fq"">$($r[1])</div><div class=""fc"">조건: $($r[0])</div>"; $s = $s.Substring(0, $s.Length - 6); if ($r[2]) { $s += " ・ 끝내면 → $($r[2])" }; $s += '</div></li>' }
   $s + '</ol>' }
 function RepTable($early, $late) {
   $seen = @{}; $cnt = 0; $s = '<div class="xw"><table class="rp"><tr><th>아이템</th><th>요구 수 → 친밀도</th></tr>'
@@ -148,10 +148,8 @@ function RepTable($early, $late) {
 for ($i = 0; $i -lt 14; $i++) { $n = $vNpc[$i]; $pw = $people[$i]
   $early = @($n.Defs[0], $n.Defs[1] | Select-Object -Unique); $late = @($n.Defs[2], $n.Defs[3] | Select-Object -Unique | Where-Object { $early -notcontains $_ })
   A "<section class=""person"" id=""p$i"" hidden><h3><span class=""$((LvC $pw).Trim())"">$(Esc $pw)</span> <span class=""sub"">$($kindName[$n.Kind])</span></h3>"
-  A '<h4>고정 의뢰 (순서대로 한 번씩)</h4>'; A (FixedTable $pw)
+  if ($fixed[$pw]) { A '<h4>고정 의뢰 <span class="sub">순서대로 한 번씩</span></h4>'; A (FixedTable $pw) }
   A '<h4>반복 의뢰</h4>'
-  A '<p class="note"><b class="redb">아래 목록에서 아이템 1~3종이 무작위로 뽑히고,</b> 아이템마다 두 요구 수 중 하나가 나옵니다. 친밀도 = 뽑힌 아이템 pt의 합. 납품 의뢰와 퀘스트 의뢰(그때 받을 수 있는 마을 퀘스트 중 무작위, ★1 6pt ~ ★4 12pt)가 번갈아 나옵니다.'
-  if ($late.Count) { A (' <span class="late">후반</span> = 촌장 퀘스트 ' + (Qn 5004) + '(풍상룡 토벌) 클리어 뒤 추가되는 아이템(그 뒤 의뢰의 절반이 후반 목록에서 나옴).</p>') } else { A ' 후반에도 목록이 바뀌지 않습니다.</p>' }
   A (RepTable $early $late)
   A '</section>' }
 A '<section class="person" id="p14" hidden><h3>행상 할머니 <span class="sub">기타</span></h3><h4>고정 의뢰</h4>'

@@ -21,7 +21,7 @@ $T = @{ '一般' = '일반'; '工房関係者' = '공방 관계자'; '港関係�
   '村長' = '촌장'; '工房のばあちゃん' = '공방 할머니'; '船大工の親方' = '조선소 대장'; '教官' = '교관'; '工房の一番弟子' = '공방 수제자'
   '調合屋のあるじ' = '조합점 주인'; '雑貨屋ネコ' = '잡화고양이'; '工房の二番弟子' = '공방 둘째 제자'; '食材屋の女将' = '식재료 상인'
   '修行中女ハンター' = '수행 중인 여자 헌터'; '工房の新弟子' = '공방 새 제자'; '道具屋の主人' = '도구점 주인'; 'ライバルハンター' = '라이벌 헌터'; '竜人族のお姉さま' = '용인족 언니'
-  'プレゼント' = '선물'; '食事の誘い' = '식사 초대'; '村特売' = '마을 특매'; '竜職人' = '용 장인'; '行商' = '행상'; '行商特売' = '행상 특매'; '美容師猫' = '미용사 고양이'
+  'プレゼント' = '선물'; '食事の誘い' = '식사 초대'; '村特売' = '대형선 입항'; '竜職人' = '용 장인'; '行商' = '행상'; '行商特売' = '행상 특매'; '美容師猫' = '미용사 고양이'
   '村人個別の友好度' = '마을 사람 개인 친밀도'; '港関係者の友好度合計' = '항구 관계자 친밀도 합계'; '工房関係者の友好度合計' = '공방 관계자 친밀도 합계'; '村全体の友好度合計' = '마을 전체 친밀도 합계'
   '港がレベル３' = '항구 LV3'; '工房がレベル３' = '공방 LV3' }
 function Tr([string]$s) { if ($T.ContainsKey($s)) { $T[$s] } elseif ($s -eq '') { '' } else { throw "no term: $s" } }
@@ -111,10 +111,10 @@ ol.story { background:var(--card); border:1px solid var(--line); border-radius:8
 .ptabs { display:flex; flex-direction:column; gap:6px; margin:8px 0 12px } .pgrp { display:flex; flex-wrap:wrap; gap:6px; align-items:center } .pk { width:84px; color:var(--sub); font-size:13px }
 .ptabs button { font:inherit; padding:4px 12px; border:1px solid var(--line); border-radius:16px; background:var(--card); color:var(--ink); cursor:pointer } .ptabs button:hover { border-color:var(--acc) } .ptabs button.on { background:var(--acc); border-color:var(--acc); color:var(--bg); font-weight:700 }
 section.person { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:4px 14px 12px } section.person h3 { font-size:20px; margin:10px 0 2px } section.person h3 .sub { font-size:14px; font-weight:400 } section.person h4 { margin:14px 0 6px; font-size:15px; color:var(--acc) }
-ol.fixq { margin:0; padding-left:26px } ol.fixq > li { margin:0 0 10px; padding:6px 10px; border:1px solid var(--line); border-radius:6px; background:var(--bg) } ol.fixq .fc { color:var(--sub); font-size:13px } ol.fixq .fe { font-size:13px }
+ol.fixq { margin:0; padding-left:26px } ol.fixq > li { margin:0 0 8px } ol.fixq .fc { color:var(--sub); font-size:13px } section.person h4 .sub { font-size:12px; font-weight:400 }
 details.rep { margin:4px 0 } details.rep > summary { cursor:pointer; list-style:none; display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border:1px solid var(--line); border-radius:16px; background:var(--bg); font-weight:700 } details.rep > summary::-webkit-details-marker { display:none } details.rep > summary::before { content:"▶"; font-size:11px; color:var(--acc); transition:transform .2s } details.rep[open] > summary::before { transform:rotate(90deg) } details.rep > summary:hover { border-color:var(--acc) } details.rep > summary::after { content:"펼치기"; font-weight:400; font-size:12px; color:var(--sub) } details.rep[open] > summary::after { content:"접기" } details.rep .cnt { color:var(--sub); font-weight:400 } details.rep[open] > .xw { margin-top:8px }
 table.rp { max-width:560px } table.rp td { padding:4px 8px }
-details.ref { margin-top:32px } details.ref > summary { cursor:pointer; font-size:18px; font-weight:700; color:var(--acc); padding:8px 0 }
+details.sec { margin:6px 0; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:0 14px } details.sec > summary { cursor:pointer; font-size:16px; font-weight:700; padding:10px 0; list-style:none } details.sec > summary::-webkit-details-marker { display:none } details.sec > summary::before { content:"▶"; display:inline-block; font-size:11px; color:var(--acc); margin-right:8px; transition:transform .2s } details.sec[open] > summary::before { transform:rotate(90deg) } details.sec[open] { padding-bottom:12px } details.sec h2 { display:none }
 @media (max-width:600px) { .pk { width:100% } }
 #themebtn { font:inherit; display:inline-flex; align-items:center; gap:6px; padding:3px 10px; cursor:pointer; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:6px } #themebtn.floating { position:fixed; top:12px; right:16px; z-index:30 } #themebtn .ti { color:var(--acc) }
 </style><script src="assets/theme.js"></script></head><body>
@@ -132,24 +132,27 @@ $starKeys = @($eff.Keys | Where-Object { $eff[$_] -ge $cut } | Sort-Object @{ e 
 . "$PSScriptRoot\villagepeople_offers.ps1"
 
 # 2) 효율적으로 올리는 팁 (순서대로) — 아래 참고 표와 함께 접어 둔다
-A '<details class="ref"><summary>참고 표 펼치기: 납품 아이템별 친밀도・이벤트 조건・대형선 입항・선물・식사 초대</summary>'
+A '<h2>참고 표</h2><p class="note">필요한 표만 눌러 펼치세요.</p>'
+# 대형선 입항 조건 (2026-12-03, docs/analysis-14-port-ship.md: mh2-decomp Village_CheckMilestone·Shop_BuildStock, ov3 0x7E8350 확인)
+A '<details class="sec"><summary>대형선 입항</summary><p class="note">대형선이 완성된 뒤 가끔 점보 마을 항구에 배가 들어와, 도구점과 식재료점 상품이 늘어납니다. 확률·날짜·계절과는 관계없고 아래 조건으로만 정해집니다.</p><ol class="tips">'
+A '<li><b><u class=lv>항구 LV3</u></b> 상태에서 <b>항구 관계자</b>(조선소 대장・조합점 주인・도구점 주인・식재료 상인) 의뢰로 얻은 친밀도 누적이 <b>50pt 단위</b>(50・100・150…)를 넘을 때마다 입항이 예약됩니다. 납품 의뢰와 <b>의뢰 퀘스트</b>(아래 「퀘스트 레벨별 친밀도」 ★1 6pt ~ ★4 12pt) 둘 다 셉니다.</li>'
+A '<li>납품으로 넘겼으면 <b>다음 퀘스트를 마치고 마을로 돌아올 때</b>(성공・실패와 관계없음), 항구 관계자의 의뢰 퀘스트를 클리어해서 넘겼으면 <b>그 퀘스트에서 돌아오자마자</b> 배가 들어와 있습니다.</li>'
+A '<li>입항 상태는 <b>퀘스트를 하나 더 마칠 때까지</b> 이어집니다. 그 사이에 장을 보세요.</li></ol>'
+A '<div class="xw"><table><tr><th>가게</th><th>입항 때 바뀌는 상품</th></tr>'
+A '<tr><td>도구점 주인<div class=ja>「방금 항구의 대형선이 돌아왔어요!」</div></td><td>추가: 낚시반딧불, 낚시용파리미끼, 벌꿀, 마비함정, 개축달인・장인술, 개축달인・금전술<br>빠짐: 회복약</td></tr>'
+A '<tr><td>식재료 상인<div class=ja>「오늘은 특별한 날이야!」</div></td><td>추가: 하얀반점토마토, 은쌀풀, 민물장어, 스파이스웜</td></tr>'
+A '</table></div></details>'
 $qpt = ($q | ForEach-Object { "{0} {1}" -f ($_[0] -replace '１','1' -replace '２','2' -replace '３','3' -replace '４','4'), $_[1] }) -join ', '
-A '<h2>친밀도를 효율적으로 올리는 순서</h2><ol class="tips">'
-A ('<li><b>누구에게 할지 정하기:</b> 항구 쪽 이벤트는 <b>항구 관계자</b>({0}), 공방 쪽 이벤트는 <b>공방 관계자</b>({1})의 의뢰를 해결해야 그쪽 친밀도 합계가 쌓입니다. 일반 마을 사람의 의뢰는 마을 전체 친밀도에만 들어갑니다.</li>' -f (Esc (($types['항구 관계자'] | Where-Object { $_ }) -join '・')), (Esc (($types['공방 관계자'] | Where-Object { $_ }) -join '・')))
-A '<li><b>공방부터 노리기:</b> <b><u class=lv>공방 LV3</u></b>이고 공방 관계자 친밀도 합계가 <b>20pt</b>면 「용 장인」, <b><u class=lv>항구 LV3</u></b>이고 항구 관계자 합계가 <b>50pt</b>면 「마을 특매」가 생깁니다. 공방 쪽 필요량이 적으니 먼저 노리기 좋습니다.</li>'
-A ('<li><b>의뢰 퀘스트는 별이 높은 것부터:</b> 한 번에 오르는 친밀도는 {0}입니다.</li>' -f (Esc $qpt))
+A '<details class="sec"><summary>친밀도를 효율적으로 올리는 순서</summary><ol class="tips">'
+A '<li><b>공방부터 노리기:</b> <b><u class=lv>공방 LV3</u></b>이고 공방 관계자 친밀도 합계가 <b>20pt</b>면 「용 장인」, <b><u class=lv>항구 LV3</u></b>이고 항구 관계자 합계가 <b>50pt</b>마다 「대형선 입항」이 생깁니다. 공방 쪽 필요량이 적으니 먼저 노리기 좋습니다.</li>'
 A '<li><b>납품은 아래 순서의 아이템부터:</b> 1개당 친밀도가 높은 순서입니다. 요구 수가 여러 단계면 적힌 단계로 납품할 때 가장 효율이 좋습니다.<ol class="best">'
 foreach ($k in $starKeys) { A ("<li><b>{0}</b> <span class=eff>{1:0.##}pt/개 ({2})</span></li>" -f (Esc $k), $eff[$k], (Esc $bestTier[$k])) }
-A '</ol></li></ol>'
+A '</ol></li></ol></details>'
 
-A '<h2>마을 사람 유형</h2><div class="xw"><table><tr><th>일반</th><th>공방 관계자</th><th>항구 관계자</th></tr>'
-$max = (($types.Values | ForEach-Object { $_.Count }) | Measure-Object -Maximum).Maximum
-for ($i = 0; $i -lt $max; $i++) { A ("<tr><td>{0}</td><td>{1}</td><td>{2}</td></tr>" -f (Esc $types['일반'][$i]), (Esc $types['공방 관계자'][$i]), (Esc $types['항구 관계자'][$i])) }
-A '</table></div>'
-A '<h2>퀘스트 레벨별 친밀도</h2><div class="xw"><table style="max-width:320px"><tr><th>퀘스트 레벨</th><th>친밀도</th></tr>'
+A '<details class="sec"><summary>퀘스트 레벨별 친밀도</summary><div class="xw"><table style="max-width:320px"><tr><th>퀘스트 레벨</th><th>친밀도</th></tr>'
 foreach ($r in $q) { A ("<tr><td>{0}</td><td class=n>{1}</td></tr>" -f (Esc ($r[0] -replace '１', '1' -replace '２', '2' -replace '３', '3' -replace '４', '4')), (Esc $r[1])) }
-A '</table></div>'
-A '<h2>납품 아이템별 친밀도</h2><p class="note">같은 아이템도 요구 수가 많으면 친밀도가 더 오릅니다. 이름으로 찾을 수 있습니다. <b>⭐ = 1개당 친밀도가 높은 효율 좋은 납품</b>(상위 15%).</p>'
+A '</table></div></details>'
+A '<details class="sec"><summary>납품 아이템별 친밀도</summary><p class="note">같은 아이템도 요구 수가 많으면 친밀도가 더 오릅니다. 이름으로 찾을 수 있습니다. <b>⭐ = 1개당 친밀도가 높은 효율 좋은 납품</b>(상위 15%).</p>'
 A '<input type="search" id="q" placeholder="아이템 이름 검색 (예: 버섯)" oninput="f()"><div class="xw"><table id="items"><tr><th>아이템</th><th>요구 수 → 친밀도</th></tr>'
 # 아이템 페이지(items.html) 링크: 일본어 이름 → item-번호 (없으면 한글 이름으로)
 $itemJa = @{}; $itemKo = @{}
@@ -163,28 +166,19 @@ foreach ($k in ($req.Keys | Sort-Object)) { $v = $req[$k]; $tiers = ($v.tiers | 
   $nm = if ($iid) { $linked++; "<a class=""xlink"" href=""items.html#item-$iid"">$(Esc $k)</a>" } else { $unlinked += $k; (Esc $k) }
   A ("<tr><td>{0}{1}<div class=ja>{2}</div></td><td>{3}<div class=eff>1개당 최대 {4:0.##}pt</div></td></tr>" -f $star, $nm, (Esc $v.ja), $tiers, $eff[$k]) }
 "item links: $linked, no link: $($unlinked -join ", ")"
-A '</table></div>'
-A '<h2>이벤트 발생 조건</h2><div class="xw"><table><tr><th>이벤트</th><th>필요한 친밀도</th><th>필요량</th><th>추가 조건</th></tr>'
+A '</table></div></details>'
+A '<details class="sec"><summary>이벤트 발생 조건</summary><div class="xw"><table><tr><th>이벤트</th><th>필요한 친밀도</th><th>필요량</th><th>추가 조건</th></tr>'
 foreach ($r in $ev) { A ("<tr><td>{0}</td><td>{1}</td><td class=n>{2}</td><td>{3}</td></tr>" -f (Esc $r[0]), (Esc $r[1]), (Esc $r[2]), (Esc $r[3])) }
-A '</table></div>'
-# 대형선 입항 조건 (2026-12-03, docs/analysis-14-port-ship.md: mh2-decomp Village_CheckMilestone·Shop_BuildStock, ov3 0x7E8350 확인)
-A '<h2>대형선 입항</h2><p class="note">대형선이 완성된 뒤 가끔 점보 마을 항구에 배가 들어와, 도구점과 식재료점 상품이 늘어납니다. 확률·날짜·계절과는 관계없고 아래 조건으로만 정해집니다.</p><ol class="tips">'
-A '<li><b><u class=lv>항구 LV3</u></b> 상태에서 <b>항구 관계자</b>(조선소 대장・조합점 주인・도구점 주인・식재료 상인) 의뢰로 얻은 친밀도 누적이 <b>50pt 단위</b>(50・100・150…)를 넘을 때마다 입항이 예약됩니다. 납품 의뢰와 <b>의뢰 퀘스트</b>(위 「퀘스트 레벨별 친밀도」 ★1 6pt ~ ★4 12pt) 둘 다 셉니다.</li>'
-A '<li>납품으로 넘겼으면 <b>다음 퀘스트를 마치고 마을로 돌아올 때</b>(성공・실패와 관계없음), 항구 관계자의 의뢰 퀘스트를 클리어해서 넘겼으면 <b>그 퀘스트에서 돌아오자마자</b> 배가 들어와 있습니다.</li>'
-A '<li>입항 상태는 <b>퀘스트를 하나 더 마칠 때까지</b> 이어집니다. 그 사이에 장을 보세요.</li></ol>'
-A '<div class="xw"><table><tr><th>가게</th><th>입항 때 바뀌는 상품</th></tr>'
-A '<tr><td>도구점 주인<div class=ja>「방금 항구의 대형선이 돌아왔어요!」</div></td><td>추가: 낚시반딧불, 낚시용파리미끼, 벌꿀, 마비함정, 개축달인・장인술, 개축달인・금전술<br>빠짐: 회복약</td></tr>'
-A '<tr><td>식재료 상인<div class=ja>「오늘은 특별한 날이야!」</div></td><td>추가: 하얀반점토마토, 은쌀풀, 민물장어, 스파이스웜</td></tr>'
-A '</table></div>'
-A '<h2>마을 사람에게 받는 선물</h2><p class="note">선물은 마을 사람 유형마다 다릅니다. 1~5회째는 아래 순서이고, 6회째부터는 같은 유형의 선물 중 무작위입니다.</p>'
+A '</table></div></details>'
+A '<details class="sec"><summary>마을 사람에게 받는 선물</summary><p class="note">선물은 마을 사람 유형마다 다릅니다. 1~5회째는 아래 순서이고, 6회째부터는 같은 유형의 선물 중 무작위입니다.</p>'
 A '<div class="xw"><table><tr><th></th><th>일반</th><th>공방 관계자</th><th>항구 관계자</th></tr>'
 foreach ($r in $gift) { A ("<tr><td>{0}</td><td>{1}</td><td>{2}</td><td>{3}</td></tr>" -f (Esc $r[0]), (Esc $r[1]), (Esc $r[2]), (Esc $r[3])) }
 A '</table></div>'
 A '<p class="note">선물을 준 마을 사람이 누적으로 아래 인원이 되면 유형과 관계없이 성철을 받습니다. 21번째부터는 다시 1부터 셉니다.</p>'
 A '<div class="xw"><table style="max-width:320px"><tr><th>누적 인원</th><th>받는 아이템</th></tr>'
 foreach ($r in $cum) { A ("<tr><td>{0}</td><td>{1}</td></tr>" -f (Esc $r[0]), (Esc $r[1])) }
-A '</table></div>'
-A '<h2>식사 초대</h2><p class="note">식사 효과는 초대한 사람의 유형(A·B·C)과 마이하우스 레벨에 따라 정해집니다.</p>'
+A '</table></div></details>'
+A '<details class="sec"><summary>식사 초대</summary><p class="note">식사 효과는 초대한 사람의 유형(A·B·C)과 마이하우스 레벨에 따라 정해집니다.</p>'
 A '<div class="xw"><table><tr><th></th><th>A 유형</th><th>B 유형</th><th>C 유형</th></tr>'
 A ("<tr><td>초대하는 사람</td><td>{0}</td><td>{1}</td><td>{2}</td></tr>" -f (Esc $who[0]), (Esc $who[1]), (Esc $who[2]))
 foreach ($r in $mealRows) { A ("<tr><td>{0}</td><td>{1}</td><td>{2}</td><td>{3}</td></tr>" -f (Esc $r[0]), (Esc $r[1]), (Esc $r[2]), (Esc $r[3])) }
