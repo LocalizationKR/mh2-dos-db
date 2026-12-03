@@ -150,7 +150,7 @@ function RepTable($early, $late) {
 for ($i = 0; $i -lt 14; $i++) { $n = $vNpc[$i]; $pw = $people[$i]
   $early = @($n.Defs[0], $n.Defs[1] | Select-Object -Unique); $late = @($n.Defs[2], $n.Defs[3] | Select-Object -Unique | Where-Object { $early -notcontains $_ })
   A "<section class=""person"" id=""p$i"" hidden><h3><span class=""$((LvC $pw).Trim())"">$(Esc $pw)</span> <span class=""sub"">$($kindName[$n.Kind])</span></h3>$(NpcImg $i $pw)"
-  if ($fixed[$pw]) { A '<h4>고정 의뢰 <span class="sub">순서대로 한 번씩</span></h4>'; A (FixedTable $pw) }
+  if ($fixed[$pw]) { A '<h4>고정 의뢰 <span class="sub">1회 한정 · 순서대로</span></h4>'; A (FixedTable $pw) }
   A '<h4>반복 의뢰</h4>'
   A (RepTable $early $late)
   A '</section>' }
