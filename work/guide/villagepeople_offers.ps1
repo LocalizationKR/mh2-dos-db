@@ -129,6 +129,8 @@ A '<div class="ptabs">'
 foreach ($kd in 0, 1, 2) { A "<div class=""pgrp""><span class=""pk"">$($kindName[$kd])</span>"; foreach ($i in $order | Where-Object { $vNpc[$_].Kind -eq $kd }) { A "<button type=""button"" class=""$((LvC $people[$i]).Trim())"" data-p=""p$i"">$(Esc $people[$i])</button>" }; A '</div>' }
 A '<div class="pgrp"><span class="pk">기타</span><button type="button" data-p="p14">행상 할머니</button><button type="button" data-p="p16">용 장인</button><button type="button" data-p="p15">발굴 마니아 (갱도)</button></div></div>'
 
+# NPC 스크린샷(2026-12-04 사용자 제공, 인물 부분만 잘라 긴 변 360px, guide/images/npc/p번호.jpg)
+function NpcImg($id, $name) { $f = "$root\guide\images\npc\p$id.jpg"; if (-not (Test-Path $f)) { return '' }; Add-Type -AssemblyName System.Drawing; $im = [Drawing.Image]::FromFile($f); $w = $im.Width; $h = $im.Height; $im.Dispose(); "<img class=""npcshot"" src=""images/npc/p$id.jpg"" alt=""$name"" loading=""lazy"" width=""$w"" height=""$h"">" }
 function FixedTable([string]$who) {
   $rows = $fixed[$who]; if (-not $rows) { return '<p class="note">고정 의뢰 없음.</p>' }
   $s = '<ol class="fixq">'
@@ -147,21 +149,21 @@ function RepTable($early, $late) {
 
 for ($i = 0; $i -lt 14; $i++) { $n = $vNpc[$i]; $pw = $people[$i]
   $early = @($n.Defs[0], $n.Defs[1] | Select-Object -Unique); $late = @($n.Defs[2], $n.Defs[3] | Select-Object -Unique | Where-Object { $early -notcontains $_ })
-  A "<section class=""person"" id=""p$i"" hidden><h3><span class=""$((LvC $pw).Trim())"">$(Esc $pw)</span> <span class=""sub"">$($kindName[$n.Kind])</span></h3>"
+  A "<section class=""person"" id=""p$i"" hidden><h3><span class=""$((LvC $pw).Trim())"">$(Esc $pw)</span> <span class=""sub"">$($kindName[$n.Kind])</span></h3>$(NpcImg $i $pw)"
   if ($fixed[$pw]) { A '<h4>고정 의뢰 <span class="sub">순서대로 한 번씩</span></h4>'; A (FixedTable $pw) }
   A '<h4>반복 의뢰</h4>'
   A (RepTable $early $late)
   A '</section>' }
-A '<section class="person" id="p14" hidden><h3>행상 할머니 <span class="sub">기타</span></h3><h4>고정 의뢰</h4>'
+A ('<section class="person" id="p14" hidden><h3>행상 할머니 <span class="sub">기타</span></h3>' + (NpcImg 14 '행상 할머니') + '<h4>고정 의뢰</h4>')
 A (FixedTable '행상 할머니'); A '<p class="note">반복 의뢰는 없습니다.</p></section>'
-A '<section class="person" id="p16" hidden><h3>용 장인 <span class="sub">기타</span></h3><p class="note">무기・방어구를 다루는 용인족 장인. 늘 마을에 있지 않고 가끔 찾아옵니다.</p><h4>고정 의뢰</h4>'
+A ('<section class="person" id="p16" hidden><h3>용 장인 <span class="sub">기타</span></h3>' + (NpcImg 16 '용 장인')); A '<p class="note">무기・방어구를 다루는 용인족 장인. 늘 마을에 있지 않고 가끔 찾아옵니다.</p><h4>고정 의뢰</h4>'
 A (FixedTable '용 장인'); A '<p class="note">반복 의뢰는 없습니다. 다시 오게 하려면 공방 관계자 반복 의뢰로 친밀도를 20pt 더 쌓으면 됩니다.</p></section>'
 # 갱도: 마을 의뢰와 관계없음. 발굴 마니아에게 곡괭이를 맡기고 퀘스트를 다녀온 캔 횟수로 LV이 오른다
 # (mh2-decomp mine_model_objects.c Mine_Dig, village_records.c Village_QuestTick, place_info.c: 화면 LV = 내부 단계 / 3 + 1)
 $mb = @(); for ($k = 0; $k -lt 8; $k++) { $mb += [BitConverter]::ToInt16($ov3, 0x7DBF40 - 0x6AF200 + 2 * $k) }
 if (($mb -join ',') -ne '7,8,10,10,10,15,15,15') { throw "mine bonus table changed: $($mb -join ',')" }
 $mLv2 = $mb[0] + $mb[1] + $mb[2]; $mLv3 = $mLv2 + $mb[3] + $mb[4] + $mb[5]; $mTop = $mLv3 + $mb[6] + $mb[7]
-A '<section class="person" id="p15" hidden><h3>발굴 마니아 <span class="sub">기타 ・ 갱도</span></h3>'
+A ('<section class="person" id="p15" hidden><h3>발굴 마니아 <span class="sub">기타 ・ 갱도</span></h3>' + (NpcImg 15 '발굴 마니아'))
 A '<p><b class="redb">갱도 LV은 마을 의뢰・친밀도와 관계없습니다.</b> 갱도의 발굴 마니아에게 곡괭이를 맡기고 퀘스트를 다녀오면(리타이어 제외) 캔 횟수가 쌓이고, 쌓인 횟수로 LV이 오릅니다. 한 번 맡기면 퀘스트 1번 다녀오는 동안 캡니다.</p>'
 A '<h4>곡괭이별 한 번에 캐는 횟수</h4><div class="xw"><table class="rp"><tr><th>곡괭이</th><th>캐는 횟수</th></tr>'
 A ("<tr><td>{0}</td><td>1~2번</td></tr><tr><td>{1}</td><td>1~4번</td></tr><tr><td>{2}</td><td>2~6번</td></tr></table></div>" -f (VItem 150), (VItem 151), (VItem 152))
