@@ -1,4 +1,4 @@
-﻿# build_villagepeople.ps1 안에서 점(.)으로 불러 쓴다: 「마을 진행 순서」와 「마을 사람별 의뢰」(버튼 탭) 부분.
+﻿# build_villagepeople.ps1 안에서 점(.)으로 불러 쓴다: 「마을 진행 순서」와 「마을 NPC별 의뢰」(버튼 탭) 부분.
 # 자료: ov3 원본(work/img_backup/ov3_iso.bin)의 의뢰 표(tools/VillageReq.cs), 진행 조건은 mh2-decomp(CC0)의
 #   src/lobby/village_progress.c(Village_UpdateProgress), offer_menu.c(OfferMenu_BuildList, OfferMenu_Deliver), village_offers.c(Offer_Generate, Offer_AddPoints)
 Add-Type -Path "$root\work\guide\tools\VillageReq.cs"
@@ -37,7 +37,7 @@ A '<h2>점보 마을 진행 순서</h2>'
 $steps = @()
 $steps += ("첫 퀘스트 {0} 클리어 → {1} 납품 {2}" -f (Qn 1001), (Who '촌장'), (S 10))
 $steps += ("프리 퀘스트에서 도스람포스 사냥 (퀘스트를 클리어해야 인정) → {0} 납품 {1} → 조합점이 열림" -f (Who '조합점 주인'), (S 11))
-$steps += ("프리 퀘스트에서 도스팡고 사냥 (퀘스트를 클리어해야 인정) → {0} 납품 {1} → <b>마을 사람 반복 의뢰가 생기기 시작</b>" -f (Who '촌장'), (S 12))
+$steps += ("프리 퀘스트에서 도스팡고 사냥 (퀘스트를 클리어해야 인정) → {0} 납품 {1} → <b>마을 NPC 반복 의뢰가 생기기 시작</b>" -f (Who '촌장'), (S 12))
 $steps += ("{0} 납품 {1} → 프리 퀘스트에서 도스가레오스 사냥 (퀘스트를 클리어해야 인정) → {0} 긴급 퀘스트 {2} 클리어 → {3}, 공방 할머니・조선소 대장의 고정 납품이 열림" -f (Who '촌장'), (S 13), (Qn 5001), (Lv '주점 LV2'))
 $steps += ("{0} 고정 납품 5개(아래 「공방 할머니」 버튼) → 2번째 {1} 완료 {2}, 5번째 {3} 완료 {4}" -f (Who '공방 할머니'), (S 1), (Lv '공방 LV2'), (S 4), (Lv '공방 LV3'))
 $steps += ("{0} 고정 납품 5개(아래 「조선소 대장」 버튼) → 2번째 {1} 완료 {2}, 5번째 {3} 완료 {4}" -f (Who '조선소 대장'), (S 6), (Lv '항구 LV2'), (S 9), (Lv '항구 LV3'))
@@ -96,7 +96,7 @@ A @'
 </script>
 '@
 
-# ── 마을 사람별 의뢰 (버튼 탭) ──
+# ── 마을 NPC별 의뢰 (버튼 탭) ──
 # 고정 의뢰: 사람 → (열리는 조건, 의뢰, 끝내면)
 $fixed = @{}
 $fixed['촌장'] = @(
@@ -122,8 +122,8 @@ foreach ($g in @(@('공방 할머니', 0, '공방', '공방'), @('조선소 대�
     $rows += , @($cond, "납품 $(S $si) — $(VWants $vSt[$si]) <span class=pt>$($vSt[$si].Points)pt</span>", $fxEff) }
   $fixed[$g[0]] = $rows }
 
-A '<h2>마을 사람별 의뢰</h2>'
-A ('<p class="note"><span class="lvnpc"><b>초록 이름</b></span> = 주점・공방・항구 LV을 올려 주는 사람. <b>반복 의뢰</b>는 사람마다의 아이템 목록에서 1~3종이 무작위로 나오고(친밀도 = 아이템 pt 합), 의뢰 퀘스트(★1 6pt ~ ★4 12pt)와 번갈아 나옵니다. <span class="late">후반</span> = 촌장 ' + (Qn 5004) + ' 클리어 뒤 추가되는 아이템.</p>')
+A '<h2>마을 NPC별 의뢰</h2>'
+A ('<ul class="sum note"><li><span class="lvnpc"><b>초록 이름</b></span> = 주점・공방・항구 LV을 올려 주는 NPC</li><li><b>반복 의뢰</b> = NPC마다 정해진 아이템 목록에서 1~3종이 무작위로 나옴 (친밀도 = 아이템 pt 합)</li><li>반복 의뢰는 의뢰 퀘스트(★1 6pt ~ ★4 12pt)와 번갈아 나옴</li><li><span class="late">후반</span> = 촌장 ' + (Qn 5004) + ' 클리어 뒤 추가되는 아이템</li></ul>')
 $order = @(); foreach ($kd in 0, 1, 2) { for ($i = 0; $i -lt 14; $i++) { if ($vNpc[$i].Kind -eq $kd) { $order += $i } } }
 A '<div class="ptabs">'
 foreach ($kd in 0, 1, 2) { A "<div class=""pgrp""><span class=""pk"">$($kindName[$kd])</span>"; foreach ($i in $order | Where-Object { $vNpc[$_].Kind -eq $kd }) { A "<button type=""button"" class=""$((LvC $people[$i]).Trim())"" data-p=""p$i"">$(Esc $people[$i])</button>" }; A '</div>' }

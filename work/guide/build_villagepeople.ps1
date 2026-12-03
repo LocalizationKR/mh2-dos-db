@@ -22,11 +22,11 @@ $T = @{ '一般' = '일반'; '工房関係者' = '공방 관계자'; '港関係�
   '調合屋のあるじ' = '조합점 주인'; '雑貨屋ネコ' = '잡화고양이'; '工房の二番弟子' = '공방 둘째 제자'; '食材屋の女将' = '식재료 상인'
   '修行中女ハンター' = '수행 중인 여자 헌터'; '工房の新弟子' = '공방 새 제자'; '道具屋の主人' = '도구점 주인'; 'ライバルハンター' = '라이벌 헌터'; '竜人族のお姉さま' = '용인족 언니'
   'プレゼント' = '선물'; '食事の誘い' = '식사 초대'; '村特売' = '대형선 입항'; '竜職人' = '용 장인'; '行商' = '행상'; '行商特売' = '행상 특매'; '美容師猫' = '미용사 고양이'
-  '村人個別の友好度' = '마을 사람 개인 친밀도'; '港関係者の友好度合計' = '항구 관계자 친밀도 합계'; '工房関係者の友好度合計' = '공방 관계자 친밀도 합계'; '村全体の友好度合計' = '마을 전체 친밀도 합계'
+  '村人個別の友好度' = '마을 NPC 개인 친밀도'; '港関係者の友好度合計' = '항구 관계자 친밀도 합계'; '工房関係者の友好度合計' = '공방 관계자 친밀도 합계'; '村全体の友好度合計' = '마을 전체 친밀도 합계'
   '港がレベル３' = '항구 LV3'; '工房がレベル３' = '공방 LV3' }
 function Tr([string]$s) { if ($T.ContainsKey($s)) { $T[$s] } elseif ($s -eq '') { '' } else { throw "no term: $s" } }
 
-# 1) 마을 사람 유형 (표 2: 머리 2행 다음 3열씩)
+# 1) 마을 NPC 유형 (표 2: 머리 2행 다음 3열씩)
 $g = [HtmlGrid]::Parse($tables[1].Value)
 $types = @{ '일반' = @(); '공방 관계자' = @(); '항구 관계자' = @() }; $hdr = $null
 foreach ($row in $g) { $all = @($row | ForEach-Object { $_.Trim() }); if (($all -join '') -match '^●') { continue }; $cells = $all; if (-not ($cells -join '')) { continue }
@@ -62,7 +62,7 @@ A @'
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' 'unsafe-inline' file:; style-src 'self' 'unsafe-inline' file:; img-src 'self' data: file: https://acropils.goatcounter.com; font-src 'self' data: file:; connect-src 'self' https://hitscounter.dev https://acropils.goatcounter.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="images/favicon-16.png"><link rel="apple-touch-icon" href="images/apple-touch-icon.png">
-<title>마을 사람과의 교류 | 몬스터헌터2 (DOS) DB</title>
+<title>마을 NPC와의 교류 | 몬스터헌터2 (DOS) DB</title>
 <link rel="stylesheet" href="assets/guide.css">
 <link rel="stylesheet" href="assets/icons.css">
 <style>
@@ -120,7 +120,7 @@ details.sec { margin:6px 0; background:var(--card); border:1px solid var(--line)
 </style><script src="assets/theme.js"></script></head><body>
 <header class="top"><div class="wrap"><a class="logo" href="index.html">몬스터헌터2 (DOS) DB</a><nav><a href="index.html">홈</a><a href="weapons.html">무기</a><a href="armor.html">방어구</a><a href="armor-skills.html">스킬</a><a href="items.html">아이템</a><a href="bestiary.html">몬스터</a><a href="quests.html">퀘스트</a><a href="maps.html">맵</a><a href="meals.html">식사</a><a href="miscellany.html">기타</a><a href="villagepeople.html" class="on">⭐마을의뢰⭐</a><a href="simulator.html">장비 시뮬</a></nav></div></header>
 <main>
-<h1>마을 사람과의 교류</h1>
+<h1>마을 NPC와의 교류</h1>
 '@
 # 효율: 1개당 친밀도(요구 수 단계 중 가장 좋은 값). 상위 15%에 ⭐
 $eff = @{}; $bestTier = @{}; foreach ($k in $req.Keys) { $best = 0.0; foreach ($t in $req[$k].tiers) { $c = [double](($t[0] -replace '[^0-9]', '')); $pt = [double](($t[1] -replace '[^0-9]', '')); if ($c -gt 0 -and $pt / $c -gt $best) { $best = $pt / $c; $bestTier[$k] = "$($t[0]) → $($t[1])" } }; $eff[$k] = $best }
@@ -128,7 +128,7 @@ $sorted = @($eff.Values | Sort-Object -Descending); $cut = $sorted[[Math]::Min($
 $starKeys = @($eff.Keys | Where-Object { $eff[$_] -ge $cut } | Sort-Object @{ e = { $eff[$_] }; Descending = $true }, @{ e = { $_ } })
 
 
-# 1-2) 마을 진행 순서 + 마을 사람별 의뢰 (게임 데이터 ov3에서 직접 읽음, tools/VillageReq.cs)
+# 1-2) 마을 진행 순서 + 마을 NPC별 의뢰 (게임 데이터 ov3에서 직접 읽음, tools/VillageReq.cs)
 . "$PSScriptRoot\villagepeople_offers.ps1"
 
 # 2) 효율적으로 올리는 팁 (순서대로) — 아래 참고 표와 함께 접어 둔다
@@ -170,11 +170,11 @@ A '</table></div></details>'
 A '<details class="sec"><summary>이벤트 발생 조건</summary><div class="xw"><table><tr><th>이벤트</th><th>필요한 친밀도</th><th>필요량</th><th>추가 조건</th></tr>'
 foreach ($r in $ev) { A ("<tr><td>{0}</td><td>{1}</td><td class=n>{2}</td><td>{3}</td></tr>" -f (Esc $r[0]), (Esc $r[1]), (Esc $r[2]), (Esc $r[3])) }
 A '</table></div></details>'
-A '<details class="sec"><summary>마을 사람에게 받는 선물</summary><p class="note">선물은 마을 사람 유형마다 다릅니다. 1~5회째는 아래 순서이고, 6회째부터는 같은 유형의 선물 중 무작위입니다.</p>'
+A '<details class="sec"><summary>마을 NPC에게 받는 선물</summary><p class="note">선물은 마을 NPC 유형마다 다릅니다. 1~5회째는 아래 순서이고, 6회째부터는 같은 유형의 선물 중 무작위입니다.</p>'
 A '<div class="xw"><table><tr><th></th><th>일반</th><th>공방 관계자</th><th>항구 관계자</th></tr>'
 foreach ($r in $gift) { A ("<tr><td>{0}</td><td>{1}</td><td>{2}</td><td>{3}</td></tr>" -f (Esc $r[0]), (Esc $r[1]), (Esc $r[2]), (Esc $r[3])) }
 A '</table></div>'
-A '<p class="note">선물을 준 마을 사람이 누적으로 아래 인원이 되면 유형과 관계없이 성철을 받습니다. 21번째부터는 다시 1부터 셉니다.</p>'
+A '<p class="note">선물을 준 마을 NPC가 누적으로 아래 인원이 되면 유형과 관계없이 성철을 받습니다. 21번째부터는 다시 1부터 셉니다.</p>'
 A '<div class="xw"><table style="max-width:320px"><tr><th>누적 인원</th><th>받는 아이템</th></tr>'
 foreach ($r in $cum) { A ("<tr><td>{0}</td><td>{1}</td></tr>" -f (Esc $r[0]), (Esc $r[1])) }
 A '</table></div></details>'
