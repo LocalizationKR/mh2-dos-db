@@ -82,7 +82,7 @@ public static class G
     // ---------- 틀 ----------
     static readonly string[][] Nav = {
         new[]{"index.html","홈"}, new[]{"weapons.html","무기"}, new[]{"armor.html","방어구"}, new[]{"armor-skills.html","스킬"},
-        new[]{"items.html","아이템"}, new[]{"bestiary.html","몬스터"}, new[]{"quests.html","퀘스트"}, new[]{"maps.html","맵"},
+        new[]{"items.html","아이템"}, new[]{"bestiary.html","몬스터"}, new[]{"quests.html","퀘스트"}, new[]{"maps.html","지역"},
         new[]{"meals.html","식사"}, new[]{"miscellany.html","기타"}, new[]{"villagepeople.html","⭐마을의뢰⭐"}, new[]{"simulator.html","장비 시뮬"} }; // 온라인 일정(schedule.html)은 상단 탭에 넣지 않고 홈 카드로만 연결 (사용자 요청)
 
     // 보안 헤더(meta CSP): 이 사이트 파일과 방문자 카운터(hitscounter.dev)만 허용. file:은 오프라인(zip)으로 열 때용
@@ -1363,7 +1363,7 @@ public static class G
             }
             sb0.Append("</section>\n");
         }
-        var sb = new StringBuilder(Head("maps.html", "맵 채집", "지도 위 <b>아이콘을 누르면</b> 그 채집 포인트에서 나오는 아이템과 확률이 나옵니다. 위 필터에서 등급・계절과 포인트 종류를 고르고, 아이템 이름을 넣으면 그 아이템이 나오는 포인트만 빛납니다.", false));
+        var sb = new StringBuilder(Head("maps.html", "지역 채집", "지도 위 <b>아이콘을 누르면</b> 그 채집 포인트에서 나오는 아이템과 확률이 나옵니다. 위 필터에서 등급・계절과 포인트 종류를 고르고, 아이템 이름을 넣으면 그 아이템이 나오는 포인트만 빛납니다.", false));
         sb.Append("<div class=\"mseason\">" + string.Join("", new[] { "温暖期", "寒冷期", "繁殖期" }.Select((n, i) => "<button type=\"button\" class=\"se" + (i == 0 ? " on" : "") + "\" data-s=\"" + i + "\"><span class=\"emo\">" + SeasonEmoji[i] + "</span>" + T(n) + "</button>")) + "</div>\n");
         sb.Append("<div class=\"mregion\">" + string.Join("", regions.Select((g, i) => "<button type=\"button\" class=\"rg" + (i == 0 ? " on" : "") + "\" data-loc=\"" + g[0] + "\">" + "<img class=\"rgimg\" src=\"images/" + g[2] + "\" alt=\"\">" + "<span>" + H(g[1]) + "</span><i class=\"hitn\"></i></button>")) + "</div>\n");
         sb.Append("<div class=\"mfilter\">");

@@ -72,7 +72,7 @@ function safeDec(s) { try { return decodeURIComponent(s); } catch (e) { return S
     window.addEventListener("hashchange", openHash); openHash();
   }
 
-  // 맵 채집: 계절(1차) → 지역 → 시간대・등급・종류 필터, 아이템 검색, 아이콘 눌러 채집 창
+  // 지역 채집: 계절(1차) → 지역 → 시간대・등급・종류 필터, 아이템 검색, 아이콘 눌러 채집 창
   if (window.MP) (function () {
     var st = { s: 0, r: 0, q: "", off: {} };
     try { var sv = JSON.parse(store.get("mh2-mapf") || "{}"); if (sv.s >= 0) st.s = sv.s; if (sv.r >= 0) st.r = sv.r; } catch (e) {}
