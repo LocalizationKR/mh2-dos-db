@@ -26,10 +26,43 @@
 .seg .sp { font-size:11px; color:var(--acc); }
 .stars { color:#e6c440; font-size:11px; }
 .note2 { color:var(--sub); font-size:12px; } .note2.warn { color:var(--neg); font-weight:700; }
-.clk-season { display:inline-block; border-radius:6px; padding:2px 10px; font-weight:700; color:#fff; }
-.clk-season.s0 { background:#c8742c; } .clk-season.s1 { background:#4a7fb5; } .clk-season.s2 { background:#4f9a55; }
-.clk-dn { font-weight:700; } .clk-next { margin-top:6px; display:flex; flex-wrap:wrap; gap:4px 14px; font-size:13px; }
-.clk-next .s { color:var(--sub); }
+/* 돈도르마 시계: LED 도트 기계. 계절 색 --c (온난기 주황・한랭기 파랑・번식기 초록) */
+@property --c { syntax:'<color>'; inherits:true; initial-value:#ff9a3c; }
+.s0 { --c:#ff9a3c; } .s1 { --c:#4fb6ff; } .s2 { --c:#4ee36a; }
+.clk2 { padding:6px; container-type:inline-size; }
+.dev { --px:clamp(15px, 3cqi, 36px); width:100%; box-sizing:border-box; padding:clamp(11px, 2.2cqi, 26px) var(--px) 0; border-radius:4px; overflow:hidden; color:#9a9aa3; font:clamp(12px, 1.5cqi, 17px)/1.4 ui-monospace, Consolas, monospace;
+  background:radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--c) 16%, transparent), transparent 70%), #141417;
+  box-shadow:0 0 0 4px #45454d, 0 0 0 6px #2a2a30, 0 8px 20px rgba(0,0,0,.45); transition:--c 1.2s ease, background-color 1.2s; }
+.dev.night { background:radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--c) 7%, transparent), transparent 70%), #0c0d12; }
+.dev-top { display:flex; align-items:center; gap:.5em; color:var(--c); font-weight:700; font-size:clamp(13px, 1.9cqi, 22px); }
+.dev-season { border:1.5px solid var(--c); border-radius:2px; padding:0 .4em; }
+.dn { --ic:clamp(24px, 3.4cqi, 42px); margin-left:auto; position:relative; width:var(--ic); height:var(--ic); overflow:hidden; }
+.dn .ic { position:absolute; inset:0; width:100%; height:100%; color:var(--c); filter:drop-shadow(0 0 4px var(--c)); transition:transform 1s ease, opacity 1s; }
+.dev .moon, .dev.night .sun { transform:translateY(100%) rotate(50deg); opacity:0; }
+.dev.night .moon { transform:none; opacity:1; }
+.dev-cap { margin-top:.5em; }
+.dev svg { display:block; width:100%; height:auto; }
+.dev svg.dig { margin:3px 0 clamp(10px, 2cqi, 20px); filter:drop-shadow(0 0 4px color-mix(in srgb, var(--c) 75%, transparent)); }
+.dev circle { fill:rgba(255,255,255,.045); transition:fill .3s; }
+.dev circle.on { fill:var(--c); }
+.dev-row { display:flex; justify-content:space-between; gap:.5em; margin:.2em 0 .7em; } .dev-row b { color:var(--c); }
+/* 넓으면 숫자(왼쪽) | 게이지(오른쪽) 두 칸 */
+@container (min-width:640px) { .dev-main { display:grid; grid-template-columns:1.3fr 1fr; gap:0 4cqi; align-items:center; } }
+/* 다 차서 바뀔 때: 게이지 번쩍 → 비움, 숫자 튀어나옴. 계절이 바뀌면 테두리에 빛 고리 */
+.dev.flip .ring circle, .dev.sflip svg.gauge2 circle { animation:gfull 1.4s ease-out; }
+@keyframes gfull { 0%, 40% { fill:#fff; } 20%, 60% { fill:var(--c); } }
+.dev.flip .digs { animation:dpop .7s ease-out; transform-box:fill-box; transform-origin:center; }
+@keyframes dpop { from { transform:scale(1.08); opacity:.2; } }
+.dev.sflip { animation:ring 1.4s ease-out; } .dev.sflip .dev-season { animation:dpop .9s ease-out; }
+@keyframes ring { from { box-shadow:0 0 0 4px #45454d, 0 0 0 6px var(--c), 0 0 30px 6px var(--c); } }
+@media (prefers-reduced-motion:reduce) { .dev, .dev * { animation:none !important; transition:none !important; } }
+/* 뉴스 헤드라인처럼 흐르는 안내 줄 (마우스를 올리면 멈춤) */
+.tick { margin:clamp(4px, 1cqi, 12px) calc(-1 * var(--px)) 0; padding:.4em 0; font-size:clamp(12px, 1.4cqi, 16px); border-top:1px solid #2a2a30; background:#08080a; color:#b8b8c0; white-space:nowrap; overflow:hidden; -webkit-mask-image:linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image:linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.tick-in { display:inline-flex; animation:tick 40s linear infinite; } .tick:hover .tick-in { animation-play-state:paused; }
+@keyframes tick { to { transform:translateX(-50%); } }
+.tick b { color:var(--c); } .tick em { font-style:normal; color:var(--c); opacity:.55; margin:0 10px; }
+.tick i { display:inline-block; width:6px; height:6px; margin:0 4px 1px 4px; border-radius:50%; background:var(--c); box-shadow:0 0 4px var(--c); }
+@media (prefers-reduced-motion:reduce) { .tick { overflow-x:auto; } }
 .tnum { font-variant-numeric:tabular-nums; }
 @media (max-width:900px) { .week { grid-template-columns:repeat(7, 140px); } }
 </style>
@@ -48,7 +81,7 @@
 <footer id="meta"></footer>
 </main>
 <script>/* 접속할 때마다 최신 일정 자료를 받는다(브라우저 캐시 무시) */ document.write('<script src="assets/schedule-data.js?t=' + Date.now() + '"><\/script>');</script>
-<script src="assets/schedule-quests.js?v=202612072149"></script>
-<script src="assets/schedule.js?v=202612072230"></script>
+<script src="assets/schedule-quests.js?v=202612080855"></script>
+<script src="assets/schedule.js?v=202612080855"></script>
 <script src="assets/guide.js"></script>
 </body></html>
