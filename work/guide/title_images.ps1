@@ -49,41 +49,36 @@ function Render([string]$text, [string]$famName, [double]$cssPx) {
   $wh = [TitleImg]::Render($fam[$famName], $text, $cssPx, "$outDir\$file") -split ','
   return @{ File = $file; W = $wh[0]; H = $wh[1] }
 }
-function Span($r, [string]$text, [string]$cls) {
-  $u = "images/titles/$($r.File)"
-  '<span class="ttl {0}" style="width:{1}px;height:{2}px;-webkit-mask-image:url({3});mask-image:url({3})" aria-hidden="true"></span><span class="sr">{4}</span>' -f $cls, $r.W, $r.H, $u, $text
+# 제목(h) 26px / 로고(l) 16px 이미지 + 화면 낭독용 글자. 같은 글자는 한 번만 그린다
+$cache = @{}
+function TitleSpan([string]$cls, [string]$raw) {
+  $text = [Net.WebUtility]::HtmlDecode($raw); $k = "$cls|$text"
+  if (-not $cache[$k]) { $cache[$k] = Render $text $TF $(if ($cls -eq 'h') { 26 } else { 16 }) }
+  $r = $cache[$k]; $u = "images/titles/$($r.File)"
+  '<span class="ttl {0}" style="width:{1}px;height:{2}px;-webkit-mask-image:url({3});mask-image:url({3})" aria-hidden="true"></span><span class="sr">{4}</span>' -f $cls, $r.W, $r.H, $u, $raw
 }
 
-$cache = @{}
 $n = 0
 foreach ($p in Get-ChildItem "$root\guide" -Filter *.html) {
   $html = [IO.File]::ReadAllText($p.FullName, $u8); $orig = $html
   # h1: 태그 없는 글자만 있는 제목
   $html = [regex]::Replace($html, '<h1>([^<]+)</h1>', {
     param($m)
-    $raw = $m.Groups[1].Value; $text = [Net.WebUtility]::HtmlDecode($raw)
-    $k = "h1|$text"; if (-not $cache[$k]) { $cache[$k] = Render $text $TF 26 }
-    $pre = if ($text -eq '몬스터헌터2 (DOS) DB') { '<img class="mhl big" src="images/mh2_logo.png" alt="" aria-hidden="true">' } else { '' }
-    '<h1 class="timg">' + $pre + (Span $cache[$k] $raw 'h') + '</h1>'
+    $raw = $m.Groups[1].Value
+    $pre = if ([Net.WebUtility]::HtmlDecode($raw) -eq '몬스터헌터2 (DOS) DB') { '<img class="mhl big" src="images/mh2_logo.png" alt="" aria-hidden="true">' } else { '' }
+    '<h1 class="timg">' + $pre + (TitleSpan 'h' $raw) + '</h1>'
   })
   # 상단 로고
   $html = [regex]::Replace($html, '<a class="logo" href="index.html">([^<]+)</a>', {
     param($m)
-    $raw = $m.Groups[1].Value; $text = [Net.WebUtility]::HtmlDecode($raw)
-    $k = "logo|$text"; if (-not $cache[$k]) { $cache[$k] = Render $text $TF 16 }
-    '<a class="logo timg" href="index.html">' + (Span $cache[$k] $raw 'l') + '</a>'
+    '<a class="logo timg" href="index.html">' + (TitleSpan 'l' $m.Groups[1].Value) + '</a>'
   })
-  # 이미 바뀐 페이지(index.html처럼 빌드가 다시 만들지 않는 파일)에도 로고 이미지를 넣는다
-  $img = ''
-  $html = $html.Replace('<a class="logo timg" href="index.html"><span', '<a class="logo timg" href="index.html">' + $img + '<span')
+  # 이미 바뀐 페이지(index.html처럼 빌드가 다시 만들지 않는 파일)의 홈 제목에도 MH2 로고 그림을 넣는다
   $html = [regex]::Replace($html, '<h1 class="timg">(<span class="ttl h"[^>]*></span><span class="sr">몬스터헌터2 \(DOS\) DB</span>)', '<h1 class="timg"><img class="mhl big" src="images/mh2_logo.png" alt="" aria-hidden="true">$1')
   # 이미 이미지로 바뀐 제목도 지금 글꼴로 다시 그린다 (글꼴을 바꿨을 때)
   $html = [regex]::Replace($html, '<span class="ttl (h|l)" style="[^"]*" aria-hidden="true"></span><span class="sr">([^<]+)</span>', {
     param($m)
-    $cls = $m.Groups[1].Value; $raw = $m.Groups[2].Value; $text = [Net.WebUtility]::HtmlDecode($raw)
-    $k = $(if ($cls -eq 'h') { "h1|$text" } else { "logo|$text" })
-    if (-not $cache[$k]) { $cache[$k] = Render $text $TF $(if ($cls -eq 'h') { 26 } else { 16 }) }
-    Span $cache[$k] $raw $cls
+    TitleSpan $m.Groups[1].Value $m.Groups[2].Value
   })
   $html = [regex]::Replace($html, '<img class="mhl" src="images/(mh2_logo|site_icon)\.png" alt="" aria-hidden="true">', '') # 상단 로고 글자 옆 작은 그림은 넣지 않는다(사용자 요청)
   if ($html -ne $orig) { [IO.File]::WriteAllText($p.FullName, $html, $u8); $n++ }

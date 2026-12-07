@@ -9,7 +9,6 @@ using System.Web.Script.Serialization;
 public static class Dict
 {
     public static Dictionary<string, string> Map = new Dictionary<string, string>();
-    public static Dictionary<string, string> Src = new Dictionary<string, string>();
 
     public static string Key(string s)
     {
@@ -36,7 +35,6 @@ public static class Dict
     // 먼저 넣은 파일이 우선(이름표를 먼저 넣는다)
     public static void LoadTsv(string path)
     {
-        string name = Path.GetFileNameWithoutExtension(path);
         foreach (var line in File.ReadAllLines(path, Encoding.UTF8)) {
             var p = line.Split('\t');
             if (p.Length < 2) continue;
@@ -45,31 +43,28 @@ public static class Dict
             else { ja = p[0]; ko = p[1]; }
             if (ja == "ja" || string.IsNullOrEmpty(ko)) continue;
             if (Regex.IsMatch(ko, "[ぁ-ヺ]")) continue; // 미번역(가나가 남음, ・ー는 허용)
-            Put(ja, ko, name);
+            Put(ja, ko);
             // 퀘스트 제목 「≪제목≫\n부제」 → 제목·부제 따로도 등록
             if (ja.StartsWith("≪") && ko.StartsWith("≪")) {
                 int a = ja.IndexOf('≫'), b = ko.IndexOf('≫');
-                if (a > 0 && b > 0) { Put(ja.Substring(0, a + 1), ko.Substring(0, b + 1), name); Put(ja.Substring(a + 1), ko.Substring(b + 1), name); }
+                if (a > 0 && b > 0) { Put(ja.Substring(0, a + 1), ko.Substring(0, b + 1)); Put(ja.Substring(a + 1), ko.Substring(b + 1)); }
             }
             // 설명 끝의 「（精算アイテム）」 같은 꼬리표 뗀 것도 등록
             var m = Regex.Match(ja, "^(.*?)(\\\\n)?(~C\\d\\d)?（[^）]*）\\s*$", RegexOptions.Singleline);
             var m2 = Regex.Match(ko, "^(.*?)(\\\\n)?(~C\\d\\d)?\\s*\\([^)]*\\)\\s*$", RegexOptions.Singleline);
-            if (m.Success && m2.Success) Put(m.Groups[1].Value, m2.Groups[1].Value, name);
+            if (m.Success && m2.Success) Put(m.Groups[1].Value, m2.Groups[1].Value);
         }
     }
 
-    static void Put(string ja, string ko, string name)
+    static void Put(string ja, string ko)
     {
         string k = Key(ja); if (k.Length == 0) return;
-        if (!Map.ContainsKey(k)) { Map[k] = Clean(ko); Src[k] = name; }
+        if (!Map.ContainsKey(k)) Map[k] = Clean(ko);
     }
-
-    public static void Add(string ja, string ko) { Map[Key(ja)] = ko; Src[Key(ja)] = "manual"; }
 
     public static string Get(string ja)
     {
-        string v; if (Map.TryGetValue(Key(ja), out v)) return v;
-        string k = Key(ja);
+        string k = Key(ja), v; if (Map.TryGetValue(k, out v)) return v;
         if (k.Length >= 30) { string f = Fuzzy(k); if (f != null) { Map[k] = f; return f; } }
         return null;
     }
@@ -92,10 +87,11 @@ public static class Dict
         return best >= 0.85 ? bv : null;
     }
 
-    public static object LoadJson(string path)
+    public static object LoadJson(string path) { return ParseJson(File.ReadAllText(path, Encoding.UTF8)); }
+    public static object ParseJson(string text)
     {
         var js = new JavaScriptSerializer(); js.MaxJsonLength = int.MaxValue; js.RecursionLimit = 1000;
-        return js.DeserializeObject(File.ReadAllText(path, Encoding.UTF8));
+        return js.DeserializeObject(text);
     }
 
     public static string EnKey(string k)
@@ -120,18 +116,5 @@ public static class Dict
         }
         var a = o as object[];
         if (a != null) foreach (var x in a) Misses(x, outv);
-    }
-
-    // JSON 안의 일본어 필드 모두 모으기
-    public static void Collect(object o, string key, Dictionary<string, int> outv)
-    {
-        var d = o as Dictionary<string, object>;
-        if (d != null) { foreach (var kv in d) Collect(kv.Value, kv.Key, outv); return; }
-        var a = o as object[];
-        if (a != null) { foreach (var x in a) Collect(x, key, outv); return; }
-        var s = o as string;
-        if (s != null && key != null && (key == "j" || key.ToLower().Contains("japanese"))) {
-            int c; outv.TryGetValue(s, out c); outv[s] = c + 1;
-        }
     }
 }

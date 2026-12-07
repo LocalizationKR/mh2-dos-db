@@ -48,9 +48,7 @@ h4 { font-size: 14px; margin: 10px 0 4px; }
 .tools { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 8px 0 12px; position: sticky; top: 44px; z-index: 5; background: var(--bg); padding: 6px 0; }
 #q { font: inherit; padding: 6px 10px; width: min(360px, 100%); border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); }
 #qn { color: var(--sub); }
-.jt { color: var(--sub); cursor: pointer; user-select: none; }
 .ja { display: none; color: var(--sub); }
-body.showja .ja { display: inline; }
 
 .toc { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 8px; }
 .toc a { background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 1px 8px; text-decoration: none; color: var(--ink); }
@@ -154,12 +152,6 @@ footer { margin: 40px 0 24px; padding-top: 12px; border-top: 1px solid var(--lin
 .mapbox .pt .ico { width:26px; height:26px; margin:0; vertical-align:top; }
 .mapbox .pt b { position:absolute; right:-6px; bottom:-6px; min-width:14px; padding:0 2px; font-size:12px; line-height:14px; text-align:center; color:#fff; background:rgba(0,0,0,.75); border-radius:3px; }
 .mapbox .pt:hover, .mapbox .pt:focus { z-index:2; outline:2px solid var(--acc); border-radius:4px; }
-.legend { flex:1 1 260px; columns:2 150px; margin:0; padding:0; list-style:none; }
-.legend li { break-inside:avoid; }
-.legend a { color:var(--ink); text-decoration:none; display:block; padding:1px 0; }
-.legend a:hover { color:var(--acc); }
-.legend b, .pn { display:inline-block; min-width:22px; color:var(--sub); }
-.pn.x { color:var(--acc); }
 tr:target td { background:var(--hi); }
 .items .ico { margin-right:6px; }
 
@@ -211,10 +203,6 @@ table.wpn .sh { width:100%; max-width:120px; }
 #totop:hover .ar { color:#ffd27a; }
 #totop:focus-visible { outline:2px solid #f0a040; outline-offset:2px; }
 
-/* 일본어 원문: 번역명 아래 줄에 따로 */
-body.showja .ja { display:block; margin-top:1px; font-weight:400; line-height:1.4; }
-body.showja .mat .ja, body.showja .fx .ja { display:block; }
-body.showja .mat { vertical-align:top; margin-bottom:2px; }
 .ja { font-size:12px; line-height:1.4; font-weight:400; font-family:"M PLUS Rounded 1c", "Wanted Sans", "Spoqa Han Sans Neo", sans-serif; }
 h2 .ja, h1 .ja { color:var(--sub); }
 
@@ -251,11 +239,9 @@ ul.actsk li.neg { border-left-color:var(--neg); }
 ul.actsk li.pos > b { color:var(--pos); } ul.actsk li.neg > b { color:var(--neg); }
 ul.actsk .eff { font-weight:700; }
 ul.actsk .desc { color:var(--sub); }
-a.rlink { text-decoration:none; color:var(--ink); } a.rlink:hover { border-color:var(--acc); }
 .toc .tocsep { flex-basis:100%; color:var(--acc); font-weight:700; margin-top:4px; }
 table.armor .up { display:block; margin-bottom:4px; }
 table.armor .up .mat { display:inline; white-space:normal; margin-right:4px; }
-body.showja table.armor .up .mat .ja { display:none; }
 details.ups { margin:4px 0 8px; }
 details.ups > summary { cursor:pointer; color:var(--acc2); padding:4px 0; }
 details.ups[open] > summary { margin-bottom:4px; }
@@ -390,8 +376,6 @@ a.tab.home { color:var(--acc); font-weight:700; }
 .mseason { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin:8px 0; }
 .mseason .se { font:700 12px/1 "Wanted Sans", "Spoqa Han Sans Neo", sans-serif; display:flex; align-items:center; justify-content:center; gap:8px; padding:10px; cursor:pointer; color:var(--ink); background:var(--card); border:2px solid var(--line); border-radius:8px; }
 .mseason .se.on { border-color:var(--acc); background:var(--acc); color:var(--card); }
-.sic { width:14px; height:14px; border-radius:50%; display:inline-block; }
-.sic.s0 { background:#e8892b; } .sic.s1 { background:#5fb4e0; } .sic.s2 { background:#6cc46a; }
 .mregion { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 8px; }
 .mregion .rg { position:relative; font:inherit; display:flex; flex-direction:column; align-items:center; gap:2px; width:92px; padding:4px; cursor:pointer; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:6px; }
 .mregion .rg.on { border-color:var(--acc); box-shadow:0 0 0 2px var(--acc); }

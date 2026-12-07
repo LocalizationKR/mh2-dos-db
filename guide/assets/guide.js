@@ -16,7 +16,6 @@ function safeDec(s) { try { return decodeURIComponent(s); } catch (e) { return S
 
   // 열어 둔 창을 주소(#)에 기억 → 다른 페이지 갔다가 「돌아가기」로 오면 다시 열림
   function setHash(h) { try { history.replaceState(null, "", location.pathname + location.search + (h ? "#" + h : "")); } catch (e) {} }
-  window.setHash = setHash;
   // 다른 페이지로 가는 링크(소재・몬스터)를 누르면 표시 → 도착한 페이지에 「돌아가기」 버튼
   document.addEventListener("click", function (e) {
     var a = e.target.closest ? e.target.closest("a.xlink") : null; if (!a) return;
@@ -34,13 +33,6 @@ function safeDec(s) { try { return decodeURIComponent(s); } catch (e) { return S
     var back = document.createElement("button"); back.type = "button"; back.id = "backbtn"; back.innerHTML = "↩ 돌아가기";
     back.title = "보던 화면으로 돌아가기"; back.addEventListener("click", function () { history.back(); });
     document.body.appendChild(back);
-  }
-
-  var ja = document.getElementById("showja");
-  if (ja) {
-    ja.checked = store.get("mh2-showja") === "1";
-    document.body.classList.toggle("showja", ja.checked);
-    ja.addEventListener("change", function () { document.body.classList.toggle("showja", ja.checked); store.set("mh2-showja", ja.checked ? "1" : "0"); });
   }
 
   // 맵: 낮/밤(구조) 탭

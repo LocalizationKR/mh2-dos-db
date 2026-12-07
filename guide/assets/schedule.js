@@ -37,7 +37,6 @@
     var rot = C.shopSpecialRotation; return C.shopSpecials[rot[days % rot.length]] || C.shopSpecials[0];
   }
   function shopKo(s) { var t = SHOP_KO[s.japanese]; return t ? { n: t[0], d: t[1] } : { n: s.japanese, d: s.descriptionJapanese }; }
-  function qName(e) { var q = Q[e.japanese]; return q ? q[1] : e.japanese; }
   function qLink(e) {
     var q = Q[e.japanese], st = '<span class="stars">★' + e.stars + "</span> ";
     return q ? '<a class="xlink" href="' + GUIDE + "quests.html#" + q[0] + '" title="' + esc(e.japanese) + '">' + st + esc(q[1]) + "</a>" : "<span>" + st + esc(e.japanese) + "</span>";

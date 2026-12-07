@@ -93,9 +93,7 @@ public static class G
         var sb = new StringBuilder();
         sb.Append("<!doctype html>\n<html lang=\"ko\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n" + Csp + "\n" + Fav + "\n");
         sb.Append("<title>" + H(title) + " | 몬스터헌터2 (DOS) DB</title>\n<link rel=\"stylesheet\" href=\"assets/guide.css\">\n<link rel=\"stylesheet\" href=\"assets/icons.css\">\n<script src=\"assets/theme.js\"></script>\n</head><body>\n");
-        sb.Append("<header class=\"top\"><div class=\"wrap\"><a class=\"logo\" href=\"index.html\">몬스터헌터2 (DOS) DB</a><nav>");
-        foreach (var n in Nav) sb.Append("<a href=\"" + n[0] + "\"" + (n[0] == file ? " class=\"on\"" : "") + ">" + n[1] + "</a>");
-        sb.Append("</nav></div></header>\n<main class=\"wrap\">\n<h1>" + H(title) + "</h1>\n");
+        sb.Append(TopBar(file) + "\n<main class=\"wrap\">\n<h1>" + H(title) + "</h1>\n");
         if (sub != null) sb.Append("<p class=\"sub\">" + sub + "</p>\n");
         sb.Append("<div class=\"tools\">");
         if (search) sb.Append("<input id=\"q\" type=\"search\" placeholder=\"검색 (이름・소재・스킬…)\" autocomplete=\"off\"><span id=\"qn\"></span>");
@@ -103,10 +101,15 @@ public static class G
         return sb.ToString();
     }
 
-    public static string Foot()
+    // 상단 탭 (build_villagepeople.ps1 도 같이 씀)
+    public static string TopBar(string file)
     {
-        return "\n<footer>자료: <a href=\"https://wiki.mholdschool.com/mh2/\">Monster Hunter Oldschool MH2 Wiki</a>, mmPotato 「モンスターハンター２解析情報」<br>조합법: <a href=\"https://w.atwiki.jp/alter2/pages/32.html\">ＭＨ２@Wiki 「調合」</a><br>용어는 몬스터헌터 2 (도스) 한글 패치 표기를 따랐습니다. 지도・아이콘・몬스터 그림은 같은 위키의 것입니다.<br>\n글꼴: <a href=\"fonts/LICENSE_SpoqaHanSansNeo.txt\">Spoqa Han Sans Neo</a>, 영문 <a href=\"fonts/LICENSE_WantedSans.txt\">Wanted Sans</a>, 일본어 <a href=\"fonts/LICENSE_MPLUSRounded1c.txt\">M PLUS Rounded 1c</a> (SIL Open Font License 1.1), 제목 G마켓 산스.</footer>\n</main>\n<script src=\"assets/guide.js\"></script>\n</body></html>\n";
+        var sb = new StringBuilder("<header class=\"top\"><div class=\"wrap\"><a class=\"logo\" href=\"index.html\">몬스터헌터2 (DOS) DB</a><nav>");
+        foreach (var n in Nav) sb.Append("<a href=\"" + n[0] + "\"" + (n[0] == file ? " class=\"on\"" : "") + ">" + n[1] + "</a>");
+        return sb.Append("</nav></div></header>").ToString();
     }
+    public const string Footer = "<footer>자료: <a href=\"https://wiki.mholdschool.com/mh2/\">Monster Hunter Oldschool MH2 Wiki</a>, mmPotato 「モンスターハンター２解析情報」<br>조합법: <a href=\"https://w.atwiki.jp/alter2/pages/32.html\">ＭＨ２@Wiki 「調合」</a><br>용어는 몬스터헌터 2 (도스) 한글 패치 표기를 따랐습니다. 지도・아이콘・몬스터 그림은 같은 위키의 것입니다.<br>\n글꼴: <a href=\"fonts/LICENSE_SpoqaHanSansNeo.txt\">Spoqa Han Sans Neo</a>, 영문 <a href=\"fonts/LICENSE_WantedSans.txt\">Wanted Sans</a>, 일본어 <a href=\"fonts/LICENSE_MPLUSRounded1c.txt\">M PLUS Rounded 1c</a> (SIL Open Font License 1.1), 제목 G마켓 산스.</footer>";
+    public static string Foot() { return "\n" + Footer + "\n</main>\n<script src=\"assets/guide.js\"></script>\n</body></html>\n"; }
 
     // 이름 → 다른 페이지로 가는 링크
     public static Dictionary<string, string> ItemLink = new Dictionary<string, string>(), MonLink = new Dictionary<string, string>();
@@ -137,7 +140,7 @@ public static class G
     {
         if (list.Length == 0) return "";
         var parts = new List<string>();
-        foreach (var o in list) { var d = D(o); string q = S(d, "q"); if (q == "") q = S(d, "quantity"); string jn = S(d, "j") != "" ? S(d, "j") : S(d, "japanese"); parts.Add("<span class=\"mat\">" + ILink(jn, TJ(jn, q != "" ? " ×" + H(q) : "")) + "</span>"); }
+        foreach (var o in list) { var d = D(o); string q = S(d, "q"); if (q == "") q = S(d, "quantity"); string jn = MatJ(d); parts.Add("<span class=\"mat\">" + ILink(jn, TJ(jn, q != "" ? " ×" + H(q) : "")) + "</span>"); }
         return string.Join(" ", parts);
     }
 
@@ -177,6 +180,26 @@ public static class G
         var sb = new StringBuilder("<tr>"); foreach (var c in cells) sb.Append("<td>" + c + "</td>"); return sb.Append("</tr>\n").ToString();
     }
     public static string Slug(string s) { return Regex.Replace((s ?? "").ToLower(), "[^a-z0-9]+", "-").Trim('-'); }
+    static Dictionary<string, object> Obj(Dictionary<string, object> d, string k) { object v; return d != null && d.TryGetValue(k, out v) ? D(v) : null; }
+    // 소재 항목의 일본어 이름 (j 또는 japanese)
+    static string MatJ(Dictionary<string, object> d) { return S(d, "j") != "" ? S(d, "j") : S(d, "japanese"); }
+    // 개수 꼬리표 (1개는 생략)
+    static string Qty(string q) { return q != "" && q != "1" ? " ×" + H(q) : ""; }
+    // 스킬・발동 포인트 「+10」 → 10 (읽지 못하면 0)
+    static int Pt(Dictionary<string, object> d, string k) { int q; int.TryParse(S(d, k).Replace("+", ""), out q); return q; }
+    // 「스킬 +2」 목록
+    static string SkillPts(object[] skills, string sep, bool bold) { return string.Join(sep, skills.Select(x => T(S(D(x), "j")) + (bold ? " <b>" + Sign(S(D(x), "q")) + "</b>" : Sign(S(D(x), "q"))))); }
+    static string DecoCol(Dictionary<string, object> d) { return S(d, "color") != "" ? S(d, "color") : "white"; }
+    static string RewardBox(Dictionary<string, object> rd) { return S(rd, "rewardNameJapanese") != "" ? T(S(rd, "rewardNameJapanese")) : "메인 보수"; }
+
+    // 탭: 첫 번째만 켜 두고 나머지 칸은 off
+    static string Off(int i) { return i == 0 ? "" : " off"; }
+    static string TabBtn(string attr, int i, string inner) { return "<button type=\"button\" " + attr + "=\"" + i + "\"" + (i == 0 ? " class=\"on\"" : "") + ">" + inner + "</button>"; }
+    static string SearchBox(string placeholder) { return "<div class=\"tools wtools\"><input id=\"wq\" type=\"search\" placeholder=\"" + placeholder + "\" autocomplete=\"off\"><span id=\"wqn\"></span></div>"; }
+    // 눌렀을 때 뜨는 상세 창 (guide.js 가 window.WD 내용을 넣는다)
+    static string Popup(bool wide) { return "<div id=\"wpop\"" + (wide ? " class=\"wide\"" : "") + " hidden><div class=\"wp-box\" role=\"dialog\" aria-modal=\"true\"><button type=\"button\" class=\"wp-x\" aria-label=\"닫기\">✕</button><div class=\"wp-body\"></div></div></div>\n"; }
+    public static readonly string[] SeasonJa = { "温暖期", "寒冷期", "繁殖期" };
+    public static readonly string[] SeasonEmoji = { "☀️", "⛄", "🌳" };
 
     // ================= 무기 =================
     static readonly string[][] Ammo = {
@@ -202,6 +225,15 @@ public static class G
         }
         return string.Join(" ", parts);
     }
+    static string ReloadRecoil(Dictionary<string, object> w) { return (S(w, "reloadJapanese") != "" ? T(S(w, "reloadJapanese")) : "-") + " / " + (S(w, "recoilJapanese") != "" ? T(S(w, "recoilJapanese")) : "-"); }
+    static string Affinity(Dictionary<string, object> w) { string a = S(w, "affinity"); return a == "" || a == "0" ? "-" : H(a) + "%"; }
+    static string ChargeLevels(Dictionary<string, object> w, string sep) { return string.Join(sep, A(w, "chargeLevels").Select(x => T(S(D(x), "typeJapanese")) + " " + H(S(D(x), "level")))); }
+    static readonly string[][] Coats = { new[] { "powerCoating", "強撃ビン" }, new[] { "poisonCoating", "毒ビン" }, new[] { "paraCoating", "麻痺ビン" }, new[] { "sleepCoating", "睡眠ビン" } };
+    static string Coatings(Dictionary<string, object> w) { return string.Join(" ", Coats.Where(cc => Has(w, cc[0])).Select(cc => T(cc[1]))); }
+    static string NoteDots(Dictionary<string, object> w, bool title)
+    {
+        return string.Join("", S(w, "noteLetters").Split(',').Select(n => { string c; NoteCol.TryGetValue(n.Trim(), out c); return "<i class=\"note-dot " + c + "\"" + (title ? " title=\"" + H(n) + "\"" : "") + "></i>"; }));
+    }
 
     public static void Weapons()
     {
@@ -222,27 +254,21 @@ public static class G
                     var w = D(o); if (Has(w, "dev")) continue;
                     string name = Ico(RC(S(w, "rarity")), ClassIcon(wc)) + "<b>" + TJ(S(w, "japanese")) + "</b>";
                     if (Has(w, "acquire")) name += "<div class=\"note\">" + P(S(w, "acquire")) + "</div>";
-                    string aff = S(w, "affinity"); aff = aff == "" || aff == "0" ? "-" : aff + "%";
-                    string slots = S(w, "slots"); slots = slots == "" || slots == "0" ? "-" : new string('◯', int.Parse(slots));
+                    string aff = Affinity(w), slots = Slots(S(w, "slots"));
                     string forge = Mats(A(w, "forge")); if (A(w, "ticketForge").Length > 0) forge += (forge != "" ? "<br>" : "") + "<span class=\"tk\">교환권:</span> " + Mats(A(w, "ticketForge"));
                     string up = Mats(A(w, "upgrade")); string mats = (forge != "" ? "<div class=\"mrow\"><span class=\"mk\">생산</span>" + forge + "</div>" : "") + (up != "" ? "<div class=\"mrow\"><span class=\"mk up\">강화</span>" + up + "</div>" : "");
                     string atk = "<b>" + Num(S(w, "attack")) + "</b>";
                     if (gun) {
-                        string rr = (S(w, "reloadJapanese") != "" ? T(S(w, "reloadJapanese")) : "-") + " / " + (S(w, "recoilJapanese") != "" ? T(S(w, "recoilJapanese")) : "-");
                         string rf = S(w, "rapidfireJapanese") != "" ? T(S(w, "rapidfireJapanese")) : "-";
-                        sb.Append(Tr(name, Rar(S(w, "rarity")), atk, aff, slots, rr, rf, AmmoCell(w), Money(S(w, "price")), mats));
+                        sb.Append(Tr(name, Rar(S(w, "rarity")), atk, aff, slots, ReloadRecoil(w), rf, AmmoCell(w), Money(S(w, "price")), mats));
                     } else if (bow) {
-                        var ch = A(w, "chargeLevels").Select(x => T(S(D(x), "typeJapanese")) + " " + H(S(D(x), "level")));
-                        var coat = new List<string>();
-                        foreach (var cc in new[] { new[] { "powerCoating", "強撃ビン" }, new[] { "poisonCoating", "毒ビン" }, new[] { "paraCoating", "麻痺ビン" }, new[] { "sleepCoating", "睡眠ビン" } })
-                            if (Has(w, cc[0])) coat.Add(T(cc[1]));
-                        sb.Append(Tr(name, Rar(S(w, "rarity")), atk, AttrChip(S(w, "attribute"), S(w, "attributeValue")), aff, slots, string.Join("<br>", ch), string.Join(" ", coat), Money(S(w, "price")), mats));
+                        sb.Append(Tr(name, Rar(S(w, "rarity")), atk, AttrChip(S(w, "attribute"), S(w, "attributeValue")), aff, slots, ChargeLevels(w, "<br>"), Coatings(w), Money(S(w, "price")), mats));
                     } else {
-                        var sh = D(w.ContainsKey("sharpnessLevels") ? w["sharpnessLevels"] : null);
+                        var sh = Obj(w, "sharpnessLevels");
                         string bar = sh == null ? "" : SharpBar(A(sh, "normal"), "n") + SharpBar(A(sh, "handicraft"), "h");
                         string extra = "";
                         if (S(w, "shellTypeJapanese") != "") extra = "포격: " + T(S(w, "shellTypeJapanese")) + " Lv" + H(S(w, "shellLevel"));
-                        if (S(w, "noteLetters") != "") extra = "음색: " + string.Join("", S(w, "noteLetters").Split(',').Select(n => { string c2; NoteCol.TryGetValue(n.Trim(), out c2); return "<i class=\"note-dot " + c2 + "\" title=\"" + H(n) + "\"></i>"; }));
+                        if (S(w, "noteLetters") != "") extra = "음색: " + NoteDots(w, true);
                         sb.Append(Tr(name, Rar(S(w, "rarity")), atk, AttrChip(S(w, "attribute"), S(w, "attributeValue")), aff, slots, bar, extra, Money(S(w, "price")), mats));
                     }
                 }
@@ -279,7 +305,6 @@ public static class G
         }
         return "mystery";
     }
-    static string PartIcon(string cat, int ci, string extra) { return cat == "decorations" ? Ico("white", "gem", extra) : ci < 5 ? Ico("white", ArmorIcon[ci], extra) : ""; }
 
     // ================= 무기 강화 트리 =================
     static readonly string[] WClasses = { "Great Sword", "Longsword", "Sword and Shield", "Dual Swords", "Hammer", "Hunting Horn", "Lance", "Gunlance", "Light Bowgun", "Heavy Bowgun", "Bow" };
@@ -291,23 +316,22 @@ public static class G
         var rows = new List<string[]>();
         rows.Add(new[] { "공격력", "<b>" + Num(S(w, "attack")) + "</b>" });
         if (!gun) rows.Add(new[] { "속성", AttrChip(S(w, "attribute"), S(w, "attributeValue")) });
-        string aff = S(w, "affinity"); rows.Add(new[] { "회심", aff == "" || aff == "0" ? "-" : H(aff) + "%" });
+        rows.Add(new[] { "회심", Affinity(w) });
         rows.Add(new[] { "슬롯", Slots(S(w, "slots")) });
         if (S(w, "defense") != "") rows.Add(new[] { "방어", "+" + H(S(w, "defense")) });
         if (gun) {
-            rows.Add(new[] { "장전 / 반동", (S(w, "reloadJapanese") != "" ? T(S(w, "reloadJapanese")) : "-") + " / " + (S(w, "recoilJapanese") != "" ? T(S(w, "recoilJapanese")) : "-") });
+            rows.Add(new[] { "장전 / 반동", ReloadRecoil(w) });
             if (S(w, "rapidfireJapanese") != "") rows.Add(new[] { "속사", T(S(w, "rapidfireJapanese")) });
             rows.Add(new[] { "장전 가능 탄", AmmoCell(w) });
         } else if (bow) {
-            rows.Add(new[] { "모으기", string.Join(" / ", A(w, "chargeLevels").Select(x => T(S(D(x), "typeJapanese")) + " " + H(S(D(x), "level")))) });
-            var coat = new List<string>();
-            foreach (var cc in new[] { new[] { "powerCoating", "強撃ビン" }, new[] { "poisonCoating", "毒ビン" }, new[] { "paraCoating", "麻痺ビン" }, new[] { "sleepCoating", "睡眠ビン" } }) if (Has(w, cc[0])) coat.Add(T(cc[1]));
-            rows.Add(new[] { "병", coat.Count > 0 ? string.Join(" ", coat) : "-" });
+            rows.Add(new[] { "모으기", ChargeLevels(w, " / ") });
+            string coat = Coatings(w);
+            rows.Add(new[] { "병", coat != "" ? coat : "-" });
         } else {
-            var sh = D(w.ContainsKey("sharpnessLevels") ? w["sharpnessLevels"] : null);
+            var sh = Obj(w, "sharpnessLevels");
             if (sh != null) rows.Add(new[] { "예리도", SharpBar(A(sh, "normal"), "n wide") + "<div class=\"meta\">장인 적용</div>" + SharpBar(A(sh, "handicraft"), "n wide") });
             if (S(w, "shellTypeJapanese") != "") rows.Add(new[] { "포격", T(S(w, "shellTypeJapanese")) + " Lv" + H(S(w, "shellLevel")) });
-            if (S(w, "noteLetters") != "") rows.Add(new[] { "음색", string.Join("", S(w, "noteLetters").Split(',').Select(x => { string c2; NoteCol.TryGetValue(x.Trim(), out c2); return "<i class=\"note-dot " + c2 + "\"></i>"; })) });
+            if (S(w, "noteLetters") != "") rows.Add(new[] { "음색", NoteDots(w, false) });
         }
         rows.Add(new[] { "가격", Money(S(w, "price")) });
         sb.Append("<table class=\"wd-stats\">" + string.Join("", rows.Select(r => "<tr><th>" + r[0] + "</th><td>" + r[1] + "</td></tr>")) + "</table>");
@@ -326,18 +350,18 @@ public static class G
         foreach (var c in A(Load("weapons"))) foreach (var o in A(D(c), "weapons")) weapons.Add(D(o));
         var nodes = WeaponTree.Build(File.ReadAllText(srcHtml, Encoding.UTF8), File.ReadAllText(codesFile), weapons);
         var sb = new StringBuilder(Head("weapons.html", "무기 강화 트리", "생산(처음 만들기)에서 최종 강화까지 화살표로 잇습니다. 가로로 이어지는 줄이 본줄, 아래로 갈라지는 줄이 「파생」입니다. <b>아이콘을 누르면</b> 성능과 생산・강화 소재가 나옵니다. 아이콘 색 = 레어도. <a href=\"weapons-table.html\">표로 보기</a>", false));
-        sb.Append("<div class=\"tools wtools\"><input id=\"wq\" type=\"search\" placeholder=\"무기 이름 찾기\" autocomplete=\"off\"><span id=\"wqn\"></span></div>");
+        sb.Append(SearchBox("무기 이름 찾기"));
         sb.Append("<div class=\"vtabs wtabs\">");
-        for (int i = 0; i < WClasses.Length; i++) sb.Append("<button type=\"button\" data-c=\"" + i + "\"" + (i == 0 ? " class=\"on\"" : "") + ">" + Ico("white", ClassIcon(WClasses[i])) + H(ClassKo(WClasses[i])) + "</button>");
+        for (int i = 0; i < WClasses.Length; i++) sb.Append(TabBtn("data-c", i, Ico("white", ClassIcon(WClasses[i])) + H(ClassKo(WClasses[i]))));
         sb.Append("</div>\n");
         for (int i = 0; i < WClasses.Length; i++) {
-            sb.Append("<section class=\"wcls" + (i == 0 ? "" : " off") + "\" data-c=\"" + i + "\"><h2>" + Ico("white", ClassIcon(WClasses[i]), " big") + H(ClassKo(WClasses[i])) + "</h2><div class=\"wscroll\">");
+            sb.Append("<section class=\"wcls" + Off(i) + "\" data-c=\"" + i + "\"><h2>" + Ico("white", ClassIcon(WClasses[i]), " big") + H(ClassKo(WClasses[i])) + "</h2><div class=\"wscroll\">");
             sb.Append(WeaponTree.Render(nodes, WClasses[i],
                 n => Ico(RC(S(n.W, "rarity")), ClassIcon(S(n.W, "weaponClass"))) + "<span class=\"nm\">" + NB(Tk(S(n.W, "japanese"))) + "</span>",
                 n => T(S(n.W, "japanese"))));
             sb.Append("</div></section>\n");
         }
-        sb.Append("<div id=\"wpop\" hidden><div class=\"wp-box\" role=\"dialog\" aria-modal=\"true\"><button type=\"button\" class=\"wp-x\" aria-label=\"닫기\">✕</button><div class=\"wp-body\"></div></div></div>\n");
+        sb.Append(Popup(false));
         sb.Append("<script>window.WD={");
         sb.Append(string.Join(",", nodes.Select(n => n.Id + ":" + Js(WeaponDetail(n)))));
         sb.Append("};window.WC={" + string.Join(",", nodes.Select(n => n.Id + ":" + Array.IndexOf(WClasses, S(n.W, "weaponClass")))) + "};</script>\n");
@@ -347,16 +371,17 @@ public static class G
 
     // ================= 방어구 =================
     static readonly string[] ArmorCat = { "머리", "몸통", "팔", "허리", "다리" };
-    static readonly string[] PartSlug = { "head", "torso", "arms", "waist", "legs" };
+    // 내성 화/수/뇌/빙/용 (0은 흐리게)
+    static string ResSpans(string[] res) { return string.Join(" ", new[] { "fire", "water", "thunder", "ice", "dragon" }.Select((e, i) => "<span class=\"res " + e + (res[i] == "0" ? " z" : "") + "\">" + H(res[i]) + "</span>")); }
     static string ArmorRow(Dictionary<string, object> a, int ci, string id)
     {
         var def = A(a, "defense"); var sl = A(a, "slots");
         string defs = def.Length == 0 ? "-" : def.Length == 1 ? H(Convert.ToString(def[0])) : H(Convert.ToString(def[0])) + " → <b>" + H(Convert.ToString(def[def.Length - 1])) + "</b>";
         string sls = sl.Length == 0 ? "-" : Slots(sl[0]) + (sl.Length > 1 && Convert.ToString(sl[0]) != Convert.ToString(sl[sl.Length - 1]) ? " → " + Slots(sl[sl.Length - 1]) : "");
         var res = A(a, "resistances").Select(x => Convert.ToString(x)).ToArray();
-        string ress = res.Length < 5 ? "-" : string.Join(" ", new[] { "fire", "water", "thunder", "ice", "dragon" }.Select((e, i) => "<span class=\"res " + e + (res[i] == "0" ? " z" : "") + "\">" + H(res[i]) + "</span>"));
+        string ress = res.Length < 5 ? "-" : ResSpans(res);
         string kind = (S(a, "hunterClassJapanese") != "" ? T(S(a, "hunterClassJapanese")) : "공용") + (S(a, "sexJapanese") != "" ? "・" + T(S(a, "sexJapanese")) : "");
-        string skills = string.Join("<br>", A(a, "skills").Select(x => T(S(D(x), "j")) + " <b>" + Sign(S(D(x), "q")) + "</b>"));
+        string skills = SkillPts(A(a, "skills"), "<br>", true);
         string forge = Mats(A(a, "forge")); if (Has(a, "acquire")) forge += "<div class=\"note\">" + P(S(a, "acquire")) + "</div>";
         var ups = A(a, "upgradeLevels").Select(x => { var u = D(x); return "<span class=\"up\">Lv" + H(S(u, "level")) + ": " + Money(S(u, "price")) + (A(u, "materials").Length > 0 ? " " + Mats(A(u, "materials")) : "") + "</span>"; });
         var cells = new[] { Ico(RC(S(a, "rarity")), ArmorIcon[ci]) + "<b>" + TJ(S(a, "japanese")) + "</b>", kind, Rar(S(a, "rarity")), defs, sls, ress, skills, forge, Money(S(a, "cost")) };
@@ -389,6 +414,11 @@ public static class G
     }
 
     static int Ri(Dictionary<string, object> a) { int r; int.TryParse(S(a, "rarity"), out r); return r; }
+    // 방어구 목차(armor.html) 검색 결과 줄
+    static string IndexRow(string href, string icon, Dictionary<string, object> a, string setCell, string part)
+    {
+        return "<tr><td><a href=\"" + href + "\">" + icon + TJ(S(a, "japanese")) + "</a></td><td>" + setCell + "</td><td>" + part + "</td><td>" + Rar(S(a, "rarity")) + "</td><td>" + SkillPts(A(a, "skills"), " ", false) + "</td></tr>\n";
+    }
 
     // 세트 이름: 한글 이름들의 공통 앞부분
     static string SetName(List<ArmorSets.Piece> set)
@@ -417,16 +447,15 @@ public static class G
             var rs = A(p.A, "resistances"); for (int i = 0; i < 5 && i < rs.Length; i++) res[i] += Convert.ToInt32(rs[i]);
             foreach (var x in A(p.A, "skills")) {
                 string j = S(D(x), "j"); if (j == "胴系統倍加") { torsoUp++; continue; }
-                int q; int.TryParse(S(D(x), "q").Replace("+", ""), out q);
-                if (!pts.ContainsKey(j)) { pts[j] = 0; order.Add(j); } pts[j] += q;
+                if (!pts.ContainsKey(j)) { pts[j] = 0; order.Add(j); } pts[j] += Pt(D(x), "q");
             }
         }
         if (torsoUp > 0 && torso != null) foreach (var x in A(torso.A, "skills")) {
-            string j = S(D(x), "j"); if (j == "胴系統倍加") continue; int q; int.TryParse(S(D(x), "q").Replace("+", ""), out q);
-            if (!pts.ContainsKey(j)) { pts[j] = 0; order.Add(j); } pts[j] += q * torsoUp;
+            string j = S(D(x), "j"); if (j == "胴系統倍加") continue;
+            if (!pts.ContainsKey(j)) { pts[j] = 0; order.Add(j); } pts[j] += Pt(D(x), "q") * torsoUp;
         }
         var sb = new StringBuilder("<div class=\"setsum\"><div class=\"sumrow\"><span class=\"lbl\">세트 합계</span> 방어력 " + d0 + " → <b>" + d1 + "</b>　내성 ");
-        sb.Append(string.Join(" ", new[] { "fire", "water", "thunder", "ice", "dragon" }.Select((e, i) => "<span class=\"res " + e + (res[i] == 0 ? " z" : "") + "\">" + res[i] + "</span>")));
+        sb.Append(ResSpans(res.Select(x => x.ToString()).ToArray()));
         sb.Append("</div><div class=\"sumrow\"><span class=\"lbl\">스킬 포인트</span> " + string.Join("　", order.Select(j => T(j) + " <b class=\"" + (pts[j] < 0 ? "neg" : "pos") + "\">" + (pts[j] > 0 ? "+" : "") + pts[j] + "</b>")) + (torsoUp > 0 ? " <span class=\"tag\">동계통배가 " + torsoUp + "부위 반영</span>" : "") + "</div>");
         // 발동 스킬
         var act = new List<string>();
@@ -434,7 +463,7 @@ public static class G
             Dictionary<string, object> tree; if (!skillTree.TryGetValue(j, out tree)) continue;
             int v = pts[j]; Dictionary<string, object> best = null; int bestP = 0;
             foreach (var st in A(tree, "stages")) {
-                var sd = D(st); int sp; if (!int.TryParse(S(sd, "points").Replace("+", ""), out sp) || sp == 0) continue;
+                var sd = D(st); int sp = Pt(sd, "points"); if (sp == 0) continue;
                 if (sp > 0 && v >= sp && sp > bestP) { best = sd; bestP = sp; }
                 if (sp < 0 && v <= sp && sp < bestP) { best = sd; bestP = sp; }
             }
@@ -455,9 +484,9 @@ public static class G
     {
         var skIdx = new Dictionary<string, int>(); var skList = new List<string>();
         Func<string, int> sk = j => { int i; if (!skIdx.TryGetValue(j, out i)) { i = skList.Count; skIdx[j] = i; skList.Add(j); } return i; };
-        Func<object[], string> pts = arr => "[" + string.Join(",", arr.Select(x => D(x)).Where(d => S(d, "j") != "胴系統倍加" && S(d, "j") != "").Select(d => { int q; int.TryParse(S(d, "q").Replace("+", ""), out q); return "[" + sk(S(d, "j")) + "," + q + "]"; })) + "]";
-        Func<object[], int> last = arr => { int v = 0; if (arr.Length > 0) int.TryParse(Convert.ToString(arr[arr.Length - 1]), out v); return v; };
-        Func<object[], int> first = arr => { int v = 0; if (arr.Length > 0) int.TryParse(Convert.ToString(arr[0]), out v); return v; };
+        Func<object[], string> pts = arr => "[" + string.Join(",", arr.Select(x => D(x)).Where(d => S(d, "j") != "胴系統倍加" && S(d, "j") != "").Select(d => "[" + sk(S(d, "j")) + "," + Pt(d, "q") + "]")) + "]";
+        Func<object[], bool, int> end = (arr, last) => { int v = 0; if (arr.Length > 0) int.TryParse(Convert.ToString(arr[last ? arr.Length - 1 : 0]), out v); return v; };
+        Func<string, string> jsText = html => Js(System.Net.WebUtility.HtmlDecode(html));
         var sb = new StringBuilder("window.SIMD={a:[\n");
         foreach (var p in all) {
             var a = p.A; string id = "a" + p.Part + "-" + S(a, "index");
@@ -468,20 +497,20 @@ public static class G
             int sex = p.Sex == "Male" ? 1 : p.Sex == "Female" ? 2 : 0;
             var res = A(a, "resistances").Select(x => Convert.ToString(x)).ToArray();
             bool tu = A(a, "skills").Any(x => S(D(x), "j") == "胴系統倍加");
-            sb.Append("[" + p.Part + "," + Js(System.Net.WebUtility.HtmlDecode(Tk(S(a, "japanese")))) + "," + Ri(a) + "," + cls + "," + sex + "," + first(A(a, "defense")) + "," + last(A(a, "defense")) + "," + last(A(a, "slots")) + ",[" + string.Join(",", Enumerable.Range(0, 5).Select(i => i < res.Length ? res[i] : "0")) + "]," + pts(A(a, "skills")) + "," + (tu ? 1 : 0) + "," + Js(lb ?? "") + "," + Js(lg ?? "") + "," + Js(S(a, "japanese")) + "],\n");
+            sb.Append("[" + p.Part + "," + jsText(Tk(S(a, "japanese"))) + "," + Ri(a) + "," + cls + "," + sex + "," + end(A(a, "defense"), false) + "," + end(A(a, "defense"), true) + "," + end(A(a, "slots"), true) + ",["+ string.Join(",", Enumerable.Range(0, 5).Select(i => i < res.Length ? res[i] : "0")) + "]," + pts(A(a, "skills")) + "," + (tu ? 1 : 0) + "," + Js(lb ?? "") + "," + Js(lg ?? "") + "," + Js(S(a, "japanese")) + "],\n");
         }
         sb.Append("],d:[\n");
         foreach (var a in decos) {
             int sl; int.TryParse(S(a, "slots"), out sl);
-            sb.Append("[" + Js(System.Net.WebUtility.HtmlDecode(Tk(S(a, "japanese")))) + "," + sl + "," + Ri(a) + "," + pts(A(a, "skills")) + "," + Js("armor-deco-s" + sl + ".html#d" + S(a, "index")) + "," + Js(S(a, "japanese")) + "],\n");
+            sb.Append("[" + jsText(Tk(S(a, "japanese"))) + "," + sl + "," + Ri(a) + "," + pts(A(a, "skills")) + "," + Js("armor-deco-s" + sl + ".html#d" + S(a, "index")) + "," + Js(S(a, "japanese")) + "],\n");
         }
         // 스킬 계통: 이름, 발동 단계 [포인트, 발동 스킬 이름]
         sb.Append("],s:[\n");
         foreach (var j in skList) {
             Dictionary<string, object> tree; skillTree.TryGetValue(j, out tree);
             var st = new List<string>();
-            if (tree != null) foreach (var o in A(tree, "stages")) { var sd = D(o); int sp; if (!int.TryParse(S(sd, "points").Replace("+", ""), out sp) || sp == 0) continue; string eff = Regex.Replace(S(sd, "d"), "</span>$", ""); st.Add("[" + sp + "," + Js(System.Net.WebUtility.HtmlDecode(T(S(sd, "j")))) + "," + Js(SimText(eff != "" ? P(eff) : "")) + "," + Js(S(sd, "j")) + "]"); }
-            sb.Append("[" + Js(System.Net.WebUtility.HtmlDecode(T(j))) + ",[" + string.Join(",", st) + "]," + Js(tree != null ? SimText(DescClean(P(S(tree, "desc")), false)) + SkillExtraText(j) : "") + "," + (tree != null ? SkCat(S(tree, "id")) : 2) + "," + Js(j) + "],\n");
+            if (tree != null) foreach (var o in A(tree, "stages")) { var sd = D(o); int sp = Pt(sd, "points"); if (sp == 0) continue; string eff = Regex.Replace(S(sd, "d"), "</span>$", ""); st.Add("[" + sp + "," + jsText(T(S(sd, "j"))) + "," + Js(SimText(eff != "" ? P(eff) : "")) + "," + Js(S(sd, "j")) + "]"); }
+            sb.Append("[" + jsText(T(j)) + ",["+ string.Join(",", st) + "]," + Js(tree != null ? SimText(DescClean(P(S(tree, "desc")), false)) + SkillExtraText(j) : "") + "," + (tree != null ? SkCat(S(tree, "id")) : 2) + "," + Js(j) + "],\n");
         }
         sb.Append("]};\n");
         File.WriteAllText(Path.Combine(OutDir, "assets", "sim-data.js"), sb.ToString(), new UTF8Encoding(false));
@@ -500,7 +529,7 @@ public static class G
             if (ci < 5) foreach (var o in A(cd, "armor")) {
                 var a = D(o); if (Has(a, "dev") || S(a, "index") == "0" || S(a, "rarity") == "") continue;
                 var p = new ArmorSets.Piece { Part = ci, A = a, Name = S(a, "japanese"), Rar = S(a, "rarity"), Cls = S(a, "hunterClass"), Sex = S(a, "sex"), Skills = new HashSet<string>(A(a, "skills").Select(x => S(D(x), "j"))),
-                    Mats = new HashSet<string>(A(a, "forge").Select(x => S(D(x), "j") != "" ? S(D(x), "j") : S(D(x), "japanese"))) };
+                    Mats = new HashSet<string>(A(a, "forge").Select(x => MatJ(D(x)))) };
                 all.Add(p);
             }
             foreach (var o in A(cd, "decorations")) { var a = D(o); if (!Has(a, "dev")) decos.Add(a); }
@@ -508,7 +537,7 @@ public static class G
         }
         var sets = ArmorSets.Group(all);
         if (Environment.GetEnvironmentVariable("MH2_ARMOR_DEBUG") == "1")
-            File.WriteAllLines(Path.Combine(OutDir, "..", "work", "guide", "armor_groups_debug.txt"), sets.Where(s => s.Count < 5).OrderBy(s => s.Count).Select(s => s.Count + " | " + string.Join(" ; ", s.Select(p => p.Part + ":" + p.Name + " r" + p.Rar + " " + p.Cls + "/" + p.Sex + " [" + string.Join(",", A(p.A, "forge").Select(x => S(D(x), "j") != "" ? S(D(x), "j") : S(D(x), "japanese"))) + "]"))), new UTF8Encoding(false));
+            File.WriteAllLines(Path.Combine(OutDir, "..", "work", "guide", "armor_groups_debug.txt"), sets.Where(s => s.Count < 5).OrderBy(s => s.Count).Select(s => s.Count + " | " + string.Join(" ; ", s.Select(p => p.Part + ":" + p.Name + " r" + p.Rar + " " + p.Cls + "/" + p.Sex + " [" + string.Join(",", A(p.A, "forge").Select(x => MatJ(D(x)))) + "]"))), new UTF8Encoding(false));
         // 세트 레어도 = 가장 많은 레어도(같으면 낮은 쪽)
         Func<List<ArmorSets.Piece>, int> setRar = s => s.GroupBy(p => Ri(p.A)).OrderByDescending(g => g.Count()).ThenBy(g => g.Key).First().Key;
         var rars = sets.Select(setRar).Distinct().OrderBy(x => x).ToList();
@@ -536,28 +565,27 @@ public static class G
             if (shared.Count > 0) { sb.Append("<span class=\"tocsep\">검사・거너 공용</span>"); foreach (var s in shared) sb.Append("<a href=\"#set-" + (++k) + "\">" + Ico(RC(r.ToString()), "torso") + H(SetName(s)) + "</a>"); }
             if (singles.Count > 0) sb.Append("<span class=\"tocsep\"></span><a href=\"#single\">단품 " + singles.Count + "개</a>");
             sb.Append("</div>\n");
+            string cols = Cols("ft armor", 860, new[] { 17, 7, 4, 9, 9, 13, 16, 18, 7 }, "이름", "구분", "레어", "방어력", "슬롯", "내성", "스킬", "생산 소재", "가격");
+            // 부위 한 줄 + 시뮬레이터 링크 + 목차 검색 줄
+            Action<ArmorSets.Piece, List<ArmorSets.Piece>, string> piece = (q, s, setCell) => {
+                string id = "a" + q.Part + "-" + S(q.A, "index");
+                sb.Append(ArmorRow(q.A, q.Part, id)); SimLink[c][id] = file + "#" + id;
+                if (clsOrd(s) == c || c == 0) index.Append(IndexRow(file + "#" + id, Ico(RC(S(q.A, "rarity")), ArmorIcon[q.Part]), q.A, setCell + " <span class=\"meta\">" + (clsOrd(s) == 2 ? "공용" : ClsName[c]) + "</span>", ArmorCat[q.Part]));
+            };
             int sn = 0;
             foreach (var s in own.Concat(shared)) {
                 sn++; string sid = "set-" + sn; string sname = SetName(s);
                 var pc = s.FirstOrDefault(q => S(q.A, "hunterClass") != ""); string cls = pc == null ? "" : S(pc.A, "hunterClassJapanese");
                 var ps = s.FirstOrDefault(q => S(q.A, "sex") != ""); string sex = ps == null ? "" : S(ps.A, "sexJapanese");
                 sb.Append("<section class=\"grp card set\" id=\"" + sid + "\"><h2>" + Ico(RC(r.ToString()), "torso", " big") + H(sname) + " <span class=\"meta\">" + (cls != "" ? T(cls) : "검사・거너 공용") + (sex != "" ? "・" + T(sex) : "") + " · " + s.Count + "부위</span></h2>\n");
-                sb.Append(Cols("ft armor", 860, new[] { 17, 7, 4, 9, 9, 13, 16, 18, 7 }, "이름", "구분", "레어", "방어력", "슬롯", "내성", "스킬", "생산 소재", "가격"));
-                foreach (var q in s) {
-                    string id = "a" + q.Part + "-" + S(q.A, "index");
-                    sb.Append(ArmorRow(q.A, q.Part, id)); SimLink[c][id] = file + "#" + id;
-                    if (clsOrd(s) == c || c == 0) index.Append("<tr><td><a href=\"" + file + "#" + id + "\">" + Ico(RC(S(q.A, "rarity")), ArmorIcon[q.Part]) + TJ(S(q.A, "japanese")) + "</a></td><td><a href=\"" + file + "#" + sid + "\">" + H(sname) + "</a> <span class=\"meta\">" + (clsOrd(s) == 2 ? "공용" : ClsName[c]) + "</span></td><td>" + ArmorCat[q.Part] + "</td><td>" + Rar(S(q.A, "rarity")) + "</td><td>" + string.Join(" ", A(q.A, "skills").Select(x => T(S(D(x), "j")) + Sign(S(D(x), "q")))) + "</td></tr>\n");
-                }
+                sb.Append(cols);
+                foreach (var q in s) piece(q, s, "<a href=\"" + file + "#" + sid + "\">" + H(sname) + "</a>");
                 sb.Append(TEnd + UpsBox(s.Select(q => q.A).ToList(), s.Select(q => q.Part).ToList()) + SetSummary(s, skillTree) + "</section>\n");
             }
             if (singles.Count > 0) {
                 sb.Append("<section class=\"grp\" id=\"single\"><h2>단품 <span class=\"meta\">세트가 없는 장비</span></h2>\n");
-                sb.Append(Cols("ft armor", 860, new[] { 17, 7, 4, 9, 9, 13, 16, 18, 7 }, "이름", "구분", "레어", "방어력", "슬롯", "내성", "스킬", "생산 소재", "가격"));
-                foreach (var s in singles) {
-                    var q = s[0]; string id = "a" + q.Part + "-" + S(q.A, "index"); SimLink[c][id] = file + "#" + id;
-                    sb.Append(ArmorRow(q.A, q.Part, id));
-                    if (clsOrd(s) == c || c == 0) index.Append("<tr><td><a href=\"" + file + "#" + id + "\">" + Ico(RC(S(q.A, "rarity")), ArmorIcon[q.Part]) + TJ(S(q.A, "japanese")) + "</a></td><td>단품 <span class=\"meta\">" + (clsOrd(s) == 2 ? "공용" : ClsName[c]) + "</span></td><td>" + ArmorCat[q.Part] + "</td><td>" + Rar(S(q.A, "rarity")) + "</td><td>" + string.Join(" ", A(q.A, "skills").Select(x => T(S(D(x), "j")) + Sign(S(D(x), "q")))) + "</td></tr>\n");
-                }
+                sb.Append(cols);
+                foreach (var s in singles) piece(s[0], s, "단품");
                 sb.Append(TEnd + UpsBox(singles.Select(s => s[0].A).ToList(), singles.Select(s => s[0].Part).ToList()) + "</section>\n");
             }
             Write(file, sb.Append(Foot()).ToString());
@@ -571,10 +599,9 @@ public static class G
             sb.Append(Table("ft", "이름", "레어", "필요 슬롯", "스킬", "소재", "가격"));
             foreach (var a in decos.Where(a => S(a, "slots") == n.ToString())) {
                 string id = "d" + S(a, "index");
-                string skills = string.Join("<br>", A(a, "skills").Select(x => T(S(D(x), "j")) + " <b>" + Sign(S(D(x), "q")) + "</b>"));
-                string col = S(a, "color") != "" ? S(a, "color") : "white";
-                sb.Append("<tr id=\"" + id + "\">" + string.Join("", new[] { Ico(col, "gem") + "<b>" + TJ(S(a, "japanese")) + "</b>", Rar(S(a, "rarity")), Slots(S(a, "slots")), skills, Mats(A(a, "forge")), Money(S(a, "price")) }.Select(x => "<td>" + x + "</td>")) + "</tr>\n");
-                index.Append("<tr><td><a href=\"" + file + "#" + id + "\">" + Ico(col, "gem") + TJ(S(a, "japanese")) + "</a></td><td>장식주</td><td>장식주</td><td>" + Rar(S(a, "rarity")) + "</td><td>" + string.Join(" ", A(a, "skills").Select(x => T(S(D(x), "j")) + Sign(S(D(x), "q")))) + "</td></tr>\n");
+                string col = DecoCol(a);
+                sb.Append("<tr id=\"" + id + "\">" + string.Join("", new[] { Ico(col, "gem") + "<b>" + TJ(S(a, "japanese")) + "</b>", Rar(S(a, "rarity")), Slots(S(a, "slots")), SkillPts(A(a, "skills"), "<br>", true), Mats(A(a, "forge")), Money(S(a, "price")) }.Select(x => "<td>" + x + "</td>")) + "</tr>\n");
+                index.Append(IndexRow(file + "#" + id, Ico(col, "gem"), a, "장식주", "장식주"));
             }
             sb.Append(TEnd + "</section>\n");
             Write(file, sb.Append(Foot()).ToString());
@@ -593,11 +620,12 @@ public static class G
         hub.Append("</div></div>");
         hub.Append("</div>\n<section class=\"grp idx\"><h2>검색 결과</h2>" + Table("ft", "이름", "세트", "부위", "레어", "스킬") + index + TEnd + "</section>\n");
         Write("armor.html", hub.Append(Foot()).ToString());
-    }    static string Slots(object n) { int k; return int.TryParse(Convert.ToString(n), out k) && k > 0 ? new string('◯', k) : "-"; }
+    }
+    static string Slots(object n) { int k; return int.TryParse(Convert.ToString(n), out k) && k > 0 ? new string('◯', k) : "-"; }
     static string Sign(string q) { return q.StartsWith("-") || q.StartsWith("+") ? H(q) : "+" + H(q); }
 
     // ================= 스킬 =================
-    static readonly string[] SkillCatName = { "공격계", "방어계", "유틸계" };
+    static readonly string[] SkillCatName = { "공격계", "방어계", "유틸계" }, SkillCatCol = { "red", "blue", "green" };
     static readonly HashSet<string> SkAtk = new HashSet<string> { "artillery", "attack", "bomb-boost", "clust-plus", "crag-plus", "expert", "handicraft", "load", "normal-plus", "normal-up", "pellet-plus", "pellet-up", "pierce-plus", "pierce-up", "potential", "precision", "rapid-fire", "recoil", "reload", "sharpness", "status", "speed-sharpen", "throw" };
     static readonly HashSet<string> SkDef = new HashSet<string> { "antiseptic", "auto-guard", "cold-res", "defense", "dragon-res", "earplugs", "element-res", "evasion", "fire-res", "guard", "health", "heat-res", "ice-res", "paralysis", "poison", "protection", "recover-speed", "recovery-items", "sleep", "snow-res", "stun", "terrain", "thunder-res", "tremor-res", "vocal-chords", "water-res", "wind-pressure" };
     // 「아래 몬스터 공격이 …:」 처럼 뒤에 목록이 와야 하는 마지막 문장은 목록이 없으면 뺀다
@@ -630,18 +658,18 @@ public static class G
         var decoBy = new Dictionary<string, List<Dictionary<string, object>>>();
         foreach (var c in A(Load("armor"))) foreach (var o in A(D(c), "decorations")) {
             var d = D(o); if (Has(d, "dev")) continue;
-            foreach (var sk in A(d, "skills")) { string j = S(D(sk), "j"); int q; int.TryParse(S(D(sk), "q").Replace("+", ""), out q); if (q <= 0) continue; if (!decoBy.ContainsKey(j)) decoBy[j] = new List<Dictionary<string, object>>(); decoBy[j].Add(d); }
+            foreach (var sk in A(d, "skills")) { string j = S(D(sk), "j"); if (Pt(D(sk), "q") <= 0) continue; if (!decoBy.ContainsKey(j)) decoBy[j] = new List<Dictionary<string, object>>(); decoBy[j].Add(d); }
         }
-        Func<string, string> colOf = j => { List<Dictionary<string, object>> l; return decoBy.TryGetValue(j, out l) && S(l[0], "color") != "" ? S(l[0], "color") : "white"; };
+        Func<string, string> colOf = j => { List<Dictionary<string, object>> l; return decoBy.TryGetValue(j, out l) ? DecoCol(l[0]) : "white"; };
 
         var sb = new StringBuilder(Head("armor-skills.html", "스킬", "방어구・장식주의 스킬 포인트 합계가 +10 이상(또는 -10 이하)이면 스킬이 발동합니다. <b>스킬을 누르면</b> 단계별 효과와 그 스킬을 올리는 장식주가 나옵니다. 아이콘은 해당 장식주 색.", false));
-        sb.Append("<div class=\"tools wtools\"><input id=\"wq\" type=\"search\" placeholder=\"스킬 찾기 (예: 귀마개, 공격)\" autocomplete=\"off\"><span id=\"wqn\"></span></div>");
+        sb.Append(SearchBox("스킬 찾기 (예: 귀마개, 공격)"));
         sb.Append("<div class=\"vtabs wtabs\">");
-        for (int i = 0; i < 3; i++) sb.Append("<button type=\"button\" data-c=\"" + i + "\"" + (i == 0 ? " class=\"on\"" : "") + ">" + Ico(i == 0 ? "red" : i == 1 ? "blue" : "green", "gem") + SkillCatName[i] + " <span class=\"cnt\">" + data.Count(o => SkCat(S(D(o), "id")) == i) + "</span></button>");
+        for (int i = 0; i < 3; i++) sb.Append(TabBtn("data-c", i, Ico(SkillCatCol[i], "gem") + SkillCatName[i] + " <span class=\"cnt\">" + data.Count(o => SkCat(S(D(o), "id")) == i) + "</span>"));
         sb.Append("</div>\n");
         var pop = new List<string>(); int id = 0;
         for (int ci = 0; ci < 3; ci++) {
-            sb.Append("<section class=\"wcls" + (ci == 0 ? "" : " off") + "\" data-c=\"" + ci + "\"><h2>" + Ico(ci == 0 ? "red" : ci == 1 ? "blue" : "green", "gem", " big") + SkillCatName[ci] + "</h2><div class=\"skgrid\">");
+            sb.Append("<section class=\"wcls" + Off(ci) + "\" data-c=\"" + ci + "\"><h2>" + Ico(SkillCatCol[ci], "gem", " big") + SkillCatName[ci] + "</h2><div class=\"skgrid\">");
             foreach (var o in data.Where(o => SkCat(S(D(o), "id")) == ci).OrderBy(o => Tk(S(D(o), "japanese")))) {
                 var s = D(o); string ja = S(s, "japanese"); var stages = A(s, "stages").Select(D).ToList();
                 var pos = stages.Where(x => !S(x, "points").StartsWith("-")).ToList();
@@ -649,12 +677,12 @@ public static class G
                 sb.Append("<button type=\"button\" class=\"wn sk\" data-w=\"" + id + "\">" + Ico(colOf(ja), "gem") + "<span class=\"sk-t\"><span class=\"nm\">" + T(ja) + "</span><span class=\"ja sk-ja\">" + H(ja) + "</span><span class=\"sk-r\">" + range + "</span></span></button>");
                 // 효과 창
                 var d = new StringBuilder("<div class=\"wd-head\">" + Ico(colOf(ja), "gem", " big") + "<div><b class=\"wd-name\">" + T(ja) + "</b><div class=\"wd-ja\">" + H(ja) + "</div><div class=\"meta\">" + SkillCatName[ci] + " 스킬</div></div></div>");
-                var tbx = D(s.ContainsKey("table") ? s["table"] : null); d.Append("<p class=\"sk-desc\">" + DescClean(P(S(s, "desc")), tbx != null && A(tbx, "body").Length > 0) + "</p>"); d.Append(SkillExtra(ja));
+                var tb = Obj(s, "table"); bool hasTb = tb != null && A(tb, "body").Length > 0;
+                d.Append("<p class=\"sk-desc\">" + DescClean(P(S(s, "desc")), hasTb) + "</p>"); d.Append(SkillExtra(ja));
                 d.Append("<table class=\"wd-stats sk-st\"><tr><th>포인트</th><th>발동 스킬</th><th>효과</th></tr>");
                 foreach (var t in stages) { string pt = S(t, "points"); d.Append("<tr><td><b class=\"" + (pt.StartsWith("-") ? "neg" : "pos") + "\">" + H(pt == "" ? "-" : pt) + "</b></td><td>" + T(S(t, "j")) + (S(t, "j") != "" && T(S(t, "j")) != S(t, "j") ? " <span class=\"ja\">" + H(S(t, "j")) + "</span>" : "") + "</td><td>" + P(Regex.Replace(S(t, "d"), "</span>$", "")) + "</td></tr>"); }
                 d.Append("</table>");
-                var tb = D(s.ContainsKey("table") ? s["table"] : null);
-                if (tb != null && A(tb, "body").Length > 0) {
+                if (hasTb) {
                     d.Append("<h4 class=\"wd-h\">자세히</h4><table class=\"wd-stats sk-st\"><tr>");
                     foreach (var h in A(tb, "head")) { var hd = D(h); d.Append("<th" + PropStr(hd) + ">" + P(S(hd, "content")) + "</th>"); }
                     d.Append("</tr>");
@@ -665,8 +693,7 @@ public static class G
                 if (decoBy.TryGetValue(ja, out decos)) {
                     d.Append("<h4 class=\"wd-h\">이 스킬을 올리는 장식주</h4><div class=\"wd-mats\">");
                     foreach (var de in decos) {
-                        string pts = string.Join(" ", A(de, "skills").Select(x => T(S(D(x), "j")) + " <b>" + Sign(S(D(x), "q")) + "</b>"));
-                        d.Append("<div class=\"sk-deco\">" + Ico(S(de, "color") != "" ? S(de, "color") : "white", "gem") + "<b>" + TJ(S(de, "japanese")) + "</b> <span class=\"meta\">" + Slots(S(de, "slots")) + "</span> " + pts + "</div>");
+                        d.Append("<div class=\"sk-deco\">" + Ico(DecoCol(de), "gem") + "<b>" + TJ(S(de, "japanese")) + "</b> <span class=\"meta\">" + Slots(S(de, "slots")) + "</span> " + SkillPts(A(de, "skills"), " ", true) + "</div>");
                     }
                     d.Append("</div>");
                 } else d.Append("<p class=\"meta\">이 스킬을 올리는 장식주는 없습니다 (방어구로만 발동).</p>");
@@ -675,10 +702,11 @@ public static class G
             }
             sb.Append("</div></section>\n");
         }
-        sb.Append("<div id=\"wpop\" hidden><div class=\"wp-box\" role=\"dialog\" aria-modal=\"true\"><button type=\"button\" class=\"wp-x\" aria-label=\"닫기\">✕</button><div class=\"wp-body\"></div></div></div>\n");
+        sb.Append(Popup(false));
         sb.Append("<script>window.WD={" + string.Join(",", pop) + "};</script>\n");
         Write("armor-skills.html", sb.Append(Foot()).ToString());
-    }    static string PropStr(Dictionary<string, object> d)
+    }
+    static string PropStr(Dictionary<string, object> d)
     {
         object v; if (d == null || !d.TryGetValue("props", out v) || v == null) return "";
         var list = v is string ? new[] { (string)v } : A(v).Select(x => Convert.ToString(x)).ToArray();
@@ -730,17 +758,17 @@ public static class G
             string col = Regex.Match(S(it, "icon"), "^(\\w+)-icon").Groups[1].Value;
             string ico = Icon(S(it, "icon")); string name = (ico != "" ? ico : "<i class=\"dot " + H(col) + "\"></i>") + "<b>" + TJ(S(it, "japanese")) + "</b>";
             string desc = S(it, "descriptionJapanese") != "" ? T(S(it, "descriptionJapanese")) : "";
+            string buy = S(it, "buy"), sell = S(it, "sell");
             var fx = new List<string>();
             if (Has(it, "details")) fx.Add(P(S(it, "details")));
             if (Has(it, "acquireSpecial")) fx.Add("<span class=\"tk\">입수:</span> " + P(S(it, "acquireSpecial")));
             if (Has(it, "supply")) fx.Add("<span class=\"tag\">지급품 전용</span>");
             if (Has(it, "account")) fx.Add("<span class=\"tag\">정산 아이템</span>");
             if (Has(it, "unavailable")) fx.Add("<span class=\"tag\">입수 불가</span>");
-            string buy0 = S(it, "buy");
             var wi = idx - 1 < shopsAll.Length ? D(shopsAll[idx - 1]) : null;
             var towns = wi != null && S(wi, "japanese") == S(it, "japanese") ? A(wi, "shops") : new object[0];
             if (towns.Length > 0) fx.Add("<span class=\"tk\">상점 구매:</span>" + ShopHtml(towns));
-            else if (buy0 != "" && buy0 != "0") fx.Add("<span class=\"tk\">상점 구매:</span> 마을 상점에서 " + Money(buy0) + "에 살 수 있습니다. <span class=\"meta\">(파는 가게 정보 없음)</span>");
+            else if (buy != "" && buy != "0") fx.Add("<span class=\"tk\">상점 구매:</span> 마을 상점에서 " + Money(buy) + "에 살 수 있습니다. <span class=\"meta\">(파는 가게 정보 없음)</span>");
             List<string> dl;
             if (cdrops.TryGetValue(S(it, "japanese"), out dl)) fx.Add("<span class=\"tk\">조합:</span>" + string.Join("", dl));
             if (mdrops.TryGetValue(S(it, "japanese"), out dl)) fx.Add("<span class=\"tk\">채집:</span>" + string.Join("", dl));
@@ -751,19 +779,18 @@ public static class G
                                     : "<span class=\"tk\">퀘스트 보수:</span>" + body);
             }
             if (S(it, "japanese") == "もえないゴミ") fx.Add("<span class=\"tk\">조합:</span> 조합에 실패하면 생깁니다.");
-            bool anySrc = (buy0 != "" && buy0 != "0") || Has(it, "acquireSpecial") || Has(it, "supply") || Has(it, "account") || Has(it, "unavailable") || A(it, "rewards").Length > 0
+            bool anySrc = (buy != "" && buy != "0") || Has(it, "acquireSpecial") || Has(it, "supply") || Has(it, "account") || Has(it, "unavailable") || A(it, "rewards").Length > 0
                 || cdrops.ContainsKey(S(it, "japanese")) || mdrops.ContainsKey(S(it, "japanese")) || drops.ContainsKey(S(it, "japanese")) || qdrops.ContainsKey(S(it, "japanese")) || S(it, "japanese") == "もえないゴミ";
             if (!anySrc) fx.Add("<span class=\"meta\">입수처: 참고 자료(위키 데이터・조합표)에 없음</span>");
             if (A(it, "rewards").Length > 0) fx.Add("<span class=\"tk\">내용물:</span> " + string.Join(" ", A(it, "rewards").Select(x => "<span class=\"mat\">" + T(S(D(x), "japanese")) + " " + H(S(D(x), "percent")) + "%</span>")));
-            string buy = S(it, "buy"), sell = S(it, "sell");
             rows[ItemCat(it)].Add("<tr id=\"item-" + idx + "\">" + string.Join("", new[] { name, Rar(S(it, "rarity")), Num(S(it, "maxStack")), buy == "0" || buy == "" ? "-" : Money(buy), sell == "" ? "-" : Money(sell), desc, string.Join("<br>", fx) }.Select(c => "<td>" + c + "</td>")) + "</tr>\n");
         }
         sb.Append("<div class=\"vtabs ctabs\">");
-        for (int i = 0; i < 4; i++) sb.Append("<button type=\"button\" data-c=\"" + i + "\"" + (i == 0 ? " class=\"on\"" : "") + ">" + Icon(ItemCatIcon[i]) + ItemCatName[i] + " <span class=\"cnt\">" + rows[i].Count + "</span></button>");
+        for (int i = 0; i < 4; i++) sb.Append(TabBtn("data-c", i, Icon(ItemCatIcon[i]) + ItemCatName[i] + " <span class=\"cnt\">" + rows[i].Count + "</span>"));
         sb.Append("</div>\n");
         for (int i = 0; i < 4; i++) {
-            sb.Append("<section class=\"grp ccat" + (i == 0 ? "" : " off") + "\" data-c=\"" + i + "\"><h2>" + Icon(ItemCatIcon[i]).Replace("class=\"ico ", "class=\"ico big ") + ItemCatName[i] + "</h2>\n");
-            sb.Append("<div class=\"sealeg\"><span class=\"lab\">계절</span>" + string.Join("", new[] { "温暖期", "寒冷期", "繁殖期" }.Select((n, k) => "<span>" + SeasonEmoji[k] + " " + T(n) + "</span>")) + "</div>");
+            sb.Append("<section class=\"grp ccat" + Off(i) + "\" data-c=\"" + i + "\"><h2>" + Icon(ItemCatIcon[i]).Replace("class=\"ico ", "class=\"ico big ") + ItemCatName[i] + "</h2>\n");
+            sb.Append("<div class=\"sealeg\"><span class=\"lab\">계절</span>" + string.Join("", SeasonJa.Select((n, k) => "<span>" + SeasonEmoji[k] + " " + T(n) + "</span>")) + "</div>");
             sb.Append(Table("ft items", "이름", "레어", "최대", "매입", "매각", "게임 설명", "효과・입수"));
             foreach (var r in rows[i]) sb.Append(r);
             sb.Append(TEnd + "</section>\n");
@@ -778,11 +805,11 @@ public static class G
         foreach (var a in alt) if (ItemLink.ContainsKey(a)) return a;
         Console.WriteLine("combo: unknown item " + j); return j;
     }
+    static string[] ComboLines() { string f = Path.Combine(JsonDir, "..", "..", "work", "guide", "src", "combos_atwiki.tsv"); return File.Exists(f) ? File.ReadAllLines(f, new UTF8Encoding(false)) : new string[0]; }
     static Dictionary<string, List<string>> ComboDrops()
     {
         var res = new Dictionary<string, List<string>>();
-        string f = Path.Combine(JsonDir, "..", "..", "work", "guide", "src", "combos_atwiki.tsv"); if (!File.Exists(f)) return res;
-        foreach (var line in File.ReadAllLines(f, new UTF8Encoding(false))) {
+        foreach (var line in ComboLines()) {
             var c = line.Split('\t'); if (c.Length < 6 || c[0] == "") continue;
             string prod = ItemNorm(c[0]);
             var mats = new[] { c[1], c[2], c[3] }.Where(x => x != "").Select(x => { string n = ItemNorm(x); return ILink(n, T(n)); });
@@ -813,8 +840,7 @@ public static class G
         string f = Path.Combine(JsonDir, "..", "..", "work", "guide", "src", "mhos", "items.html"); if (!File.Exists(f)) return new object[0];
         string s = File.ReadAllText(f, Encoding.UTF8); int i = s.IndexOf("window.items="); if (i < 0) return new object[0];
         i += "window.items=".Length; int e = s.IndexOf("</script>", i); string t = s.Substring(i, e - i).Trim().TrimEnd(';');
-        var js = new System.Web.Script.Serialization.JavaScriptSerializer(); js.MaxJsonLength = int.MaxValue; js.RecursionLimit = 1000;
-        return A(js.DeserializeObject(t));
+        return A(Dict.ParseJson(t));
     }
     static string ShopHtml(object[] towns)
     {
@@ -851,29 +877,19 @@ public static class G
     {
         var list = new Dictionary<string, List<string[]>>(); // 몬스터 → [조건 원문, 링크 html]
         var free = new HashSet<string>();
-        foreach (var ld in QuestLocs()) {
-            string loc = S(ld, "location"); var cats = A(ld, "categories").Select(D).ToList();
-            for (int i = 0; i < cats.Count; i++) {
-                var qls = A(cats[i], "questLocales").Select(D).ToList();
-                for (int k = 0; k < qls.Count; k++) {
-                    int n = 0;
-                    foreach (var qo in A(qls[k], "quests")) {
-                        var q = D(qo); string id = QId(loc, i, k, n++); int st; int.TryParse(S(q, "stars"), out st); string req = S(q, "require");
-                        foreach (var mo in A(q, "largeMonsters")) {
-                            string mj = S(D(mo), "japanese");
-                            if (req == "" || loc != "dundorma") { free.Add(mj); continue; }
-                            List<string[]> l; if (!list.TryGetValue(mj, out l)) list[mj] = l = new List<string[]>();
-                            l.Add(new[] { req, "<li><span class=\"meta\">" + LocKo(loc) + "・" + T(S(cats[i], "categoryJapanese")) + "</span> <a class=\"xlink\" href=\"quests.html#" + id + "\">" + (st > 0 ? "★" + st + " " : "") + T(S(q, "japanese")) + "</a> <span class=\"rq\">" + QReqKo(req) + "</span></li>" });
-                        }
-                    }
-                }
+        foreach (var qr in AllQuests()) {
+            string req = S(qr.Q, "require");
+            foreach (var mo in A(qr.Q, "largeMonsters")) {
+                string mj = S(D(mo), "japanese");
+                if (req == "" || qr.Loc != "dundorma") { free.Add(mj); continue; }
+                List<string[]> l; if (!list.TryGetValue(mj, out l)) list[mj] = l = new List<string[]>();
+                l.Add(new[] { req, "<li><span class=\"meta\">" + LocKo(qr.Loc) + "・" + T(S(qr.Cat, "categoryJapanese")) + "</span> " + QLink(qr) + " <span class=\"rq\">" + QReqKo(req) + "</span></li>" });
             }
         }
         var res = new Dictionary<string, string>();
         var combos = ComboDrops(); var qd = QuestDrops();
         var recipe = new Dictionary<string, List<string>>();
-        string f = Path.Combine(JsonDir, "..", "..", "work", "guide", "src", "combos_atwiki.tsv");
-        if (File.Exists(f)) foreach (var line in File.ReadAllLines(f, new UTF8Encoding(false))) { var c = line.Split('\t'); if (c.Length >= 4 && !recipe.ContainsKey(c[0])) recipe[c[0]] = new[] { c[1], c[2], c[3] }.Where(x => x != "").Select(ItemNorm).ToList(); }
+        foreach (var line in ComboLines()) { var c = line.Split('\t'); if (c.Length >= 4 && !recipe.ContainsKey(c[0])) recipe[c[0]] = new[] { c[1], c[2], c[3] }.Where(x => x != "").Select(ItemNorm).ToList(); }
         foreach (var kv in list) {
             if (free.Contains(kv.Key)) continue;
             var qs = kv.Value;
@@ -903,8 +919,7 @@ public static class G
     // 아이템(일본어 이름) → 지역별 채집 정보 (포인트 종류, 등급, 계절, 최대 확률). maps.html#loc-… 링크
     static Dictionary<string, List<string>> MapDrops()
     {
-        Func<string, int> rk = j => j.Contains("ハード") ? 1 : j.Contains("演習") ? 2 : 0;
-        string[] rkName = { "마을・하위", "상위", "훈련" }; string[] seasonKey = { "summer", "winter", "breeding" }; string[] seasonName = { T("温暖期"), T("寒冷期"), T("繁殖期") };
+        string[] seasonKey = { "summer", "winter", "breeding" }; var seasonName = SeasonJa.Select(T).ToArray();
         // 아이템 → 지역 → (종류 집합, 등급 집합, 계절 집합, 최대 %)
         var agg = new Dictionary<string, Dictionary<string, object[]>>(); var regOrder = new List<string>(); var regLink = new Dictionary<string, string>();
         foreach (var l in A(Load("maps"))) {
@@ -912,10 +927,9 @@ public static class G
             string reg = LocName(D(ms[0])); regOrder.Add(reg); regLink[reg] = "maps.html#loc-" + Slug(S(D(l), "name"));
             foreach (var mo in ms) {
                 var md = D(mo); var icons = A(md, "icons"); var ranks = A(md, "yieldRanks");
-                var firstKeys = new List<string>();
-                if (ranks.Length > 0) foreach (var z in A(D(ranks[0]), "zones")) { int k = 0; foreach (var sp in A(D(z), "spots")) firstKeys.Add(S(D(z), "zone") + "#" + (++k)); }
+                var firstKeys = FirstKeys(ranks);
                 foreach (var yr in ranks) {
-                    var yd = D(yr); int r = rk(S(yd, "rankJapanese"));
+                    var yd = D(yr); int r = RankOf(S(yd, "rankJapanese"));
                     foreach (var z in A(yd, "zones")) {
                         var zd = D(z); int k = 0;
                         foreach (var sp in A(zd, "spots")) {
@@ -938,7 +952,7 @@ public static class G
         foreach (var kv in agg) {
             res[kv.Key] = regOrder.Where(g => kv.Value.ContainsKey(g)).Select(g => {
                 var v = kv.Value[g]; var kinds = (List<string>)v[0];
-                return "<div class=\"drop\"><a class=\"xlink\" href=\"" + regLink[g].Replace("maps.html#", "maps.html?item=" + Uri.EscapeDataString(Tk(kv.Key)) + "#") + "\"><b>" + H(g) + "</b></a>: " + (kinds.Count > 0 ? H(string.Join("・", kinds)) + " " : "") + "<span class=\"meta\">" + string.Join("・", ((SortedSet<int>)v[1]).Select(i => rkName[i])) + "</span> " + string.Join("", ((SortedSet<int>)v[2]).Select(i => "<span class=\"sea\" title=\"" + seasonName[i] + "\">" + SeasonEmoji[i] + "</span>")) + " 최대 " + v[3] + "%</div>";
+                return "<div class=\"drop\"><a class=\"xlink\" href=\"" + regLink[g].Replace("maps.html#", "maps.html?item=" + Uri.EscapeDataString(Tk(kv.Key)) + "#") + "\"><b>" + H(g) + "</b></a>: " + (kinds.Count > 0 ? H(string.Join("・", kinds)) + " " : "") + "<span class=\"meta\">" + string.Join("・", ((SortedSet<int>)v[1]).Select(i => RankName[i])) + "</span> " + string.Join("", ((SortedSet<int>)v[2]).Select(i => "<span class=\"sea\" title=\"" + seasonName[i] + "\">" + SeasonEmoji[i] + "</span>")) + " 최대 " + v[3] + "%</div>";
             }).ToList();
         }
         return res;
@@ -951,10 +965,10 @@ public static class G
             var m = D(o); string mja = S(m, "japanese");
             var per = new Dictionary<string, List<string[]>>(); var order = new List<string>();
             Action<object, string, string> add = (mat, rank, how) => {
-                var d = D(mat); string j = S(d, "j") != "" ? S(d, "j") : S(d, "japanese"); if (j == "") return;
+                var d = D(mat); string j = MatJ(d); if (j == "") return;
                 string q = S(d, "quantity");
                 if (!per.ContainsKey(j)) { per[j] = new List<string[]>(); order.Add(j); }
-                per[j].Add(new[] { rank, how + (q != "" && q != "1" ? " ×" + H(q) : "") + " " + H(S(d, "percent")) + "%" });
+                per[j].Add(new[] { rank, how + Qty(q) + " " + H(S(d, "percent")) + "%" });
             };
             foreach (var r in A(m, "carves")) { var rd = D(r); string rk = T(S(rd, "rankJapanese"));
                 foreach (var s in A(rd, "sources")) { var sd = D(s); string src = S(sd, "japanese");
@@ -991,7 +1005,7 @@ public static class G
         var specOf = new Dictionary<string, int>(); int si0 = 0; foreach (var kv in spec) { foreach (var id in kv.Value) specOf[id] = si0; si0++; }
         var specNames = spec.Keys.ToList();
         var tiles = new StringBuilder[specNames.Count + 1]; for (int i = 0; i < tiles.Length; i++) tiles[i] = new StringBuilder();
-        var pops = new List<string>(); int mid = 0;
+        var pops = new List<string>();
         var rareReq = RareQuestNotes();
         Func<Dictionary<string, object>, string> imgOf = mm => { string b = Path.GetFileName(S(mm, "image")); return File.Exists(Path.Combine(OutDir, "images", "monsters", b + ".jpg")) ? "images/monsters/" + b + ".jpg" : ""; };
         var outer = new StringBuilder(Head("bestiary.html", "몬스터", "종족별 탭에서 몬스터를 고르고 <b>그림을 누르면</b> 생태・약점・육질・상태이상・갈무리・보수・공격이 나옵니다. 생태 설명은 게임 속 「몬스터 생태」 한글 패치 문장(다른 시리즈 출처는 새로 번역). 육질은 숫자가 클수록 잘 들어갑니다.", false));
@@ -1006,7 +1020,7 @@ public static class G
             if (Has(m, "detailedNotes")) sb.Append("<p class=\"note\">" + P(S(m, "detailedNotes")) + "</p>");
             string rq; if (rareReq.TryGetValue(S(m, "japanese"), out rq)) sb.Append(rq);
             // 약점 별
-            var stars = D(m.ContainsKey("stars") ? m["stars"] : null);
+            var stars = Obj(m, "stars");
             if (stars != null) {
                 sb.Append("<div class=\"stars\">");
                 StarRow(sb, A(stars, "weapons"), new[] { "베기", "타격", "탄" });
@@ -1014,7 +1028,7 @@ public static class G
                 StarRow(sb, A(stars, "statuses"), new[] { "독", "마비", "수면", "기절" });
                 sb.Append("</div>\n");
             }
-            var rage = D(m.ContainsKey("rage") ? m["rage"] : null);
+            var rage = Obj(m, "rage");
             var sizes = A(m, "sizes");
             if (rage != null || sizes.Length > 0) {
                 sb.Append("<p class=\"kv\">");
@@ -1057,14 +1071,14 @@ public static class G
                 }
                 sb.Append(TEnd);
             }
-            pops.Add(Js(S(m, "id")) + ":" + Js(sb.ToString())); mid++;
+            pops.Add(Js(S(m, "id")) + ":" + Js(sb.ToString()));
         }
-        outer.Append("<div class=\"tools wtools\"><input id=\"wq\" type=\"search\" placeholder=\"몬스터 이름 찾기\" autocomplete=\"off\"><span id=\"wqn\"></span></div><div class=\"vtabs wtabs\">");
-        for (int i = 0; i < specNames.Count; i++) outer.Append("<button type=\"button\" data-c=\"" + i + "\"" + (i == 0 ? " class=\"on\"" : "") + ">" + specNames[i] + " <span class=\"cnt\">" + spec[specNames[i]].Length + "</span></button>");
+        outer.Append(SearchBox("몬스터 이름 찾기") + "<div class=\"vtabs wtabs\">");
+        for (int i = 0; i < specNames.Count; i++) outer.Append(TabBtn("data-c", i, specNames[i] + " <span class=\"cnt\">" + spec[specNames[i]].Length + "</span>"));
         outer.Append("</div>\n");
-        for (int i = 0; i < specNames.Count; i++) outer.Append("<section class=\"wcls" + (i == 0 ? "" : " off") + "\" data-c=\"" + i + "\"><h2>" + specNames[i] + "</h2><div class=\"mongrid\">" + tiles[i] + "</div></section>\n");
+        for (int i = 0; i < specNames.Count; i++) outer.Append("<section class=\"wcls" + Off(i) + "\" data-c=\"" + i + "\"><h2>" + specNames[i] + "</h2><div class=\"mongrid\">" + tiles[i] + "</div></section>\n");
         if (tiles[specNames.Count].Length > 0) outer.Append("<section class=\"wcls off\" data-c=\"" + specNames.Count + "\"><div class=\"mongrid\">" + tiles[specNames.Count] + "</div></section>");
-        outer.Append("<div id=\"wpop\" class=\"wide\" hidden><div class=\"wp-box\" role=\"dialog\" aria-modal=\"true\"><button type=\"button\" class=\"wp-x\" aria-label=\"닫기\">✕</button><div class=\"wp-body\"></div></div></div>\n");
+        outer.Append(Popup(true));
         outer.Append("<script>window.WD={" + string.Join(",", pops) + "};</script>\n");
         Write("bestiary.html", outer.Append(Foot()).ToString());
     }
@@ -1110,16 +1124,15 @@ public static class G
     {
         var sb = new StringBuilder("<table class=\"rw\">");
         if (head != null) sb.Append("<caption>" + head + "</caption>");
-        foreach (var x in mats) { var d = D(x); string j = S(d, "j") != "" ? S(d, "j") : S(d, "japanese"); string q = S(d, "quantity"); sb.Append("<tr><td>" + ILink(j, TJ(j, q != "" && q != "1" ? " ×" + H(q) : "")) + "</td><td class=\"num\">" + H(S(d, "percent")) + "%</td></tr>"); }
+        foreach (var x in mats) { var d = D(x); string j = MatJ(d); sb.Append("<tr><td>" + ILink(j, TJ(j, Qty(S(d, "quantity")))) + "</td><td class=\"num\">" + H(S(d, "percent")) + "%</td></tr>"); }
         return sb.Append("</table>").ToString();
     }
 
     // ================= 퀘스트 =================
     public static void Quests()
     {
-        var data = QuestLocs();
+        var locs = QuestLocs();
         var sb = new StringBuilder(Head("quests.html", "퀘스트", "먼저 <b>마을</b>을 고르고, 다음에 <b>분류</b>(프리 퀘스트・하위・상위 등)를 고르세요. 퀘스트 제목・목표는 한글 패치 표기. 보수금은 「메인 / 서브A / 서브B」. 줄을 누르면 지급품・보수가 펼쳐지고, 몬스터・아이템 이름을 누르면 해당 페이지로 이동합니다. 검색하면 모든 마을・분류에서 찾습니다.", true));
-        var locs = data;
         sb.Append("<div class=\"gtabs vill\" data-g=\"vill\">");
         foreach (var ld in locs) { string loc = S(ld, "location"); sb.Append("<button type=\"button\" data-t=\"" + loc + "\"" + (ld == locs[0] ? " class=\"on\"" : "") + "><img src=\"images/regions/" + loc + ".svg\" alt=\"\">" + (loc == "dundorma" ? "<span style=\"display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;white-space:nowrap\"><span>" + LocKo(loc) + "</span><small class=\"vnote\" style=\"font-size:12px;line-height:1.3;white-space:nowrap\">*온라인 멀티 전용</small></span>" : "<span>" + LocKo(loc) + "</span>") + "<span class=\"cnt\">" + A(ld, "categories").Sum(c => A(D(c), "questLocales").Sum(x => A(D(x), "quests").Length)) + "</span></button>"); }
         sb.Append("</div>\n");
@@ -1129,20 +1142,20 @@ public static class G
             if (loc == "kokoto") sb.Append("<p class=\"note\">점보 마을에서 배를 완성하면 배를 타고 가는 마을. 아래는 게임 퀘스트 파일에서 의뢰인이 <b>" + Tk("ココット村の村長") + "</b>인 퀘스트입니다 (점보 마을 목록에서 옮겨 옴).</p>");
             var cats = A(ld, "categories").Select(D).ToList();
             sb.Append("<div class=\"gtabs\" data-g=\"cat-" + loc + "\">");
-            for (int i = 0; i < cats.Count; i++) sb.Append("<button type=\"button\" data-t=\"" + i + "\"" + (i == 0 ? " class=\"on\"" : "") + ">" + T(S(cats[i], "categoryJapanese")) + " <span class=\"cnt\">" + A(cats[i], "questLocales").Sum(x => A(D(x), "quests").Length) + "</span></button>");
+            for (int i = 0; i < cats.Count; i++) sb.Append(TabBtn("data-t", i, T(S(cats[i], "categoryJapanese")) + " <span class=\"cnt\">" + A(cats[i], "questLocales").Sum(x => A(D(x), "quests").Length) + "</span>"));
             sb.Append("</div>\n");
             for (int i = 0; i < cats.Count; i++) {
                 var cd = cats[i]; string id = loc + "-" + Slug(S(cd, "category"));
-                sb.Append("<section class=\"grp gpanel" + (i == 0 ? "" : " off") + "\" data-g=\"cat-" + loc + "\" data-t=\"" + i + "\" id=\"" + id + "\"><h2>" + TJ(S(cd, "categoryJapanese")) + "</h2>\n");
+                sb.Append("<section class=\"grp gpanel" + Off(i) + "\" data-g=\"cat-" + loc + "\" data-t=\"" + i + "\" id=\"" + id + "\"><h2>" + TJ(S(cd, "categoryJapanese")) + "</h2>\n");
                 var qls = A(cd, "questLocales").Select(D).ToList();
                 bool multi = qls.Count > 1 && qls.All(x => S(x, "localeJapanese") != "");
                 if (multi) {
                     string g = "loc-" + loc + "-" + i;
                     sb.Append("<div class=\"gtabs rgn\" data-g=\"" + g + "\">");
-                    for (int k = 0; k < qls.Count; k++) sb.Append("<button type=\"button\" data-t=\"" + k + "\"" + (k == 0 ? " class=\"on\"" : "") + ">" + RegionImg(S(qls[k], "locale")) + T(S(qls[k], "localeJapanese")) + " <span class=\"cnt\">" + A(qls[k], "quests").Length + "</span></button>");
+                    for (int k = 0; k < qls.Count; k++) sb.Append(TabBtn("data-t", k, RegionImg(S(qls[k], "locale")) + T(S(qls[k], "localeJapanese")) + " <span class=\"cnt\">" + A(qls[k], "quests").Length + "</span>"));
                     sb.Append("</div>\n");
                     for (int k = 0; k < qls.Count; k++) {
-                        sb.Append("<div class=\"gpanel" + (k == 0 ? "" : " off") + "\" data-g=\"" + g + "\" data-t=\"" + k + "\"><h3 class=\"rgnh\">" + RegionImg(S(qls[k], "locale")) + T(S(qls[k], "localeJapanese")) + "</h3>\n");
+                        sb.Append("<div class=\"gpanel" + Off(k) + "\" data-g=\"" + g + "\" data-t=\"" + k + "\"><h3 class=\"rgnh\">" + RegionImg(S(qls[k], "locale")) + T(S(qls[k], "localeJapanese")) + "</h3>\n");
                         int n0 = 0; foreach (var q in A(qls[k], "quests")) Quest(sb, D(q), QId(loc, i, k, n0++));
                         sb.Append("</div>\n");
                     }
@@ -1204,35 +1217,38 @@ public static class G
         return File.Exists(Path.Combine(OutDir, "images", "regions", s + ".svg")) ? "<img class=\"rgi\" src=\"images/regions/" + s + ".svg\" alt=\"\">" : "";
     }
     static string QId(string loc, int cat, int lc, int n) { return "q-" + loc + "-" + cat + "-" + lc + "-" + n; }
+    // 모든 퀘스트를 마을・분류・퀘스트 id(quests.html#q-…)와 함께 차례로
+    class QRef { public string Loc, Id; public Dictionary<string, object> Cat, Q; }
+    static IEnumerable<QRef> AllQuests()
+    {
+        foreach (var ld in QuestLocs()) {
+            string loc = S(ld, "location"); var cats = A(ld, "categories").Select(D).ToList();
+            for (int i = 0; i < cats.Count; i++) {
+                var qls = A(cats[i], "questLocales").Select(D).ToList();
+                for (int k = 0; k < qls.Count; k++) { int n = 0; foreach (var qo in A(qls[k], "quests")) yield return new QRef { Loc = loc, Cat = cats[i], Q = D(qo), Id = QId(loc, i, k, n++) }; }
+            }
+        }
+    }
+    // 「★3 퀘스트 이름」 링크
+    static string QLink(QRef qr) { int st; int.TryParse(S(qr.Q, "stars"), out st); return "<a class=\"xlink\" href=\"quests.html#" + qr.Id + "\">" + (st > 0 ? "★" + st + " " : "") + T(S(qr.Q, "japanese")) + "</a>"; }
     // 아이템(일본어 이름) → 그 아이템을 보수로 주는 퀘스트 목록 (quests.html#q-… 링크)
     static Dictionary<string, List<string>> QuestDrops()
     {
         var res = new Dictionary<string, List<string>>();
-        foreach (var lo in QuestLocs()) {
-            var ld = D(lo); string loc = S(ld, "location"); var cats = A(ld, "categories").Select(D).ToList();
-            for (int i = 0; i < cats.Count; i++) {
-                string where = (loc == "jumbo" ? "점보" : loc == "kokoto" ? "코코트" : LocKo(loc)) + "・" + T(S(cats[i], "categoryJapanese"));
-                var qls = A(cats[i], "questLocales").Select(D).ToList();
-                for (int k = 0; k < qls.Count; k++) {
-                    int n = 0;
-                    foreach (var qo in A(qls[k], "quests")) {
-                        var q = D(qo); string id = QId(loc, i, k, n++); int st; int.TryParse(S(q, "stars"), out st);
-                        var per = new Dictionary<string, List<string>>(); var order = new List<string>();
-                        foreach (var r in A(q, "rewards")) {
-                            var rd = D(r); string box = S(rd, "rewardNameJapanese") != "" ? T(S(rd, "rewardNameJapanese")) : "메인 보수";
-                            foreach (var x in A(rd, "materials")) {
-                                var d = D(x); string j = S(d, "j") != "" ? S(d, "j") : S(d, "japanese"); if (j == "") continue;
-                                string qn = S(d, "quantity");
-                                if (!per.ContainsKey(j)) { per[j] = new List<string>(); order.Add(j); }
-                                per[j].Add(box + (qn != "" && qn != "1" ? " ×" + H(qn) : "") + " " + H(S(d, "percent")) + "%");
-                            }
-                        }
-                        foreach (var j in order) {
-                            List<string> l; if (!res.TryGetValue(j, out l)) res[j] = l = new List<string>();
-                            l.Add("<div class=\"drop\"><span class=\"meta\">" + where + "</span> <a class=\"xlink\" href=\"quests.html#" + id + "\">" + (st > 0 ? "★" + st + " " : "") + T(S(q, "japanese")) + "</a>: " + string.Join(", ", per[j]) + "</div>");
-                        }
-                    }
+        foreach (var qr in AllQuests()) {
+            string where = (qr.Loc == "jumbo" ? "점보" : qr.Loc == "kokoto" ? "코코트" : LocKo(qr.Loc)) + "・" + T(S(qr.Cat, "categoryJapanese"));
+            var per = new Dictionary<string, List<string>>(); var order = new List<string>();
+            foreach (var r in A(qr.Q, "rewards")) {
+                var rd = D(r); string box = RewardBox(rd);
+                foreach (var x in A(rd, "materials")) {
+                    var d = D(x); string j = MatJ(d); if (j == "") continue;
+                    if (!per.ContainsKey(j)) { per[j] = new List<string>(); order.Add(j); }
+                    per[j].Add(box + Qty(S(d, "quantity")) + " " + H(S(d, "percent")) + "%");
                 }
+            }
+            foreach (var j in order) {
+                List<string> l; if (!res.TryGetValue(j, out l)) res[j] = l = new List<string>();
+                l.Add("<div class=\"drop\"><span class=\"meta\">" + where + "</span> " + QLink(qr) + ": " + string.Join(", ", per[j]) + "</div>");
             }
         }
         return res;
@@ -1264,8 +1280,7 @@ public static class G
         if (A(q, "suppliesA").Length > 0) sb.Append("<div class=\"col\">" + SupplyTable("서브A 달성 시 추가 지급", A(q, "suppliesA")) + "</div>");
         if (A(q, "suppliesB").Length > 0) sb.Append("<div class=\"col\">" + SupplyTable("서브B 달성 시 추가 지급", A(q, "suppliesB")) + "</div>");
         foreach (var r in A(q, "rewards")) {
-            var rd = D(r); string t = S(rd, "rewardNameJapanese") != "" ? T(S(rd, "rewardNameJapanese")) : "메인 보수";
-            sb.Append("<div class=\"col\">" + RewardTable(t, A(rd, "materials")) + "</div>");
+            var rd = D(r); sb.Append("<div class=\"col\">" + RewardTable(RewardBox(rd), A(rd, "materials")) + "</div>");
         }
         sb.Append("</div></div></details>\n");
         if (CurLoc == "dundorma") { string jn = S(q, "japanese"); if (jn != "" && !SchedQuests.ContainsKey(jn)) SchedQuests[jn] = new[] { qid, T(jn), stars, sb.ToString(qStart, sb.Length - qStart) }; }
@@ -1288,7 +1303,6 @@ public static class G
     // ================= 맵 =================
     // 위키 좌표 = 512px 지도에서 32px 아이콘의 왼쪽 위 모서리 → 아이콘 중심(지점)은 +16px = +3.125%
     static string PtPos(string v) { double d; return double.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out d) ? (d + 3.125).ToString("0.###", CultureInfo.InvariantCulture) : H(v); }
-    public static readonly string[] SeasonEmoji = { "☀️", "⛄", "🌳" };
     // 채집 포인트 종류 → 소분류 (0 소비 / 1 소재 / 2 기타)
     static readonly string[] KindGroupName = { "소비 아이템", "소재 아이템", "기타" };
     static int KindGroup(string nm)
@@ -1300,16 +1314,13 @@ public static class G
     public static void Maps()
     {
         var data = A(Load("maps"));
-        // 등급 키: 0 마을・하위, 1 상위, 2 훈련
-        Func<string, int> rk = j => j.Contains("ハード") ? 1 : j.Contains("演習") ? 2 : 0;
-        string[] rkName = { "마을・하위", "상위", "훈련" };
         var kinds = new List<string>(); var kindIcon = new Dictionary<string, string>(); var kindCount = new Dictionary<string, int>();
         var js = new StringBuilder(); var sb0 = new StringBuilder(); var regions = new List<string[]>();
         Func<object[], string> items = list => "[" + string.Join(",", list.Select(x => { var d = D(x); return "[" + Js(Tk(S(d, "japanese"))) + "," + (S(d, "percent") == "" ? "0" : S(d, "percent")) + "]"; })) + "]";
         foreach (var l in data) {
             var ms = A(D(l), "maps"); if (ms.Length == 0) continue;
             string rslug = Slug(S(D(l), "name")); string locImg = File.Exists(Path.Combine(OutDir, "images", "regions", rslug + ".svg")) ? "regions/" + rslug + ".svg" : "maps/" + MapImage(S(D(ms[0]), "title")) + ".png"; regions.Add(new[] { "loc-" + rslug, LocName(D(ms[0])), locImg });
-            sb0.Append("<section class=\"grp loc" + (regions.Count > 1 ? " off" : "") + "\" id=\"loc-" + Slug(S(D(l), "name")) + "\"><h2>" + "<img class=\"rgimg big\" src=\"images/" + locImg + "\" alt=\"\">" + H(LocName(D(ms[0]))) + "</h2>\n");
+            sb0.Append("<section class=\"grp loc" + (regions.Count > 1 ? " off" : "") + "\" id=\"loc-" + rslug + "\"><h2>" + "<img class=\"rgimg big\" src=\"images/" + locImg + "\" alt=\"\">" + H(LocName(D(ms[0]))) + "</h2>\n");
             if (ms.Length > 1) {
                 sb0.Append("<div class=\"vtabs\" role=\"tablist\">");
                 for (int vi = 0; vi < ms.Length; vi++) {
@@ -1325,7 +1336,7 @@ public static class G
                 var pts = new Dictionary<string, Dictionary<int, string>>(); // key → 등급 → json
                 var zoneName = new Dictionary<string, string>(); var order = new List<string>();
                 foreach (var yr in ranks) {
-                    var yd = D(yr); int r = rk(S(yd, "rankJapanese"));
+                    var yd = D(yr); int r = RankOf(S(yd, "rankJapanese"));
                     foreach (var z in A(yd, "zones")) {
                         var zd = D(z); int k = 0;
                         foreach (var sp in A(zd, "spots")) {
@@ -1335,8 +1346,7 @@ public static class G
                         }
                     }
                 }
-                var firstKeys = new List<string>();
-                if (ranks.Length > 0) foreach (var z in A(D(ranks[0]), "zones")) { int k = 0; foreach (var sp in A(D(z), "spots")) firstKeys.Add(S(D(z), "zone") + "#" + (++k)); }
+                var firstKeys = FirstKeys(ranks);
                 string img = MapImage(S(md, "title"));
                 sb0.Append("<div class=\"mapwrap\"><div class=\"mapview\"><div class=\"mapbox big\">" + (img != null ? "<img src=\"images/maps/" + img + ".png\" alt=\"" + T(S(md, "titleJapanese")) + " 지도\">" : ""));
                 for (int i = 0; i < icons.Length; i++) {
@@ -1364,20 +1374,31 @@ public static class G
             sb0.Append("</section>\n");
         }
         var sb = new StringBuilder(Head("maps.html", "지역 채집", "지도 위 <b>아이콘을 누르면</b> 그 채집 포인트에서 나오는 아이템과 확률이 나옵니다. 위 필터에서 등급・계절과 포인트 종류를 고르고, 아이템 이름을 넣으면 그 아이템이 나오는 포인트만 빛납니다.", false));
-        sb.Append("<div class=\"mseason\">" + string.Join("", new[] { "温暖期", "寒冷期", "繁殖期" }.Select((n, i) => "<button type=\"button\" class=\"se" + (i == 0 ? " on" : "") + "\" data-s=\"" + i + "\"><span class=\"emo\">" + SeasonEmoji[i] + "</span>" + T(n) + "</button>")) + "</div>\n");
+        sb.Append("<div class=\"mseason\">" + string.Join("", SeasonJa.Select((n, i) => "<button type=\"button\" class=\"se" + (i == 0 ? " on" : "") + "\" data-s=\"" + i + "\"><span class=\"emo\">" + SeasonEmoji[i] + "</span>" + T(n) + "</button>")) + "</div>\n");
         sb.Append("<div class=\"mregion\">" + string.Join("", regions.Select((g, i) => "<button type=\"button\" class=\"rg" + (i == 0 ? " on" : "") + "\" data-loc=\"" + g[0] + "\">" + "<img class=\"rgimg\" src=\"images/" + g[2] + "\" alt=\"\">" + "<span>" + H(g[1]) + "</span><i class=\"hitn\"></i></button>")) + "</div>\n");
         sb.Append("<div class=\"mfilter\">");
-        sb.Append("<div class=\"mrow\"><span class=\"mlab\">시간대</span><span class=\"daynight\"><button type=\"button\" data-all=\"day\">☀ 낮</button><button type=\"button\" data-all=\"night\">☾ 밤</button></span><span class=\"mlab gap\">등급</span>" + string.Join("", rkName.Select((n, i) => "<button type=\"button\" class=\"mchip rk" + (i == 0 ? " on" : "") + "\" data-r=\"" + i + "\">" + n + "</button>")) + "</div>");
+        sb.Append("<div class=\"mrow\"><span class=\"mlab\">시간대</span><span class=\"daynight\"><button type=\"button\" data-all=\"day\">☀ 낮</button><button type=\"button\" data-all=\"night\">☾ 밤</button></span><span class=\"mlab gap\">등급</span>" + string.Join("", RankName.Select((n, i) => "<button type=\"button\" class=\"mchip rk" + (i == 0 ? " on" : "") + "\" data-r=\"" + i + "\">" + n + "</button>")) + "</div>");
         sb.Append("<div class=\"mrow\"><span class=\"mlab\">종류</span><button type=\"button\" class=\"mchip all\" data-all=\"1\">모두 켜기</button><button type=\"button\" class=\"mchip all\" data-all=\"0\">모두 끄기</button></div>");
         for (int gi = 0; gi < 3; gi++) {
             var ks = kinds.Select((k, i) => new { k, i }).Where(x => KindGroup(x.k) == gi).ToList(); if (ks.Count == 0) continue;
             sb.Append("<div class=\"mrow kgrp\"><button type=\"button\" class=\"mchip grp on\" data-grp=\"" + gi + "\">" + KindGroupName[gi] + "</button><span class=\"kinds\">" + string.Join("", ks.Select(x => "<label class=\"mchip kd on\" data-grp=\"" + gi + "\"><input type=\"checkbox\" data-k=\"" + x.i + "\" checked>" + Icon(kindIcon[x.k]) + H(x.k) + "</label>")) + "</span></div>");
         }
         sb.Append("<div class=\"mrow\"><span class=\"mlab\">확대</span><button type=\"button\" class=\"mchip zm\" data-z=\"-\">－</button><input id=\"mzoom\" type=\"range\" min=\"100\" max=\"300\" step=\"25\" value=\"100\"><button type=\"button\" class=\"mchip zm\" data-z=\"+\">＋</button><span id=\"mzv\">100%</span><button type=\"button\" class=\"mchip zm\" data-z=\"0\">원래대로</button><span class=\"meta\">확대하면 지도를 끌어서 옮길 수 있습니다</span></div>");
-        sb.Append("<div class=\"mrow\"><span class=\"mlab\">아이템</span><input id=\"mq\" type=\"search\" placeholder=\"아이템 이름 (예: 마카라이트, 벌꿀, 각메뚜기)\" autocomplete=\"off\"><span id=\"mqn\"></span></div>");        sb.Append("</div>\n").Append(sb0);
-        sb.Append("<div id=\"wpop\" hidden><div class=\"wp-box\" role=\"dialog\" aria-modal=\"true\"><button type=\"button\" class=\"wp-x\" aria-label=\"닫기\">✕</button><div class=\"wp-body\"></div></div></div>\n");
-        sb.Append("<script>window.MP={" + js.ToString().TrimEnd(',') + "};window.MPR=" + "[" + string.Join(",", rkName.Select(Js)) + "];window.MPS=[" + string.Join(",", new[] { T("温暖期"), T("寒冷期"), T("繁殖期") }.Select(Js)) + "];</script>\n");
+        sb.Append("<div class=\"mrow\"><span class=\"mlab\">아이템</span><input id=\"mq\" type=\"search\" placeholder=\"아이템 이름 (예: 마카라이트, 벌꿀, 각메뚜기)\" autocomplete=\"off\"><span id=\"mqn\"></span></div>");
+        sb.Append("</div>\n").Append(sb0);
+        sb.Append(Popup(false));
+        sb.Append("<script>window.MP={" + js.ToString().TrimEnd(',') + "};window.MPR=" + "[" + string.Join(",", RankName.Select(Js)) + "];window.MPS=[" + string.Join(",", SeasonJa.Select(n => Js(T(n)))) + "];</script>\n");
         Write("maps.html", sb.Append(Foot()).ToString());
+    }
+    // 채집 등급: 0 마을・하위, 1 상위, 2 훈련
+    static readonly string[] RankName = { "마을・하위", "상위", "훈련" };
+    static int RankOf(string rankJa) { return rankJa.Contains("ハード") ? 1 : rankJa.Contains("演習") ? 2 : 0; }
+    // 첫 등급의 (에리어, 순번) 순서 = 지도 아이콘 순서
+    static List<string> FirstKeys(object[] ranks)
+    {
+        var keys = new List<string>();
+        if (ranks.Length > 0) foreach (var z in A(D(ranks[0]), "zones")) { int k = 0; foreach (var sp in A(D(z), "spots")) keys.Add(S(D(z), "zone") + "#" + (++k)); }
+        return keys;
     }
     static string TimeTag(string t) { return t.Contains("(Day)") ? "day" : t.Contains("(Night)") ? "night" : ""; }
     // 「밀림 (낮)」 → 지역 「밀림」, 탭 「낮」
@@ -1412,12 +1433,6 @@ public static class G
             sb.Append(".ico." + m.Groups[1].Value + " { background-position:" + (col * 100.0 / 7).ToString("0.###", CultureInfo.InvariantCulture) + "% " + (row * 100.0 / 9).ToString("0.###", CultureInfo.InvariantCulture) + "%; }\n");
         }
         File.WriteAllText(Path.Combine(OutDir, "assets", "icons.css"), sb.ToString(), new UTF8Encoding(false));
-    }
-
-    static string Yield(object[] list)
-    {
-        if (list.Length == 0) return "-";
-        return string.Join("<br>", list.Select(x => { var d = D(x); return T(S(d, "japanese")) + " <span class=\"pc\">" + H(S(d, "percent")) + "%</span>"; }));
     }
 
     // ================= 기타 (헌터 칭호) =================
@@ -1505,11 +1520,11 @@ public static class G
         var sb = new StringBuilder(Head("meals.html", "식사", "점보 마을 마이하우스(주방 아이루) 식사. 먼저 <b>계절</b>을 고르세요. 요리는 +효과가 있는 것부터 위에, -효과만 있는 것은 아래에 놓았고(같은 묶음은 가나다순), 식재료 이름을 누르면 아이템 페이지로 이동합니다.", true));
         var seasons = A(data).Select(D).ToList();
         sb.Append("<div class=\"gtabs seas\" data-g=\"season\">");
-        for (int i = 0; i < seasons.Count; i++) sb.Append("<button type=\"button\" data-t=\"" + i + "\"" + (i == 0 ? " class=\"on\"" : "") + "><span class=\"emo\">" + (i < 3 ? SeasonEmoji[i] : "") + "</span>" + T(S(seasons[i], "seasonJapanese")) + " <span class=\"cnt\">" + A(seasons[i], "meals").Length + "</span></button>");
+        for (int i = 0; i < seasons.Count; i++) sb.Append(TabBtn("data-t", i, "<span class=\"emo\">" + (i < 3 ? SeasonEmoji[i] : "") + "</span>" + T(S(seasons[i], "seasonJapanese")) + " <span class=\"cnt\">" + A(seasons[i], "meals").Length + "</span>"));
         sb.Append("</div>\n");
         for (int i = 0; i < seasons.Count; i++) {
             var sd = seasons[i];
-            sb.Append("<section class=\"grp gpanel" + (i == 0 ? "" : " off") + "\" data-g=\"season\" data-t=\"" + i + "\"><h2><span class=\"emo\">" + (i < 3 ? SeasonEmoji[i] : "") + "</span> " + TJ(S(sd, "seasonJapanese")) + "</h2>\n" + Table("ft meals", "요리", "식재료", "효과"));
+            sb.Append("<section class=\"grp gpanel" + Off(i) + "\" data-g=\"season\" data-t=\"" + i + "\"><h2><span class=\"emo\">" + (i < 3 ? SeasonEmoji[i] : "") + "</span> " + TJ(S(sd, "seasonJapanese")) + "</h2>\n" + Table("ft meals", "요리", "식재료", "효과"));
             var ko = new CultureInfo("ko-KR");
             // 정렬: +효과만 있는 요리 → +/- 섞인 요리 → 효과 없음 → -효과만 있는 요리, 같은 묶음 안은 가나다순 (사용자 요청 2026-11-17)
             Func<Dictionary<string, object>, int> fxRank = m => { var am = A(m, "effects").Select(x => S(D(x), "amount")).ToList(); bool neg = am.Any(s => s.StartsWith("-")), pos = am.Any(s => !s.StartsWith("-")); return pos && !neg ? 0 : pos ? 1 : !neg ? 2 : 3; };

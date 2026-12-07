@@ -10,10 +10,8 @@ $idName = @{}; foreach ($l in [IO.File]::ReadAllLines("$root\work\saveeditor\Cor
 $ttl = @{}; foreach ($l in [IO.File]::ReadAllLines("$root\work\trans\dict_ov3_b14.tsv", $u8) | Select-Object -Skip 1) { $c = $l -split "`t"; if ($c.Count -ge 2 -and -not $ttl.ContainsKey($c[0])) { $ttl[$c[0]] = $c[1] } }
 function VName([int]$id) { $n = $idName[$id]; if (-not $n) { throw "no item name: $id" }; $n }
 function VTitle([string]$ja) { $k = $ttl[$ja]; if (-not $k) { throw "no title: $ja" }; ($k -replace '^[◆◇]', '' -replace '[◆◇]$', '') }
-# 아이템 페이지 링크(한글 이름 → items.html#item-N)
-$vLink = @{}; $ihv = [IO.File]::ReadAllText("$root\guide\items.html", $u8)
-foreach ($m in [regex]::Matches($ihv, '<tr id="item-(\d+)"><td>.*?<b>((?:[^<]|<wbr>)+?) <span class="ja">')) { $k = ($m.Groups[2].Value -replace '<wbr>', '').Trim(); if (-not $vLink[$k]) { $vLink[$k] = $m.Groups[1].Value } }
-function VItem([int]$id) { $n = VName $id; $i = $vLink[$n]; if ($i) { "<a class=""xlink"" href=""items.html#item-$i"">$(Esc $n)</a>" } else { Esc $n } }
+# 아이템 페이지 링크: $itemKo(한글 이름 → items.html#item-N, build_villagepeople.ps1 에서 만듦)
+function VItem([int]$id) { $n = VName $id; $i = $itemKo[$n]; if ($i) { "<a class=""xlink"" href=""items.html#item-$i"">$(Esc $n)</a>" } else { Esc $n } }
 function VWants($st) { ($st.Wants | ForEach-Object { "$(VItem $_.Item) ×$($_.Count)" }) -join ', ' }
 function S([int]$i) { "「$(Esc (VTitle $vSt[$i].Title))」" }
 function Lv([string]$s) { "<span class=""lvup"">$s</span>" }

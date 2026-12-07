@@ -1,7 +1,8 @@
 ﻿# 공략 페이지 「村人との交流」(mh2kaiseki, EUC-JP)를 한글 패치 용어로 옮긴 오프라인 HTML(guide/villagepeople.html)을 만든다.
 # 원문 HTML은 work/guide/src/villagepeople.html 에 둔다(EUC-JP 그대로). 아이템 이름은 work/trans/ov0_items_names.tsv(한글 패치)에서 가져온다.
 $root = (Resolve-Path "$PSScriptRoot\..\..").Path; [Environment]::CurrentDirectory = $root
-Add-Type -Path "$root\work\guide\tools\HtmlGrid.cs"
+# 머리말 CSP・파비콘・상단 탭・바닥글은 다른 페이지와 같은 것(tools/GuideBuild.cs)을 쓴다
+if (-not ('G' -as [type])) { Add-Type -Path "$PSScriptRoot\tools\Dict.cs", "$PSScriptRoot\tools\HtmlGrid.cs", "$PSScriptRoot\tools\ArmorSets.cs", "$PSScriptRoot\tools\WeaponTree.cs", "$PSScriptRoot\tools\GuideBuild.cs" -ReferencedAssemblies System.Web.Extensions, System.Core }
 $u8 = New-Object Text.UTF8Encoding $false
 $src = [Text.Encoding]::GetEncoding(51932).GetString([IO.File]::ReadAllBytes("$root\work\guide\src\villagepeople.html"))
 $tables = [regex]::Matches($src, '(?is)<table.*?</table>')
@@ -15,6 +16,8 @@ function KoItem([string]$ja) {
   $ko + $note
 }
 function Esc([string]$s) { [Net.WebUtility]::HtmlEncode($s) }
+# 전각 숫자 → 반각 (１ → 1)
+function Hw([string]$s) { -join ($s.ToCharArray() | ForEach-Object { if ([int]$_ -ge 0xFF10 -and [int]$_ -le 0xFF19) { [char]([int]$_ - 0xFF10 + 48) } else { $_ } }) }
 
 # 용어(게임 안 표기 기준)
 $T = @{ '一般' = '일반'; '工房関係者' = '공방 관계자'; '港関係者' = '항구 관계자'
@@ -25,13 +28,6 @@ $T = @{ '一般' = '일반'; '工房関係者' = '공방 관계자'; '港関係�
   '村人個別の友好度' = '마을 NPC 개인 친밀도'; '港関係者の友好度合計' = '항구 관계자 친밀도 합계'; '工房関係者の友好度合計' = '공방 관계자 친밀도 합계'; '村全体の友好度合計' = '마을 전체 친밀도 합계'
   '港がレベル３' = '항구 LV3'; '工房がレベル３' = '공방 LV3' }
 function Tr([string]$s) { if ($T.ContainsKey($s)) { $T[$s] } elseif ($s -eq '') { '' } else { throw "no term: $s" } }
-
-# 1) 마을 NPC 유형 (표 2: 머리 2행 다음 3열씩)
-$g = [HtmlGrid]::Parse($tables[1].Value)
-$types = @{ '일반' = @(); '공방 관계자' = @(); '항구 관계자' = @() }; $hdr = $null
-foreach ($row in $g) { $all = @($row | ForEach-Object { $_.Trim() }); if (($all -join '') -match '^●') { continue }; $cells = $all; if (-not ($cells -join '')) { continue }
-  if (($cells -join ',') -eq '一般,工房関係者,港関係者') { $hdr = $cells; continue }
-  if ($hdr) { for ($i = 0; $i -lt $cells.Count -and $i -lt 3; $i++) { $types[(Tr $hdr[$i])] += (Tr $cells[$i]) } } }
 
 # 2) 퀘스트 레벨
 $q = [HtmlGrid]::Parse($tables[2].Value) | Select-Object -Skip 1 | ForEach-Object { , @($_[0], $_[1]) }
@@ -46,13 +42,13 @@ foreach ($base in 0, 4, 8, 12) { for ($r = 1; $r -lt $g.Count; $r++) { $row = $g
 $ev = [HtmlGrid]::Parse($tables[4].Value) | Select-Object -Skip 1 | ForEach-Object { , @((Tr $_[0]), (Tr $_[1]), $_[2], $(if ($_.Length -gt 3) { Tr $_[3] } else { '' })) }
 
 # 5) 선물 (표 6), 누적 인원 (표 7)
-$gift = [HtmlGrid]::Parse($tables[5].Value) | Select-Object -Skip 1 | ForEach-Object { $r = $_; , @(($r[0] -replace '１', '1' -replace '２', '2' -replace '３', '3' -replace '４', '4' -replace '５', '5' -replace '回目', '회째'), "$(KoItem $r[1]) $($r[2])", "$(KoItem $r[3]) $($r[4])", "$(KoItem $r[5]) $($r[6])") }
-$cum = [HtmlGrid]::Parse($tables[6].Value) | Select-Object -Skip 1 | ForEach-Object { $n = $_[0] -replace '人目', '' ; $n = -join ($n.ToCharArray() | ForEach-Object { if ([int]$_ -ge 0xFF10 -and [int]$_ -le 0xFF19) { [char]([int]$_ - 0xFF10 + 48) } else { $_ } }); , @("${n}번째", ($_[1] -replace '星鉄', '성철 ')) }
+$gift = [HtmlGrid]::Parse($tables[5].Value) | Select-Object -Skip 1 | ForEach-Object { $r = $_; , @(((Hw $r[0]) -replace '回目', '회째'), "$(KoItem $r[1]) $($r[2])", "$(KoItem $r[3]) $($r[4])", "$(KoItem $r[5]) $($r[6])") }
+$cum = [HtmlGrid]::Parse($tables[6].Value) | Select-Object -Skip 1 | ForEach-Object { $n = Hw ($_[0] -replace '人目', ''); , @("${n}번째", ($_[1] -replace '星鉄', '성철 ')) }
 
 # 6) 식사 초대 (표 8)
 $meal = [HtmlGrid]::Parse($tables[7].Value); $who = $meal[1] | Select-Object -Skip 1 | ForEach-Object { (($_ -split "`n") | ForEach-Object { Tr $_ }) -join ', ' }
 $fx = { param($s) $s -replace '体力', '체력' -replace 'スタミナ', '스태미나' -replace '防御', '방어' -replace '攻撃', '공격' }
-$mealRows = $meal | Select-Object -Skip 2 | ForEach-Object { , @((($_[0] -replace 'マイハウスレベル', '마이하우스 LV') -replace '１','1' -replace '２','2' -replace '３','3'), (& $fx $_[1]), (& $fx $_[2]), (& $fx $_[3])) }
+$mealRows = $meal | Select-Object -Skip 2 | ForEach-Object { , @((Hw ($_[0] -replace 'マイハウスレベル', '마이하우스 LV')), (& $fx $_[1]), (& $fx $_[2]), (& $fx $_[3])) }
 
 # HTML
 $sb = New-Object Text.StringBuilder
@@ -60,8 +56,10 @@ function A($s) { [void]$sb.AppendLine($s) }
 A @'
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' 'unsafe-inline' file:; style-src 'self' 'unsafe-inline' file:; img-src 'self' data: file: https://acropils.goatcounter.com; font-src 'self' data: file:; connect-src 'self' https://hitscounter.dev https://acropils.goatcounter.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
-<link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="images/favicon-16.png"><link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+'@
+A ([G]::Csp)
+A ([G]::Fav)
+A @'
 <title>마을 NPC와의 교류 | 몬스터헌터2 (DOS) DB</title>
 <link rel="stylesheet" href="assets/guide.css">
 <link rel="stylesheet" href="assets/icons.css">
@@ -119,7 +117,9 @@ details.sec { margin:6px 0; background:var(--card); border:1px solid var(--line)
 @media (max-width:600px) { .pk { width:100% } }
 #themebtn { font:inherit; display:inline-flex; align-items:center; gap:6px; padding:3px 10px; cursor:pointer; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:6px } #themebtn.floating { position:fixed; top:12px; right:16px; z-index:30 } #themebtn .ti { color:var(--acc) }
 </style><script src="assets/theme.js"></script></head><body>
-<header class="top"><div class="wrap"><a class="logo" href="index.html">몬스터헌터2 (DOS) DB</a><nav><a href="index.html">홈</a><a href="weapons.html">무기</a><a href="armor.html">방어구</a><a href="armor-skills.html">스킬</a><a href="items.html">아이템</a><a href="bestiary.html">몬스터</a><a href="quests.html">퀘스트</a><a href="maps.html">지역</a><a href="meals.html">식사</a><a href="miscellany.html">기타</a><a href="villagepeople.html" class="on">⭐의뢰⭐</a><a href="simulator.html">장비 시뮬</a></nav></div></header>
+'@
+A ([G]::TopBar('villagepeople.html'))
+A @'
 <main>
 <h1>마을 NPC와의 교류</h1>
 '@
@@ -128,6 +128,11 @@ $eff = @{}; $bestTier = @{}; foreach ($k in $req.Keys) { $best = 0.0; foreach ($
 $sorted = @($eff.Values | Sort-Object -Descending); $cut = $sorted[[Math]::Min($sorted.Count - 1, [Math]::Ceiling($sorted.Count * 0.15) - 1)]
 $starKeys = @($eff.Keys | Where-Object { $eff[$_] -ge $cut } | Sort-Object @{ e = { $eff[$_] }; Descending = $true }, @{ e = { $_ } })
 
+
+# 아이템 페이지(items.html) 링크: 일본어 이름・한글 이름 → item-번호 (villagepeople_offers.ps1 도 씀)
+$itemJa = @{}; $itemKo = @{}
+$ih = [IO.File]::ReadAllText("$root\guide\items.html", $u8)
+foreach ($m in [regex]::Matches($ih, '<tr id="item-(\d+)"><td>.*?<b>((?:[^<]|<wbr>)+?) <span class="ja">([^<]+)</span>')) { $id = $m.Groups[1].Value; $ko = ($m.Groups[2].Value -replace '<wbr>', '').Trim(); if (-not $itemJa[$m.Groups[3].Value]) { $itemJa[$m.Groups[3].Value] = $id }; if (-not $itemKo[$ko]) { $itemKo[$ko] = $id } }
 
 # 1-2) 마을 진행 순서 + 마을 NPC별 의뢰 (게임 데이터 ov3에서 직접 읽음, tools/VillageReq.cs)
 . "$PSScriptRoot\villagepeople_offers.ps1"
@@ -143,7 +148,6 @@ A '<div class="xw"><table><tr><th>가게</th><th>입항 때 바뀌는 상품</th
 A '<tr><td>도구점 주인<div class=ja>「방금 항구의 대형선이 돌아왔어요!」</div></td><td>추가: 낚시반딧불, 낚시용파리미끼, 벌꿀, 마비함정, 개축달인・장인술, 개축달인・금전술<br>빠짐: 회복약</td></tr>'
 A '<tr><td>식재료 상인<div class=ja>「오늘은 특별한 날이야!」</div></td><td>추가: 하얀반점토마토, 은쌀풀, 민물장어, 스파이스웜</td></tr>'
 A '</table></div></details>'
-$qpt = ($q | ForEach-Object { "{0} {1}" -f ($_[0] -replace '１','1' -replace '２','2' -replace '３','3' -replace '４','4'), $_[1] }) -join ', '
 A '<details class="sec"><summary>친밀도를 효율적으로 올리는 순서</summary><ol class="tips">'
 A '<li><b>공방부터 노리기:</b> <b><u class=lv>공방 LV3</u></b>이고 공방 관계자 친밀도 합계가 <b>20pt</b>면 「용 장인」, <b><u class=lv>항구 LV3</u></b>이고 항구 관계자 합계가 <b>50pt</b>마다 「대형선 입항」이 생깁니다. 공방 쪽 필요량이 적으니 먼저 노리기 좋습니다.</li>'
 A '<li><b>납품은 아래 순서의 아이템부터:</b> 1개당 친밀도가 높은 순서입니다. 요구 수가 여러 단계면 적힌 단계로 납품할 때 가장 효율이 좋습니다.<ol class="best">'
@@ -151,14 +155,10 @@ foreach ($k in $starKeys) { A ("<li><b>{0}</b> <span class=eff>{1:0.##}pt/개 ({
 A '</ol></li></ol></details>'
 
 A '<details class="sec"><summary>퀘스트 레벨별 친밀도</summary><div class="xw"><table style="max-width:320px"><tr><th>퀘스트 레벨</th><th>친밀도</th></tr>'
-foreach ($r in $q) { A ("<tr><td>{0}</td><td class=n>{1}</td></tr>" -f (Esc ($r[0] -replace '１', '1' -replace '２', '2' -replace '３', '3' -replace '４', '4')), (Esc $r[1])) }
+foreach ($r in $q) { A ("<tr><td>{0}</td><td class=n>{1}</td></tr>" -f (Esc (Hw $r[0])), (Esc $r[1])) }
 A '</table></div></details>'
 A '<details class="sec"><summary>납품 아이템별 친밀도</summary><p class="note">같은 아이템도 요구 수가 많으면 친밀도가 더 오릅니다. 이름으로 찾을 수 있습니다. <b>⭐ = 1개당 친밀도가 높은 효율 좋은 납품</b>(상위 15%).</p>'
 A '<input type="search" id="q" placeholder="아이템 이름 검색 (예: 버섯)" oninput="f()"><div class="xw"><table id="items"><tr><th>아이템</th><th>요구 수 → 친밀도</th></tr>'
-# 아이템 페이지(items.html) 링크: 일본어 이름 → item-번호 (없으면 한글 이름으로)
-$itemJa = @{}; $itemKo = @{}
-$ih = [IO.File]::ReadAllText("$root\guide\items.html", (New-Object Text.UTF8Encoding $false))
-foreach ($m in [regex]::Matches($ih, '<tr id="item-(\d+)"><td>.*?<b>((?:[^<]|<wbr>)+?) <span class="ja">([^<]+)</span>')) { $id = $m.Groups[1].Value; if (-not $itemJa[$m.Groups[3].Value]) { $itemJa[$m.Groups[3].Value] = $id }; if (-not $itemKo[($m.Groups[2].Value -replace '<wbr>','').Trim()]) { $itemKo[($m.Groups[2].Value -replace '<wbr>','').Trim()] = $id } }
 $linked = 0; $unlinked = @()
 foreach ($k in ($req.Keys | Sort-Object)) { $v = $req[$k]; $tiers = ($v.tiers | ForEach-Object { "$($_[0]) → $($_[1])" }) -join '<br>'
   $star = if ($eff[$k] -ge $cut) { '<span class="star" title="1개당 친밀도가 높은 납품">⭐</span> ' } else { '' }
@@ -184,9 +184,8 @@ A '<div class="xw"><table><tr><th></th><th>A 유형</th><th>B 유형</th><th>C �
 A ("<tr><td>초대하는 사람</td><td>{0}</td><td>{1}</td><td>{2}</td></tr>" -f (Esc $who[0]), (Esc $who[1]), (Esc $who[2]))
 foreach ($r in $mealRows) { A ("<tr><td>{0}</td><td>{1}</td><td>{2}</td><td>{3}</td></tr>" -f (Esc $r[0]), (Esc $r[1]), (Esc $r[2]), (Esc $r[3])) }
 A '</table></div></details>'
+A ([G]::Footer)
 A @'
-<footer>자료: <a href="https://wiki.mholdschool.com/mh2/">Monster Hunter Oldschool MH2 Wiki</a>, mmPotato 「モンスターハンター２解析情報」<br>조합법: <a href="https://w.atwiki.jp/alter2/pages/32.html">ＭＨ２@Wiki 「調合」</a><br>용어는 몬스터헌터 2 (도스) 한글 패치 표기를 따랐습니다. 지도・아이콘・몬스터 그림은 같은 위키의 것입니다.<br>
-글꼴: <a href="fonts/LICENSE_SpoqaHanSansNeo.txt">Spoqa Han Sans Neo</a>, 영문 <a href="fonts/LICENSE_WantedSans.txt">Wanted Sans</a>, 일본어 <a href="fonts/LICENSE_MPLUSRounded1c.txt">M PLUS Rounded 1c</a> (SIL Open Font License 1.1), 제목 G마켓 산스.</footer>
 </main>
 <script>
 function f(){ var q=document.getElementById('q').value.trim(); var rows=document.querySelectorAll('#items tr'); for (var i=1;i<rows.length;i++){ rows[i].style.display = (!q || rows[i].textContent.indexOf(q)>=0) ? '' : 'none'; } }
@@ -196,4 +195,4 @@ function f(){ var q=document.getElementById('q').value.trim(); var rows=document
 '@
 New-Item -ItemType Directory -Force "$root\guide" | Out-Null
 [IO.File]::WriteAllText("$root\guide\villagepeople.html", $sb.ToString(), $u8)
-"items $($req.Count), events $($ev.Count), gifts $($gift.Count), meal rows $($mealRows.Count), types " + (($types.Keys | ForEach-Object { "$_=$($types[$_].Count)" }) -join ' ')
+"items $($req.Count), events $($ev.Count), gifts $($gift.Count), meal rows $($mealRows.Count)"
