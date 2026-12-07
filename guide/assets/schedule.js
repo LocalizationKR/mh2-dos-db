@@ -9,7 +9,6 @@
   var C = window.CAL, M = window.CAL_META || { tz: "Europe/Berlin", startHour: 0 }, Q = window.QKO || {};
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
-  var GUIDE = "";
   if (!C) { $("now").textContent = "일정 자료를 불러오지 못했습니다."; return; }
 
   // 특매 한글 (한글 패치 아이템 이름). 위키에 새 특매가 생기면 일본어 그대로 보인다
@@ -40,7 +39,7 @@
   function qName(e) { var q = Q[e.japanese]; return q ? q[1] : e.japanese; }
   function qLink(e) {
     var q = Q[e.japanese], st = '<span class="stars">★' + e.stars + "</span> ";
-    return q ? '<a class="xlink" href="' + GUIDE + "quests.html#" + q[0] + '" title="' + esc(e.japanese) + '">' + st + esc(q[1]) + "</a>" : "<span>" + st + esc(e.japanese) + "</span>";
+    return q ? '<a class="xlink" href="quests.html#' + q[0] + '" title="' + esc(e.japanese) + '">' + st + esc(q[1]) + "</a>" : "<span>" + st + esc(e.japanese) + "</span>";
   }
   function nextChange(now) {
     var cur = dayKey(srvParts(now)), t = Math.floor(now / 3600000) * 3600000;
@@ -48,20 +47,20 @@
     return null;
   }
   var tfmt = function (ms, opt) { return new Date(ms).toLocaleString("ko-KR", opt); };
+  var when = function (ms) { return tfmt(ms, { month: "numeric", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit" }); };
 
   function render() {
     var now = Date.now(), sp = srvParts(now), shop = shopKo(shopOf(sp)), nc = nextChange(now);
     var left = nc ? Math.max(0, nc - now) : 0, hh = Math.floor(left / 3600000), mm = Math.floor(left % 3600000 / 60000);
     $("now").innerHTML = '<div class="sch-now"><span class="big">서버 날짜 ' + sp.m + "월 " + sp.d + "일</span>" +
       "<span>오늘의 특매: <span class=\"shop" + (shop.d ? "" : " none") + "\">" + esc(shop.n) + "</span></span>" +
-      (nc ? "<span>다음 변경: <b>" + tfmt(nc, { month: "numeric", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit" }) + "</b> (" + hh + "시간 " + mm + "분 남음)</span>" : "") + "</div>" +
+      (nc ? "<span>다음 변경: <b>" + when(nc) + "</b> (" + hh + "시간 " + mm + "분 남음)</span>" : "") + "</div>" +
       (shop.d ? '<div class="shopd">' + esc(shop.d) + "</div>" : "");
 
     // 오늘의 이벤트: 한글 패치 용어 퀘스트 상세(공략 사이트와 같은 모양)
     $("today").innerHTML = eventsOf(sp).map(function (x) {
       var q = Q[x.e.japanese];
-      if (!q) return '<p class="note">' + esc(x.e.japanese) + " (한글 자료 없음)</p>";
-      return q[3].replace(/href="([a-z0-9-]+\.html)/g, 'href="' + GUIDE + "$1");
+      return q ? q[3] : '<p class="note">' + esc(x.e.japanese) + " (한글 자료 없음)</p>";
     }).join("") || '<p class="note">이벤트 퀘스트 없음</p>';
 
     // 이번 주: 오늘(한국 날짜)부터 7일, 하루를 서버 날짜 구간으로 나눔
@@ -97,7 +96,6 @@
     var nextDN = (sec - inDay + (isDay ? DAY_S / 2 : DAY_S)) * 1000;
     var seasonStart = Math.floor(sec / SEASON_S) * SEASON_S;
     var left = function (ms) { var l = Math.max(0, ms - now), h = Math.floor(l / 3600000), m = Math.floor(l % 3600000 / 60000); return (h ? h + "시간 " : "") + m + "분 남음"; };
-    var when = function (ms) { return tfmt(ms, { month: "numeric", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit" }); };
     var nexts = "";
     for (var k = 1; k <= 3; k++) { var t = (seasonStart + k * SEASON_S) * 1000; nexts += "<span>" + when(t) + ' <span class="s">→</span> <b>' + SEASONS[seasonAt(seasonStart + k * SEASON_S)] + "</b></span>"; }
     el.innerHTML = '<div class="sch-now"><span class="clk-season s' + si + '">' + SEASONS[si] + "</span>" +

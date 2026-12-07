@@ -12,7 +12,7 @@ if (-not ('G' -as [type])) {
 [G]::LoadProse("$PSScriptRoot\prose_ko.tsv")
 foreach ($f in 'armor_skills','items','monsters','weapons','armor','quests','meals','maps') { [G]::CollectNames([G]::Load($f)) }
 
-# 폰트(Spoqa Han Sans Neo, OFL — 2026-11-23 Galmuri11에서 변경)와 라이선스. Bold 대신 Medium을 굵은 글씨로 씀
+# 폰트(Spoqa Han Sans Neo・Wanted Sans, OFL)와 라이선스. Bold 대신 Medium을 굵은 글씨로 씀
 $fd = "$root\guide\fonts"; New-Item -ItemType Directory -Force $fd | Out-Null
 $sp = "$root\work\font\SpoqaHanSansNeo_all"
 foreach ($p in @("$sp\SpoqaHanSansNeo_TTF_subset\SpoqaHanSansNeo-Regular.woff2", "$sp\SpoqaHanSansNeo_TTF_subset\SpoqaHanSansNeo-Medium.woff2", "$sp\LICENSE", "$root\work\font\WantedSans-1.0.3\webfonts\static\complete\woff2\WantedSans-Regular.woff2", "$root\work\font\WantedSans-1.0.3\webfonts\static\complete\woff2\WantedSans-Medium.woff2", "$root\work\font\WantedSans-1.0.3\OFL.txt")) {

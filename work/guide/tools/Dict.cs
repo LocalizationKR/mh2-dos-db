@@ -64,12 +64,11 @@ public static class Dict
         if (!Map.ContainsKey(k)) { Map[k] = Clean(ko); Src[k] = name; }
     }
 
-    public static void Add(string ja, string ko) { Map[Key(ja)] = ko; Src[Key(ja)] = "manual"; }
+    public static void Add(string ja, string ko) { string k = Key(ja); Map[k] = ko; Src[k] = "manual"; }
 
     public static string Get(string ja)
     {
-        string v; if (Map.TryGetValue(Key(ja), out v)) return v;
-        string k = Key(ja);
+        string k = Key(ja), v; if (Map.TryGetValue(k, out v)) return v;
         if (k.Length >= 30) { string f = Fuzzy(k); if (f != null) { Map[k] = f; return f; } }
         return null;
     }

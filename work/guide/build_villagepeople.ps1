@@ -15,6 +15,8 @@ function KoItem([string]$ja) {
   $ko + $note
 }
 function Esc([string]$s) { [Net.WebUtility]::HtmlEncode($s) }
+# 전각 숫자(０～９) → 반각
+function Half([string]$s) { -join ($s.ToCharArray() | ForEach-Object { if ([int]$_ -ge 0xFF10 -and [int]$_ -le 0xFF19) { [char]([int]$_ - 0xFF10 + 48) } else { $_ } }) }
 
 # 용어(게임 안 표기 기준)
 $T = @{ '一般' = '일반'; '工房関係者' = '공방 관계자'; '港関係者' = '항구 관계자'
@@ -46,13 +48,13 @@ foreach ($base in 0, 4, 8, 12) { for ($r = 1; $r -lt $g.Count; $r++) { $row = $g
 $ev = [HtmlGrid]::Parse($tables[4].Value) | Select-Object -Skip 1 | ForEach-Object { , @((Tr $_[0]), (Tr $_[1]), $_[2], $(if ($_.Length -gt 3) { Tr $_[3] } else { '' })) }
 
 # 5) 선물 (표 6), 누적 인원 (표 7)
-$gift = [HtmlGrid]::Parse($tables[5].Value) | Select-Object -Skip 1 | ForEach-Object { $r = $_; , @(($r[0] -replace '１', '1' -replace '２', '2' -replace '３', '3' -replace '４', '4' -replace '５', '5' -replace '回目', '회째'), "$(KoItem $r[1]) $($r[2])", "$(KoItem $r[3]) $($r[4])", "$(KoItem $r[5]) $($r[6])") }
-$cum = [HtmlGrid]::Parse($tables[6].Value) | Select-Object -Skip 1 | ForEach-Object { $n = $_[0] -replace '人目', '' ; $n = -join ($n.ToCharArray() | ForEach-Object { if ([int]$_ -ge 0xFF10 -and [int]$_ -le 0xFF19) { [char]([int]$_ - 0xFF10 + 48) } else { $_ } }); , @("${n}번째", ($_[1] -replace '星鉄', '성철 ')) }
+$gift = [HtmlGrid]::Parse($tables[5].Value) | Select-Object -Skip 1 | ForEach-Object { $r = $_; , @(((Half $r[0]) -replace '回目', '회째'), "$(KoItem $r[1]) $($r[2])", "$(KoItem $r[3]) $($r[4])", "$(KoItem $r[5]) $($r[6])") }
+$cum = [HtmlGrid]::Parse($tables[6].Value) | Select-Object -Skip 1 | ForEach-Object { $n = Half ($_[0] -replace '人目', ''); , @("${n}번째", ($_[1] -replace '星鉄', '성철 ')) }
 
 # 6) 식사 초대 (표 8)
 $meal = [HtmlGrid]::Parse($tables[7].Value); $who = $meal[1] | Select-Object -Skip 1 | ForEach-Object { (($_ -split "`n") | ForEach-Object { Tr $_ }) -join ', ' }
 $fx = { param($s) $s -replace '体力', '체력' -replace 'スタミナ', '스태미나' -replace '防御', '방어' -replace '攻撃', '공격' }
-$mealRows = $meal | Select-Object -Skip 2 | ForEach-Object { , @((($_[0] -replace 'マイハウスレベル', '마이하우스 LV') -replace '１','1' -replace '２','2' -replace '３','3'), (& $fx $_[1]), (& $fx $_[2]), (& $fx $_[3])) }
+$mealRows = $meal | Select-Object -Skip 2 | ForEach-Object { , @((Half ($_[0] -replace 'マイハウスレベル', '마이하우스 LV')), (& $fx $_[1]), (& $fx $_[2]), (& $fx $_[3])) }
 
 # HTML
 $sb = New-Object Text.StringBuilder
@@ -129,6 +131,13 @@ $sorted = @($eff.Values | Sort-Object -Descending); $cut = $sorted[[Math]::Min($
 $starKeys = @($eff.Keys | Where-Object { $eff[$_] -ge $cut } | Sort-Object @{ e = { $eff[$_] }; Descending = $true }, @{ e = { $_ } })
 
 
+# 아이템 페이지(items.html) 링크: 일본어 이름・한글 이름 → item-번호
+$itemJa = @{}; $itemKo = @{}
+$ih = [IO.File]::ReadAllText("$root\guide\items.html", $u8)
+foreach ($m in [regex]::Matches($ih, '<tr id="item-(\d+)"><td>.*?<b>((?:[^<]|<wbr>)+?) <span class="ja">([^<]+)</span>')) { $id = $m.Groups[1].Value; $ko = ($m.Groups[2].Value -replace '<wbr>', '').Trim(); if (-not $itemJa[$m.Groups[3].Value]) { $itemJa[$m.Groups[3].Value] = $id }; if (-not $itemKo[$ko]) { $itemKo[$ko] = $id } }
+# 1개당 친밀도가 높은 납품(상위 15%) 표시
+function Star([double]$best) { if ($best -ge $cut) { '<span class="star" title="1개당 친밀도가 높은 납품">⭐</span> ' } else { '' } }
+
 # 1-2) 마을 진행 순서 + 마을 NPC별 의뢰 (게임 데이터 ov3에서 직접 읽음, tools/VillageReq.cs)
 . "$PSScriptRoot\villagepeople_offers.ps1"
 
@@ -143,7 +152,6 @@ A '<div class="xw"><table><tr><th>가게</th><th>입항 때 바뀌는 상품</th
 A '<tr><td>도구점 주인<div class=ja>「방금 항구의 대형선이 돌아왔어요!」</div></td><td>추가: 낚시반딧불, 낚시용파리미끼, 벌꿀, 마비함정, 개축달인・장인술, 개축달인・금전술<br>빠짐: 회복약</td></tr>'
 A '<tr><td>식재료 상인<div class=ja>「오늘은 특별한 날이야!」</div></td><td>추가: 하얀반점토마토, 은쌀풀, 민물장어, 스파이스웜</td></tr>'
 A '</table></div></details>'
-$qpt = ($q | ForEach-Object { "{0} {1}" -f ($_[0] -replace '１','1' -replace '２','2' -replace '３','3' -replace '４','4'), $_[1] }) -join ', '
 A '<details class="sec"><summary>친밀도를 효율적으로 올리는 순서</summary><ol class="tips">'
 A '<li><b>공방부터 노리기:</b> <b><u class=lv>공방 LV3</u></b>이고 공방 관계자 친밀도 합계가 <b>20pt</b>면 「용 장인」, <b><u class=lv>항구 LV3</u></b>이고 항구 관계자 합계가 <b>50pt</b>마다 「대형선 입항」이 생깁니다. 공방 쪽 필요량이 적으니 먼저 노리기 좋습니다.</li>'
 A '<li><b>납품은 아래 순서의 아이템부터:</b> 1개당 친밀도가 높은 순서입니다. 요구 수가 여러 단계면 적힌 단계로 납품할 때 가장 효율이 좋습니다.<ol class="best">'
@@ -151,17 +159,13 @@ foreach ($k in $starKeys) { A ("<li><b>{0}</b> <span class=eff>{1:0.##}pt/개 ({
 A '</ol></li></ol></details>'
 
 A '<details class="sec"><summary>퀘스트 레벨별 친밀도</summary><div class="xw"><table style="max-width:320px"><tr><th>퀘스트 레벨</th><th>친밀도</th></tr>'
-foreach ($r in $q) { A ("<tr><td>{0}</td><td class=n>{1}</td></tr>" -f (Esc ($r[0] -replace '１', '1' -replace '２', '2' -replace '３', '3' -replace '４', '4')), (Esc $r[1])) }
+foreach ($r in $q) { A ("<tr><td>{0}</td><td class=n>{1}</td></tr>" -f (Esc (Half $r[0])), (Esc $r[1])) }
 A '</table></div></details>'
 A '<details class="sec"><summary>납품 아이템별 친밀도</summary><p class="note">같은 아이템도 요구 수가 많으면 친밀도가 더 오릅니다. 이름으로 찾을 수 있습니다. <b>⭐ = 1개당 친밀도가 높은 효율 좋은 납품</b>(상위 15%).</p>'
 A '<input type="search" id="q" placeholder="아이템 이름 검색 (예: 버섯)" oninput="f()"><div class="xw"><table id="items"><tr><th>아이템</th><th>요구 수 → 친밀도</th></tr>'
-# 아이템 페이지(items.html) 링크: 일본어 이름 → item-번호 (없으면 한글 이름으로)
-$itemJa = @{}; $itemKo = @{}
-$ih = [IO.File]::ReadAllText("$root\guide\items.html", (New-Object Text.UTF8Encoding $false))
-foreach ($m in [regex]::Matches($ih, '<tr id="item-(\d+)"><td>.*?<b>((?:[^<]|<wbr>)+?) <span class="ja">([^<]+)</span>')) { $id = $m.Groups[1].Value; if (-not $itemJa[$m.Groups[3].Value]) { $itemJa[$m.Groups[3].Value] = $id }; if (-not $itemKo[($m.Groups[2].Value -replace '<wbr>','').Trim()]) { $itemKo[($m.Groups[2].Value -replace '<wbr>','').Trim()] = $id } }
 $linked = 0; $unlinked = @()
 foreach ($k in ($req.Keys | Sort-Object)) { $v = $req[$k]; $tiers = ($v.tiers | ForEach-Object { "$($_[0]) → $($_[1])" }) -join '<br>'
-  $star = if ($eff[$k] -ge $cut) { '<span class="star" title="1개당 친밀도가 높은 납품">⭐</span> ' } else { '' }
+  $star = Star $eff[$k]
   $jaBase = ($v.ja -replace '\s*（[^）]*）\s*$', '').Trim()
   $iid = if ($itemJa[$v.ja]) { $itemJa[$v.ja] } elseif ($itemJa[$jaBase]) { $itemJa[$jaBase] } else { $itemKo[$k] }
   $nm = if ($iid) { $linked++; "<a class=""xlink"" href=""items.html#item-$iid"">$(Esc $k)</a>" } else { $unlinked += $k; (Esc $k) }

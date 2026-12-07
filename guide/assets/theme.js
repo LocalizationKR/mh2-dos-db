@@ -31,7 +31,6 @@
     var paint = function () {
       var dark = root.getAttribute("data-theme") === "dark";
       btn.innerHTML = dark ? '<img class="ti" src="images/theme_airou.png" alt="라이트">' : '<img class="ti" src="images/theme_melynx.png" alt="다크">'; // 라이트 버튼=아이루, 다크 버튼=메라루
-     
       btn.title = dark ? "라이트 모드로 바꾸기" : "다크 모드로 바꾸기";
       btn.setAttribute("aria-label", btn.title);
     };
@@ -68,7 +67,7 @@
     var KEYS = "mh2-visits3", cached = null;
     try { cached = JSON.parse(sessionStorage.getItem(KEYS) || "null"); } catch (e) {}
     if (cached && cached.day === day) { show(cached.t, cached.a); return; }
-    var site = "https://xofldla.github.io/mh2-dos-db/?c=2026-11-21"; // 2026-11-21 사용자 요청으로 초기화: 카운터 키를 새로 만들어 0부터 다시 센다. 2026-12-06 계정 이름이 LocalizationKR로 바뀌었지만 이 문자열은 카운터 키일 뿐이라 그대로 둔다(바꾸면 방문 수가 0이 됨)
+    var site = "https://xofldla.github.io/mh2-dos-db/?c=2026-11-21"; // 카운터 키일 뿐 실제 주소가 아니다. 바꾸면 방문 수가 0부터 다시 시작된다
     var hit = function (u) { return fetch("https://hitscounter.dev/api/hit?output=json&url=" + encodeURIComponent(u)).then(function (r) { return r.json(); }); };
     Promise.all([hit(site + "&day=" + day), hit(site)]).then(function (r) {
       var t = r[0] && r[0].total_hits, a = r[1] && r[1].total_hits; if (a == null) throw 0;

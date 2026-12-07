@@ -10,10 +10,7 @@ $idName = @{}; foreach ($l in [IO.File]::ReadAllLines("$root\work\saveeditor\Cor
 $ttl = @{}; foreach ($l in [IO.File]::ReadAllLines("$root\work\trans\dict_ov3_b14.tsv", $u8) | Select-Object -Skip 1) { $c = $l -split "`t"; if ($c.Count -ge 2 -and -not $ttl.ContainsKey($c[0])) { $ttl[$c[0]] = $c[1] } }
 function VName([int]$id) { $n = $idName[$id]; if (-not $n) { throw "no item name: $id" }; $n }
 function VTitle([string]$ja) { $k = $ttl[$ja]; if (-not $k) { throw "no title: $ja" }; ($k -replace '^[◆◇]', '' -replace '[◆◇]$', '') }
-# 아이템 페이지 링크(한글 이름 → items.html#item-N)
-$vLink = @{}; $ihv = [IO.File]::ReadAllText("$root\guide\items.html", $u8)
-foreach ($m in [regex]::Matches($ihv, '<tr id="item-(\d+)"><td>.*?<b>((?:[^<]|<wbr>)+?) <span class="ja">')) { $k = ($m.Groups[2].Value -replace '<wbr>', '').Trim(); if (-not $vLink[$k]) { $vLink[$k] = $m.Groups[1].Value } }
-function VItem([int]$id) { $n = VName $id; $i = $vLink[$n]; if ($i) { "<a class=""xlink"" href=""items.html#item-$i"">$(Esc $n)</a>" } else { Esc $n } }
+function VItem([int]$id) { $n = VName $id; $i = $itemKo[$n]; if ($i) { "<a class=""xlink"" href=""items.html#item-$i"">$(Esc $n)</a>" } else { Esc $n } }
 function VWants($st) { ($st.Wants | ForEach-Object { "$(VItem $_.Item) ×$($_.Count)" }) -join ', ' }
 function S([int]$i) { "「$(Esc (VTitle $vSt[$i].Title))」" }
 function Lv([string]$s) { "<span class=""lvup"">$s</span>" }
@@ -129,7 +126,7 @@ A '<div class="ptabs">'
 foreach ($kd in 0, 1, 2) { A "<div class=""pgrp""><span class=""pk"">$($kindName[$kd])</span>"; foreach ($i in $order | Where-Object { $vNpc[$_].Kind -eq $kd }) { A "<button type=""button"" class=""$((LvC $people[$i]).Trim())"" data-p=""p$i"">$(Esc $people[$i])</button>" }; A '</div>' }
 A '<div class="pgrp"><span class="pk">기타</span><button type="button" data-p="p14">행상 할머니</button><button type="button" data-p="p16">용 장인</button><button type="button" data-p="p15">발굴 마니아 (갱도)</button></div></div>'
 
-# NPC 스크린샷(2026-12-04 사용자 제공, 인물 부분만 3:4로 잘라 모두 270×360px, guide/images/npc/p번호.jpg)
+# NPC 스크린샷(인물 부분만 3:4로 잘라 모두 270×360px, guide/images/npc/p번호.jpg)
 function NpcImg($id, $name) { $f = "$root\guide\images\npc\p$id.jpg"; if (-not (Test-Path $f)) { return '' }; Add-Type -AssemblyName System.Drawing; $im = [Drawing.Image]::FromFile($f); $w = $im.Width; $h = $im.Height; $im.Dispose(); "<img class=""npcshot"" src=""images/npc/p$id.jpg"" alt=""$name"" loading=""lazy"" width=""$w"" height=""$h"">" }
 function FixedTable([string]$who) {
   $rows = $fixed[$who]; if (-not $rows) { return '<p class="note">고정 의뢰 없음.</p>' }
@@ -142,7 +139,7 @@ function RepTable($early, $late) {
     $key = "$($it.Item)/$($it.C1)/$($it.C2)"; if ($seen[$key]) { continue }; $seen[$key] = 1
     $opt = if ($it.C1 -eq $it.C2) { "$($it.C1)개 → $($it.P1)pt" } else { "$($it.C1)개 → $($it.P1)pt <span class=pt>/</span> $($it.C2)개 → $($it.P2)pt" }
     $best = [Math]::Max($it.P1 / [double]$it.C1, $it.P2 / [double]$it.C2)
-    $star = if ($best -ge $cut) { '<span class="star" title="1개당 친밀도가 높은 납품">⭐</span> ' } else { '' }
+    $star = Star $best
     $tag = if ($set[1]) { ' <span class="late">후반</span>' } else { '' }
     $cnt++; $s += "<tr><td>$star$(VItem $it.Item)$tag</td><td>$opt</td></tr>" } } }
   "<details class=""rep""><summary>아이템 목록 <span class=""cnt"">${cnt}개</span></summary>" + $s + '</table></div></details>' }

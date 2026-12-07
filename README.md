@@ -32,5 +32,5 @@ powershell -NoProfile -File work\guide\publish.ps1 -Message "수정 내용"
 - 수치・데이터: [Monster Hunter Oldschool MH2 Wiki](https://wiki.mholdschool.com/mh2/), mmPotato 「モンスターハンター２解析情報」, 조합법(재료・성공률・개수): [ＭＨ２@Wiki 「調合」](https://w.atwiki.jp/alter2/pages/32.html)
 - 지도・아이콘・몬스터 그림: 같은 위키 (몬스터 그림은 크기를 줄임)
 - 지역・마을 아이콘: 이 공략을 위해 새로 그린 픽셀 그림
-- 글꼴: Galmuri11 (quiple, SIL Open Font License 1.1) — `guide/fonts/LICENSE_Galmuri.txt`
+- 글꼴: Spoqa Han Sans Neo, Wanted Sans, M PLUS Rounded 1c (SIL Open Font License 1.1) — `guide/fonts/LICENSE_*.txt`. 제목 그림은 G마켓 산스
 - 게임 이름・용어의 권리는 CAPCOM 에 있습니다. 비영리 팬 공략입니다.

@@ -14,11 +14,12 @@
   // 발동 스킬 이름 가나다순. 숫자는 크기 순(+3 < +10), 【소】【중】【대】는 소→중→대 순
   var sortKey = function (n) { return n.replace(/【소】/g, "【1】").replace(/【중】/g, "【2】").replace(/【대】/g, "【3】"); };
   stages.sort(function (a, b) { return sortKey(a.n).localeCompare(sortKey(b.n), "ko", { numeric: true }) || a.pts - b.pts; });
+  var findStage = function (sk, pts) { return stages.filter(function (s) { return s.sk === sk && s.pts === pts; })[0]; };
   var picked = [];
 
   // 분류 탭: 전체 / 공격계 / 방어계 / 유틸계 (검색어가 있으면 모든 분류에서 찾는다)
   var CATS = ["공격계", "방어계", "유틸계"], CATICO = ["⚔️", "🛡️", "🧰"], cat = -1;
-  try { var c0 = store.get("mh2-sim-cat"); if (c0 !== null) cat = +c0; } catch (e) {}
+  var c0 = store.get("mh2-sim-cat"); if (c0 !== null) cat = +c0;
   function renderCats() {
     var cnt = [0, 0, 0]; stages.forEach(function (s) { cnt[s.cat]++; });
     $("skcat").innerHTML = '<button type="button" data-c="-1"' + (cat === -1 ? ' class="on"' : "") + '>전체 <span class="cnt">' + stages.length + "</span></button>" +
@@ -52,7 +53,7 @@
   $("sklist").addEventListener("click", function (e) {
     var b = e.target.closest("button[data-sk]"); if (!b) return;
     var sk = +b.getAttribute("data-sk"), pts = +b.getAttribute("data-p");
-    var st = stages.filter(function (s) { return s.sk === sk && s.pts === pts; })[0];
+    var st = findStage(sk, pts);
     var i = picked.findIndex(function (p) { return p.sk === sk; });
     if (i >= 0 && picked[i].pts === pts) picked.splice(i, 1); /* 같은 스킬을 다시 누르면 뺀다 */ else if (i >= 0) picked[i] = st; else if (picked.length < 10) picked.push(st);
     renderChips();
@@ -70,7 +71,7 @@
   if (saved.sex !== undefined) document.querySelector('input[name="sex"][value="' + saved.sex + '"]').checked = true;
   if (saved.rar) $("rar").value = saved.rar; if (saved.ws !== undefined) $("ws").value = saved.ws;
   if (saved.noneg) $("noneg").checked = true; if (saved.sort) $("sort").value = saved.sort;
-  try { JSON.parse(store.get("mh2-sim-skills") || "[]").slice(0, 10).forEach(function (x) { var st = stages.filter(function (s) { return s.sk === x[0] && s.pts === x[1]; })[0]; if (st) picked.push(st); }); } catch (e) {}
+  try { JSON.parse(store.get("mh2-sim-skills") || "[]").slice(0, 10).forEach(function (x) { var st = findStage(x[0], x[1]); if (st) picked.push(st); }); } catch (e) {}
   renderChips();
 
   // 검색
@@ -137,5 +138,5 @@
       worker.postMessage(o);
     } else setTimeout(function () { done(C.search(D, o), o); }, 10);
   });
-  $("sort").addEventListener("change", function () { if (last) { $("go").click(); } });
+  $("sort").addEventListener("change", function () { if (last) $("go").click(); });
 })();

@@ -1,4 +1,4 @@
-// 사이트 일본어 글꼴(M PLUS Rounded 1c, OFL 1.1, 예약 글꼴 이름 없음)을 사이트에 실제 쓰인 글자만 남겨 woff2로 자른다. (2026-11-23)
+// 사이트 일본어 글꼴(M PLUS Rounded 1c, OFL 1.1, 예약 글꼴 이름 없음)을 사이트에 실제 쓰인 글자만 남겨 woff2로 자른다.
 // 사용: node work/guide/subset_ja.mjs   (publish.ps1에서 제목 이미지 다음에 실행)
 // subset-font는 work/fonts_ext/node(git 제외)에 설치: cd work/fonts_ext/node; npm install subset-font@2 --ignore-scripts
 import { createRequire } from "module";

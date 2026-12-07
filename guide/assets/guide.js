@@ -4,6 +4,10 @@ function safeDec(s) { try { return decodeURIComponent(s); } catch (e) { return S
 (function () {
   var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
                 set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+  var $$ = function (sel, root) { return [].slice.call((root || document).querySelectorAll(sel)); };
+  var page = location.pathname.split("/").pop();
+  // 주소 #… 가 가리키는 요소 (없으면 null)
+  var hashTarget = function () { return location.hash ? document.getElementById(safeDec(location.hash.slice(1))) : null; };
 
   // 맨 위로 버튼 (오른쪽 아래, 조금 내려가면 나타남)
   var top = document.createElement("button");
@@ -46,14 +50,14 @@ function safeDec(s) { try { return decodeURIComponent(s); } catch (e) { return S
   // 맵: 낮/밤(구조) 탭
   function showVariant(sec, v) {
     if (!sec) return;
-    [].forEach.call(sec.querySelectorAll(".vtabs button"), function (b) { var on = b.getAttribute("data-v") === v; b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false"); });
-    [].forEach.call(sec.querySelectorAll(".variant"), function (d) { d.classList.toggle("off", d.getAttribute("data-v") !== v); });
+    $$(".vtabs button", sec).forEach(function (b) { var on = b.getAttribute("data-v") === v; b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false"); });
+    $$(".variant", sec).forEach(function (d) { d.classList.toggle("off", d.getAttribute("data-v") !== v); });
   }
   function showTime(t) {
-    [].forEach.call(document.querySelectorAll("section.loc"), function (sec) {
+    $$("section.loc").forEach(function (sec) {
       var b = sec.querySelector('.vtabs button[data-t="' + t + '"]'); if (b) showVariant(sec, b.getAttribute("data-v"));
     });
-    [].forEach.call(document.querySelectorAll(".daynight button"), function (b) { b.classList.toggle("on", b.getAttribute("data-all") === t); });
+    $$(".daynight button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-all") === t); });
     store.set("mh2-time", t);
   }
   document.addEventListener("click", function (e) {
@@ -65,7 +69,7 @@ function safeDec(s) { try { return decodeURIComponent(s); } catch (e) { return S
     var t0 = store.get("mh2-time"); showTime(t0 === "night" ? "night" : "day");
     // 링크로 숨은 탭 안의 대상에 오면 그 탭을 연다
     var openHash = function () {
-      var id = location.hash ? safeDec(location.hash.slice(1)) : ""; var el = id && document.getElementById(id);
+      var el = hashTarget();
       var v = el && (el.classList.contains("variant") ? el : el.closest(".variant"));
       if (v) { showVariant(v.closest("section.loc"), v.getAttribute("data-v")); el.scrollIntoView(); }
     };
@@ -76,7 +80,6 @@ function safeDec(s) { try { return decodeURIComponent(s); } catch (e) { return S
   if (window.MP) (function () {
     var st = { s: 0, r: 0, q: "", off: {} };
     try { var sv = JSON.parse(store.get("mh2-mapf") || "{}"); if (sv.s >= 0) st.s = sv.s; if (sv.r >= 0) st.r = sv.r; } catch (e) {}
-    var $$ = function (sel, root) { return [].slice.call((root || document).querySelectorAll(sel)); };
     var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
     var ico = function (cls) { var m = /^(\w+)-icon ([\w-]+-icon)/.exec(cls || ""); return m ? '<i class="ico ' + m[1] + "-icon " + m[2] + '"></i>' : ""; };
     function hasItem(d) {
@@ -99,6 +102,8 @@ function safeDec(s) { try { return decodeURIComponent(s); } catch (e) { return S
       document.getElementById("mqn").textContent = st.q ? total + "곳" : "";
       store.set("mh2-mapf", JSON.stringify({ s: st.s, r: st.r }));
     }
+    var setOff = function (k, off) { if (off) st.off[k] = 1; else delete st.off[k]; };
+    var closeP = function () { document.getElementById("wpop").hidden = true; setHash(""); };
     function showRegion(id) {
       $$(".mregion .rg").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-loc") === id); });
       $$("section.loc").forEach(function (s) { s.classList.toggle("off", s.id !== id); });
@@ -128,18 +133,18 @@ function safeDec(s) { try { return decodeURIComponent(s); } catch (e) { return S
       var se = t.closest(".mseason .se"); if (se) { st.s = +se.getAttribute("data-s"); apply(); return; }
       var rg = t.closest(".mregion .rg"); if (rg) { showRegion(rg.getAttribute("data-loc")); return; }
       var rk = t.closest(".mchip.rk"); if (rk) { st.r = +rk.getAttribute("data-r"); apply(); return; }
-      var all = t.closest(".mchip.all"); if (all) { var on = all.getAttribute("data-all") === "1"; $$(".mchip.kd input").forEach(function (i) { if (on) delete st.off[i.getAttribute("data-k")]; else st.off[i.getAttribute("data-k")] = 1; }); apply(); return; }
+      var all = t.closest(".mchip.all"); if (all) { var on = all.getAttribute("data-all") === "1"; $$(".mchip.kd input").forEach(function (i) { setOff(i.getAttribute("data-k"), !on); }); apply(); return; }
       var pr = t.closest(".prk button"); if (pr) { st.r = +pr.getAttribute("data-r"); apply(); openP(document.querySelector("#wpop .wp-body").getAttribute("data-p")); return; }
       var pt = t.closest(".mapbox .pt, .xpt"); if (pt) { openP(pt.getAttribute("data-p")); return; }
-      var pop = document.getElementById("wpop"); if (t === pop || t.closest(".wp-x")) { pop.hidden = true; setHash(""); }
+      if (t === document.getElementById("wpop") || t.closest(".wp-x")) closeP();
     });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape") { document.getElementById("wpop").hidden = true; setHash(""); } });
-    $$(".mchip.kd input").forEach(function (i) { i.addEventListener("change", function () { if (i.checked) delete st.off[i.getAttribute("data-k")]; else st.off[i.getAttribute("data-k")] = 1; apply(); }); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeP(); });
+    $$(".mchip.kd input").forEach(function (i) { i.addEventListener("change", function () { setOff(i.getAttribute("data-k"), !i.checked); apply(); }); });
     // 소분류 묶음 켜기/끄기
     $$(".mchip.grp").forEach(function (g) { g.addEventListener("click", function () {
       var gi = g.getAttribute("data-grp"), ins = $$('.mchip.kd[data-grp="' + gi + '"] input');
       var allOn = ins.every(function (i) { return !st.off[i.getAttribute("data-k")]; });
-      ins.forEach(function (i) { if (allOn) st.off[i.getAttribute("data-k")] = 1; else delete st.off[i.getAttribute("data-k")]; });
+      ins.forEach(function (i) { setOff(i.getAttribute("data-k"), allOn); });
       apply(); g.classList.toggle("on", !allOn);
     }); });
     // 확대 (100~300%). 포인트는 % 위치라 확대해도 제자리
@@ -184,8 +189,8 @@ function safeDec(s) { try { return decodeURIComponent(s); } catch (e) { return S
       if (st.q) { var cur = document.querySelector(".mregion .rg.on"); if (!cur.classList.contains("has")) { var f = document.querySelector(".mregion .rg.has"); if (f) showRegion(f.getAttribute("data-loc")); } }
     }, 200); });
     var r0 = store.get("mh2-maprg"); if (r0 && document.getElementById(r0)) showRegion(r0);
-    var hh = location.hash && document.getElementById(safeDec(location.hash.slice(1)));
-    var hs = hh && hh.closest && hh.closest("section.loc"); if (hs) showRegion(hs.id);
+    var hh = hashTarget();
+    var hs = hh && hh.closest("section.loc"); if (hs) showRegion(hs.id);
     // 아이템 페이지의 「채집」 링크(maps.html?item=이름#loc-…): 그 아이템으로 검색해 포인트를 빛나게 하고, 없으면 나오는 계절・등급으로 바꾼다
     var qi = /[?&]item=([^&#]+)/.exec(location.search), itemArrive = false;
     if (qi) {
@@ -208,49 +213,48 @@ function safeDec(s) { try { return decodeURIComponent(s); } catch (e) { return S
 
   // 여러 단 탭 (퀘스트: 마을 → 분류). 버튼 묶음 .gtabs[data-g] ↔ 패널 .gpanel[data-g][data-t]
   if (document.querySelector(".gtabs")) {
-    var gkey = function (g) { return "mh2-g:" + location.pathname.split("/").pop() + ":" + g; };
+    var gkey = function (g) { return "mh2-g:" + page + ":" + g; };
     var showG = function (g, t) {
-      [].forEach.call(document.querySelectorAll('.gtabs[data-g="' + g + '"] button'), function (b) { b.classList.toggle("on", b.getAttribute("data-t") === String(t)); });
-      [].forEach.call(document.querySelectorAll('.gpanel[data-g="' + g + '"]'), function (p) { p.classList.toggle("off", p.getAttribute("data-t") !== String(t)); });
+      $$('.gtabs[data-g="' + g + '"] button').forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-t") === String(t)); });
+      $$('.gpanel[data-g="' + g + '"]').forEach(function (p) { p.classList.toggle("off", p.getAttribute("data-t") !== String(t)); });
       store.set(gkey(g), String(t));
     };
     document.addEventListener("click", function (e) { var b = e.target.closest(".gtabs button"); if (b) showG(b.closest(".gtabs").getAttribute("data-g"), b.getAttribute("data-t")); });
-    [].forEach.call(document.querySelectorAll(".gtabs"), function (gt) { var g = gt.getAttribute("data-g"), v = store.get(gkey(g)); if (v !== null && gt.querySelector('button[data-t="' + v + '"]')) showG(g, v); });
-    var gh = location.hash && document.getElementById(safeDec(location.hash.slice(1)));
+    $$(".gtabs").forEach(function (gt) { var g = gt.getAttribute("data-g"), v = store.get(gkey(g)); if (v !== null && gt.querySelector('button[data-t="' + v + '"]')) showG(g, v); });
+    var gh = hashTarget();
     if (gh) { var p = gh; while (p && p.closest) { p = p.closest(".gpanel"); if (!p) break; showG(p.getAttribute("data-g"), p.getAttribute("data-t")); p = p.parentElement; } if (gh.tagName === "DETAILS") gh.open = true; gh.scrollIntoView(); }
+  }
+
+  // 탭 버튼 줄(bar) ↔ section(secSel)[data-c]. 고른 탭은 key 로 기억했다가 다시 연다
+  function catTabs(bar, secSel, key) {
+    var show = function (c) {
+      $$("button", bar).forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-c") === String(c)); });
+      $$(secSel).forEach(function (s) { s.classList.toggle("off", s.getAttribute("data-c") !== String(c)); });
+      store.set(key, String(c));
+    };
+    bar.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) show(b.getAttribute("data-c")); });
+    var c0 = store.get(key); if (c0 !== null && document.querySelector(secSel + '[data-c="' + c0 + '"]')) show(c0);
+    return show;
   }
 
   // 아이템 등: 용도 탭 (검색 중에는 모든 탭을 보여 줌)
   var ctabs = document.querySelector(".ctabs");
   if (ctabs) {
-    var ckey = "mh2-ctab:" + location.pathname.split("/").pop();
-    var showCat = function (c) {
-      [].forEach.call(ctabs.querySelectorAll("button"), function (b) { b.classList.toggle("on", b.getAttribute("data-c") === String(c)); });
-      [].forEach.call(document.querySelectorAll("section.ccat"), function (s) { s.classList.toggle("off", s.getAttribute("data-c") !== String(c)); });
-      store.set(ckey, String(c));
-    };
-    ctabs.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) showCat(b.getAttribute("data-c")); });
-    var cc = store.get(ckey); if (cc !== null && document.querySelector('section.ccat[data-c="' + cc + '"]')) showCat(cc);
-    var h0 = location.hash && document.getElementById(safeDec(location.hash.slice(1)));
-    var sec0 = h0 && h0.closest && h0.closest("section.ccat"); if (sec0) { showCat(sec0.getAttribute("data-c")); h0.scrollIntoView(); }
+    var showCat = catTabs(ctabs, "section.ccat", "mh2-ctab:" + page);
+    var h0 = hashTarget();
+    var sec0 = h0 && h0.closest("section.ccat"); if (sec0) { showCat(sec0.getAttribute("data-c")); h0.scrollIntoView(); }
   }
 
   // 무기 강화 트리: 종류 탭, 아이콘 눌러 상세 창, 이름 찾기
   var wtabs = document.querySelector(".wtabs");
   if (wtabs) {
-    var showClass = function (c) {
-      [].forEach.call(wtabs.querySelectorAll("button"), function (b) { b.classList.toggle("on", b.getAttribute("data-c") === String(c)); });
-      [].forEach.call(document.querySelectorAll("section.wcls"), function (s) { s.classList.toggle("off", s.getAttribute("data-c") !== String(c)); });
-      store.set("mh2-wclass:" + location.pathname.split("/").pop(), String(c));
-    };
-    wtabs.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) showClass(b.getAttribute("data-c")); });
-    var c0 = store.get("mh2-wclass:" + location.pathname.split("/").pop()); if (c0 !== null && document.querySelector('section.wcls[data-c="' + c0 + '"]')) showClass(c0);
+    var showClass = catTabs(wtabs, "section.wcls", "mh2-wclass:" + page);
     var pop = document.getElementById("wpop"), body = pop.querySelector(".wp-body");
     var openW = function (id) {
       if (!window.WD || !(id in window.WD)) return;
       body.innerHTML = window.WD[id]; pop.hidden = false; pop.querySelector(".wp-box").scrollTop = 0; setHash("w-" + id);
       var any = document.querySelector('.wn[data-w="' + id + '"]'); var asec = any && any.closest("section.wcls"); if (asec && asec.classList.contains("off")) showClass(asec.getAttribute("data-c"));
-      [].forEach.call(document.querySelectorAll(".wn.sel"), function (n) { n.classList.remove("sel"); });
+      $$(".wn.sel").forEach(function (n) { n.classList.remove("sel"); });
       var sec = document.querySelector("section.wcls:not(.off)");
       var node = sec && sec.querySelector('.wn[data-w="' + id + '"]'); if (node) node.classList.add("sel");
     };
@@ -265,11 +269,11 @@ function safeDec(s) { try { return decodeURIComponent(s); } catch (e) { return S
     wq.addEventListener("input", function () {
       clearTimeout(wt); wt = setTimeout(function () {
         var s = wq.value.trim().toLowerCase(), first = null, n = 0, cls = null;
-        [].forEach.call(document.querySelectorAll(".wn"), function (b) { b.classList.remove("hit", "dim"); });
+        $$(".wn").forEach(function (b) { b.classList.remove("hit", "dim"); });
         if (s) {
           var cur = document.querySelector("section.wcls:not(.off)");
-          [].forEach.call(document.querySelectorAll(".wn"), function (b) {
-            var hit = b.textContent.toLowerCase().indexOf(s) >= 0 || (window.WD[b.getAttribute("data-w")] || "").toLowerCase().indexOf(s) >= 0 && b.querySelector(".nm").textContent.toLowerCase().indexOf(s) >= 0;
+          $$(".wn").forEach(function (b) {
+            var hit = b.textContent.toLowerCase().indexOf(s) >= 0;
             b.classList.add(hit ? "hit" : "dim"); if (hit) { n++; if (!first || (b.closest("section") === cur && first.closest("section") !== cur)) first = b; }
           });
           if (first) { showClass(first.closest("section").getAttribute("data-c")); first.scrollIntoView({ block: "center", inline: "center" }); }
@@ -282,9 +286,9 @@ function safeDec(s) { try { return decodeURIComponent(s); } catch (e) { return S
   var q = document.getElementById("q"), qn = document.getElementById("qn");
   if (!q) return;
   // 검색 대상: 표의 줄, 카드(몬스터・스킬), 퀘스트
-  var units = [].slice.call(document.querySelectorAll("table.ft tbody tr, section.card, details.mon, details.q"));
+  var units = $$("table.ft tbody tr, section.card, details.mon, details.q");
   var texts = units.map(function (u) { return u.textContent.toLowerCase(); });
-  var groups = [].slice.call(document.querySelectorAll("section.grp"));
+  var groups = $$("section.grp");
   var timer;
   function run() {
     var s = q.value.trim().toLowerCase(), n = 0;
@@ -298,13 +302,12 @@ function safeDec(s) { try { return decodeURIComponent(s); } catch (e) { return S
     groups.forEach(function (g) {
       var any = !s || g.querySelector("table.ft tbody tr:not(.hidden), details.q:not(.hidden), section.card:not(.hidden)");
       g.classList.toggle("hidden", !any);
-      [].slice.call(g.querySelectorAll(".tw")).forEach(function (tw) {
+      $$(".tw", g).forEach(function (tw) {
         if (tw.querySelector("table.ft")) tw.classList.toggle("hidden", !!s && !tw.querySelector("tbody tr:not(.hidden)"));
       });
     });
     qn.textContent = s ? n + "건" : "";
   }
   q.addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(run, 150); });
-  var h = location.hash ? safeDec(location.hash.slice(1)) : "";
-  if (h) { var t = document.getElementById(h); if (t && t.tagName === "DETAILS") t.open = true; }
+  var ht = hashTarget(); if (ht && ht.tagName === "DETAILS") ht.open = true;
 })();

@@ -1,11 +1,11 @@
-/* 몬스터헌터 2 공략 — 공통 스타일 (폰트: Spoqa Han Sans Neo, SIL OFL 1.1, 2026-11-23 Galmuri11에서 변경) */
+/* 몬스터헌터 2 공략 — 공통 스타일 (폰트: Spoqa Han Sans Neo, SIL OFL 1.1) */
 @font-face { font-family: "Spoqa Han Sans Neo"; src: url("../fonts/SpoqaHanSansNeo-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 /* 굵은 글씨는 Bold 대신 Medium(굵다는 의견 반영) */
 @font-face { font-family: "Spoqa Han Sans Neo"; src: url("../fonts/SpoqaHanSansNeo-Medium.woff2") format("woff2"); font-weight: 500 700; font-display: swap; }
-/* 일본어(.ja)는 M PLUS Rounded 1c(OFL 1.1, 2026-11-23 사용자 지정). 사이트에 쓰인 글자만 잘라 씀(work/guide/subset_ja.mjs) */
+/* 일본어(.ja)는 M PLUS Rounded 1c(OFL 1.1). 사이트에 쓰인 글자만 잘라 씀(work/guide/subset_ja.mjs) */
 @font-face { font-family: "M PLUS Rounded 1c"; src: url("../fonts/MPLUSRounded1c-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "M PLUS Rounded 1c"; src: url("../fonts/MPLUSRounded1c-Medium.woff2") format("woff2"); font-weight: 500 700; font-display: swap; }
-/* 영문・숫자는 Wanted Sans(OFL 1.1, 2026-11-23 사용자 지정). unicode-range로 라틴 글자에만 쓰고 한글은 스포카 */
+/* 영문・숫자는 Wanted Sans(OFL 1.1). unicode-range로 라틴 글자에만 쓰고 한글은 스포카 */
 @font-face { font-family: "Wanted Sans"; src: url("../fonts/WantedSans-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0020-007E, U+00A0-00FF, U+2010-2027, U+2030-203A; }
 @font-face { font-family: "Wanted Sans"; src: url("../fonts/WantedSans-Medium.woff2") format("woff2"); font-weight: 500 700; font-display: swap; unicode-range: U+0020-007E, U+00A0-00FF, U+2010-2027, U+2030-203A; }
 

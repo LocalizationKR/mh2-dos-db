@@ -1,4 +1,4 @@
-﻿# 페이지 제목(h1)과 상단 로고를 G마켓 산스 Medium으로(2026-11-23 사용자 지정, 고운바탕에서 변경. 글꼴 파일은 올리지 않고 그림만 올림) 그린 이미지로 바꾼다. (2026-11-13 리틱체에서 변경)
+﻿# 페이지 제목(h1)과 상단 로고를 G마켓 산스 Medium으로 그린 이미지로 바꾼다 (글꼴 파일은 올리지 않고 그림만 올림).
 # 8MB짜리 한글 TTF를 웹폰트로 싣는 대신 제목 글자만 이미지로 만든다. 폰트 파일은 work/fonts_ext(git 제외)에 두고 PNG만 올린다.
 # 이미지는 흰 글자+투명 배경 마스크라, CSS에서 글자색(var(--ink)/var(--acc))을 입혀 라이트/다크 테마를 그대로 따른다.
 # build_mhos.ps1 / build_villagepeople.ps1 다음에 실행 (publish.ps1에 포함). 이미 바뀐 제목도 지금 글꼴로 다시 그린다.
@@ -55,37 +55,36 @@ function Span($r, [string]$text, [string]$cls) {
 }
 
 $cache = @{}
+# 제목 글자 그림 (h: 페이지 제목 26px, l: 상단 로고 16px). 같은 글자는 한 번만 그린다
+function Title([string]$raw, [string]$cls) {
+  $text = [Net.WebUtility]::HtmlDecode($raw)
+  $k = $(if ($cls -eq 'h') { "h1|$text" } else { "logo|$text" })
+  if (-not $cache[$k]) { $cache[$k] = Render $text $TF $(if ($cls -eq 'h') { 26 } else { 16 }) }
+  Span $cache[$k] $raw $cls
+}
 $n = 0
 foreach ($p in Get-ChildItem "$root\guide" -Filter *.html) {
   $html = [IO.File]::ReadAllText($p.FullName, $u8); $orig = $html
   # h1: 태그 없는 글자만 있는 제목
   $html = [regex]::Replace($html, '<h1>([^<]+)</h1>', {
     param($m)
-    $raw = $m.Groups[1].Value; $text = [Net.WebUtility]::HtmlDecode($raw)
-    $k = "h1|$text"; if (-not $cache[$k]) { $cache[$k] = Render $text $TF 26 }
-    $pre = if ($text -eq '몬스터헌터2 (DOS) DB') { '<img class="mhl big" src="images/mh2_logo.png" alt="" aria-hidden="true">' } else { '' }
-    '<h1 class="timg">' + $pre + (Span $cache[$k] $raw 'h') + '</h1>'
+    $raw = $m.Groups[1].Value
+    $pre = if ([Net.WebUtility]::HtmlDecode($raw) -eq '몬스터헌터2 (DOS) DB') { '<img class="mhl big" src="images/mh2_logo.png" alt="" aria-hidden="true">' } else { '' }
+    '<h1 class="timg">' + $pre + (Title $raw 'h') + '</h1>'
   })
   # 상단 로고
   $html = [regex]::Replace($html, '<a class="logo" href="index.html">([^<]+)</a>', {
     param($m)
-    $raw = $m.Groups[1].Value; $text = [Net.WebUtility]::HtmlDecode($raw)
-    $k = "logo|$text"; if (-not $cache[$k]) { $cache[$k] = Render $text $TF 16 }
-    '<a class="logo timg" href="index.html">' + (Span $cache[$k] $raw 'l') + '</a>'
+    '<a class="logo timg" href="index.html">' + (Title $m.Groups[1].Value 'l') + '</a>'
   })
-  # 이미 바뀐 페이지(index.html처럼 빌드가 다시 만들지 않는 파일)에도 로고 이미지를 넣는다
-  $img = ''
-  $html = $html.Replace('<a class="logo timg" href="index.html"><span', '<a class="logo timg" href="index.html">' + $img + '<span')
+  # 이미 바뀐 페이지(index.html처럼 빌드가 다시 만들지 않는 파일)에도 제목 옆 로고 그림을 넣는다
   $html = [regex]::Replace($html, '<h1 class="timg">(<span class="ttl h"[^>]*></span><span class="sr">몬스터헌터2 \(DOS\) DB</span>)', '<h1 class="timg"><img class="mhl big" src="images/mh2_logo.png" alt="" aria-hidden="true">$1')
   # 이미 이미지로 바뀐 제목도 지금 글꼴로 다시 그린다 (글꼴을 바꿨을 때)
   $html = [regex]::Replace($html, '<span class="ttl (h|l)" style="[^"]*" aria-hidden="true"></span><span class="sr">([^<]+)</span>', {
     param($m)
-    $cls = $m.Groups[1].Value; $raw = $m.Groups[2].Value; $text = [Net.WebUtility]::HtmlDecode($raw)
-    $k = $(if ($cls -eq 'h') { "h1|$text" } else { "logo|$text" })
-    if (-not $cache[$k]) { $cache[$k] = Render $text $TF $(if ($cls -eq 'h') { 26 } else { 16 }) }
-    Span $cache[$k] $raw $cls
+    Title $m.Groups[2].Value $m.Groups[1].Value
   })
-  $html = [regex]::Replace($html, '<img class="mhl" src="images/(mh2_logo|site_icon)\.png" alt="" aria-hidden="true">', '') # 상단 로고 글자 옆 작은 그림은 넣지 않는다(사용자 요청)
+  $html = [regex]::Replace($html, '<img class="mhl" src="images/(mh2_logo|site_icon)\.png" alt="" aria-hidden="true">', '') # 상단 로고 글자 옆 작은 그림은 넣지 않는다
   if ($html -ne $orig) { [IO.File]::WriteAllText($p.FullName, $html, $u8); $n++ }
 }
 # 이미 바뀐 페이지가 쓰는 이미지도 사용 중으로 친다 (다시 실행해도 지우지 않게)
