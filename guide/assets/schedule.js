@@ -47,13 +47,17 @@
     return null;
   }
   var tfmt = function (ms, opt) { return new Date(ms).toLocaleString("ko-KR", opt); };
+  var p2 = function (n) { return String(n).padStart(2, "0"); };
+  // 남은 시간 "3시간 05분 09초 남음" (1초마다 갱신)
+  var leftStr = function (ms, now) { var l = Math.max(0, Math.floor((ms - now) / 1000)), h = Math.floor(l / 3600); return (h ? h + "시간 " : "") + p2(Math.floor(l % 3600 / 60)) + "분 " + p2(l % 60) + "초 남음"; };
+  var nc = null; // 다음 서버 날짜 변경 시각
 
   function render() {
-    var now = Date.now(), sp = srvParts(now), shop = shopKo(shopOf(sp)), nc = nextChange(now);
-    var left = nc ? Math.max(0, nc - now) : 0, hh = Math.floor(left / 3600000), mm = Math.floor(left % 3600000 / 60000);
+    var now = Date.now(), sp = srvParts(now), shop = shopKo(shopOf(sp));
+    nc = nextChange(now);
     $("now").innerHTML = '<div class="sch-now"><span class="big">서버 날짜 ' + sp.m + "월 " + sp.d + "일</span>" +
       "<span>오늘의 특매: <span class=\"shop" + (shop.d ? "" : " none") + "\">" + esc(shop.n) + "</span></span>" +
-      (nc ? "<span>다음 변경: <b>" + tfmt(nc, { month: "numeric", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit" }) + "</b> (" + hh + "시간 " + mm + "분 남음)</span>" : "") + "</div>" +
+      (nc ? "<span>다음 변경: <b>" + tfmt(nc, { month: "numeric", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit" }) + '</b> (<span id="ncleft" class="tnum">' + leftStr(nc, now) + "</span>)</span>" : "") + "</div>" +
       (shop.d ? '<div class="shopd">' + esc(shop.d) + "</div>" : "");
 
     // 오늘의 이벤트: 한글 패치 용어 퀘스트 상세(공략 사이트와 같은 모양)
@@ -92,19 +96,26 @@
     var el = $("clock"); if (!el) return;
     var now = Date.now(), sec = now / 1000, inDay = sec % DAY_S, isDay = inDay < DAY_S / 2;
     var si = seasonAt(sec), dayNo = Math.floor(sec / DAY_S % 15) + 1;
-    var gh = Math.floor(inDay / DAY_S * 24), gm = Math.floor(inDay / DAY_S * 1440 % 60);
+    var gs = Math.floor(inDay / DAY_S * 86400); // 게임 안 하루(24시간)의 초: 실제 1초 = 게임 14.4초
     var nextDN = (sec - inDay + (isDay ? DAY_S / 2 : DAY_S)) * 1000;
     var seasonStart = Math.floor(sec / SEASON_S) * SEASON_S;
-    var left = function (ms) { var l = Math.max(0, ms - now), h = Math.floor(l / 3600000), m = Math.floor(l % 3600000 / 60000); return (h ? h + "시간 " : "") + m + "분 남음"; };
     var when = function (ms) { return tfmt(ms, { month: "numeric", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit" }); };
     var nexts = "";
     for (var k = 1; k <= 3; k++) { var t = (seasonStart + k * SEASON_S) * 1000; nexts += "<span>" + when(t) + ' <span class="s">→</span> <b>' + SEASONS[seasonAt(seasonStart + k * SEASON_S)] + "</b></span>"; }
     el.innerHTML = '<div class="sch-now"><span class="clk-season s' + si + '">' + SEASONS[si] + "</span>" +
       '<span class="big">' + dayNo + "일째 · <span class=\"clk-dn\">" + (isDay ? "낮" : "밤") + "</span></span>" +
-      '<span class="note2">게임 안 시각 ' + String(gh).padStart(2, "0") + ":" + String(gm).padStart(2, "0") + "</span>" +
-      "<span>" + (isDay ? "밤" : "낮") + "으로 바뀜: <b>" + when(nextDN) + "</b> (" + left(nextDN) + ")</span></div>" +
+      '<span class="note2 tnum">게임 안 시각 ' + p2(Math.floor(gs / 3600)) + ":" + p2(Math.floor(gs % 3600 / 60)) + ":" + p2(gs % 60) + "</span>" +
+      "<span>" + (isDay ? "밤" : "낮") + "으로 바뀜: <b>" + when(nextDN) + '</b> (<span class="tnum">' + leftStr(nextDN, now) + "</span>)</span>" +
+      '<span class="note2 tnum">지금(한국) ' + tfmt(now, { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }) + "</span></div>" +
       '<div class="clk-next"><span class="s">다음 계절:</span>' + nexts + "</div>";
   }
   render(); renderClock();
-  setInterval(function () { render(); renderClock(); }, 60000); // 1분마다 남은 시간・현재 구간 갱신
+  // 1초마다: 돈도르마 시계와 남은 시간. 서버 날짜가 바뀌면 일정 전체를 다시 그림
+  var lastMin = Math.floor(Date.now() / 60000);
+  setInterval(function () {
+    var now = Date.now(), min = Math.floor(now / 60000);
+    if ((nc && now >= nc) || min !== lastMin) { lastMin = min; render(); } // 1분마다 현재 구간도 갱신
+    else if (nc && $("ncleft")) $("ncleft").textContent = leftStr(nc, now);
+    renderClock();
+  }, 1000);
 })();
