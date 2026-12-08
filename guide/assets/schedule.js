@@ -93,48 +93,23 @@
   var DAY_S = 6000, HALF = DAY_S / 2, SEASON_S = DAY_S * 15, SEASONS = ["온난기", "한랭기", "번식기"];
   function seasonAt(sec) { return Math.floor(sec / SEASON_S) % 3; }
 
-  // LED 도트 시계: 5×7 도트 숫자(행마다 5비트), 남은 시간 MM:SS 를 그린다
-  var FONT = {
-    0: [14, 17, 19, 21, 25, 17, 14], 1: [4, 12, 4, 4, 4, 4, 14], 2: [14, 17, 1, 2, 4, 8, 31], 3: [31, 2, 4, 2, 1, 17, 14],
-    4: [2, 6, 10, 18, 31, 2, 2], 5: [31, 16, 30, 1, 1, 17, 14], 6: [6, 8, 16, 30, 17, 17, 14], 7: [31, 1, 2, 4, 8, 8, 8],
-    8: [14, 17, 17, 14, 17, 17, 14], 9: [14, 17, 17, 15, 1, 2, 12]
-  };
-  var S_DOTS = 45; // 계절 게이지 45칸(하루 3칸)
-  // 낮/밤 게이지: 숫자를 둘러싼 테두리 도트. 위 가운데에서 시작해 시계 방향으로 찬다(바늘 시계처럼)
-  // 숫자 칸 250×70 을 16씩 띄우고, 테두리는 안쪽 6 위치(가로 270, 세로 90 → 둘레 720, 10마다 1개 = 72개)
-  var RW = 282, RH = 102, RING = (function () {
-    var x0 = 6, y0 = 6, x1 = RW - 6, y1 = RH - 6, w = x1 - x0, h = y1 - y0, half = w / 2, pts = [];
-    for (var d = 0; d < 2 * (w + h); d += 10) {
-      var q = d, x, y;
-      if (q < half) { x = x0 + half + q; y = y0; }
-      else if ((q -= half) < h) { x = x1; y = y0 + q; }
-      else if ((q -= h) < w) { x = x1 - q; y = y1; }
-      else if ((q -= w) < h) { x = x0; y = y1 - q; }
-      else { x = x0 + q - h; y = y0; }
-      pts.push('<circle cx="' + x + '" cy="' + y + '" r="3.2"/>');
-    }
-    return pts;
-  })();
-  var SUN = '<span class="ic sun" aria-hidden="true">☀️</span>', MOON = '<span class="ic moon" aria-hidden="true">🌙</span>';
-  function dots(cols, rows, step, r) {
-    var s = "";
-    for (var c = 0; c < cols; c++) for (var y = 0; y < rows; y++) s += '<circle cx="' + (c * step + step / 2) + '" cy="' + (y * step + step / 2) + '" r="' + r + '"/>';
-    return s;
-  }
+  // 하늘 카드 시계: 낮은 파란 하늘+해+구름, 밤은 남색 하늘+달+별. 큰 숫자 = 낮/밤이 바뀔 때까지 남은 시간(분:초)
   var D = null, prev = null;
   function buildClock(el) {
-    // 숫자 4개(5열) + 콜론(1열), 사이 1열: 0-4 | 6-10 | 12 | 14-18 | 20-24
-    el.innerHTML = '<div class="clk2"><div class="dev" id="dev">' +
-      '<div class="dev-top"><span class="dev-season" id="dvSeason"></span><span class="dev-day" id="dvDay"></span><span class="dn">' + SUN + MOON + "</span></div>" +
-      // 넓은 화면에서는 숫자+테두리 게이지(왼쪽)와 계절 달력+계절 게이지(오른쪽)를 나란히 놓는다. 달력은 넓을 때만 보임
+    var stars = ""; for (var i = 0; i < 14; i++) stars += '<i style="left:' + (7 + i * 37 % 86) + "%;top:" + (8 + i * 23 % 70) + "%;animation-delay:" + (i % 5) * .6 + 's"></i>';
+    el.innerHTML = '<div class="clk2"><div class="dev" id="dev"><div class="sky" aria-hidden="true"><div class="sky-d"></div><div class="sky-n"></div>' +
+      '<div class="stars">' + stars + '</div><div class="orb sun"></div><div class="orb moon"></div><div class="cloud c1"></div><div class="cloud c2"></div></div>' +
+      '<div class="dev-top"><span class="dev-season" id="dvSeason"></span><span class="dev-day" id="dvDay"></span></div>' +
+      // 넓은 화면에서는 시계(왼쪽)와 이번 주 계절 띠(오른쪽)를 나란히 놓는다. 계절 띠는 넓을 때만 보임
       '<div class="dev-main"><div class="dev-l"><div class="dev-cap" id="dvCap"></div>' +
-      '<svg class="dig" viewBox="0 0 ' + RW + " " + RH + '" aria-hidden="true"><g class="ring">' + RING.join("") + '</g><g class="digs"><g transform="translate(16 16)">' + dots(25, 7, 10, 3.7) + "</g></g></svg></div>" +
-      '<div class="dev-r"><div class="cal" id="dvCal"></div><svg class="gauge2" viewBox="0 0 ' + S_DOTS * 8 + ' 8" aria-hidden="true">' + dots(S_DOTS, 1, 8, 2.6) + "</svg>" +
-      '<div class="dev-row" id="dvS"></div></div></div>' +
+      '<div class="big tnum"><span id="dvMM"></span><span class="colon">:</span><span id="dvSS"></span></div>' +
+      '<div class="pills">' + SEASONS.map(function (n, i) { return '<span class="pill s' + i + '" id="dvP' + i + '">' + n + "</span>"; }).join("") + "</div>" +
+      '<div class="bar-r"><span id="dvB1l"></span><span class="bar"><i id="dvB1"></i></span><span class="tnum" id="dvB1v"></span></div>' +
+      '<div class="bar-r"><span id="dvB2l"></span><span class="bar b2"><i id="dvB2"></i></span><span class="tnum" id="dvB2v"></span></div></div>' +
+      '<div class="dev-r"><div class="cal" id="dvCal"></div></div></div>' +
       // 뉴스 헤드라인처럼 흐르는 글: 같은 내용 두 벌을 이어 붙여 끊김 없이 돈다
       '<div class="tick"><div class="tick-in"><span class="tick-t"></span><span class="tick-t" aria-hidden="true"></span></div></div></div></div>';
-    D = { dev: $("dev"), dig: el.querySelectorAll(".digs circle"), g: el.querySelectorAll(".ring circle"), s: el.querySelectorAll("svg.gauge2 circle"),
-      tick: el.querySelector(".tick-in"), tt: el.querySelectorAll(".tick-t"), tw: 0 };
+    D = { dev: $("dev"), tick: el.querySelector(".tick-in"), tt: el.querySelectorAll(".tick-t"), tw: 0 };
   }
   // 이번 주 계절 띠(한국 날짜, 오늘부터 7일): 날짜 줄 + 계절 색 띠(실제 시간 비율) + 바뀌는 시각 표시 + 지금 위치.
   // 계절은 25시간마다 바뀌므로 거의 매일 한 번씩 바뀐다
@@ -167,8 +142,6 @@
     var w = D.tt[0].offsetWidth; // 글 길이가 달라질 때만 속도(초당 45px)를 다시 맞춤
     if (Math.abs(w - D.tw) > 30) { D.tw = w; D.tick.style.animationDuration = Math.round(w / 45) + "s"; }
   }
-  function lit(list, i, on) { var c = list[i]; if (c && c.classList.contains("on") !== on) c.classList.toggle("on", on); }
-  function drawDigit(n, col0) { var f = FONT[n]; for (var c = 0; c < 5; c++) for (var y = 0; y < 7; y++) lit(D.dig, (col0 + c) * 7 + y, !!(f[y] & (16 >> c))); }
   function renderClock() {
     var el = $("clock"); if (!el) return;
     if (!D) buildClock(el);
@@ -181,14 +154,13 @@
 
     // 큰 숫자: 낮/밤이 바뀔 때까지 남은 시간
     var mm = Math.floor(left / 60), ss = left % 60;
-    drawDigit(Math.floor(mm / 10) % 10, 0); drawDigit(mm % 10, 6); drawDigit(Math.floor(ss / 10), 14); drawDigit(ss % 10, 20);
+    $("dvMM").textContent = p2(mm); $("dvSS").textContent = p2(ss);
     var dk = new Date(now).toDateString(); if (dk !== calDay) { calDay = dk; renderCal(); } else if (sec % 60 === 0) moveNow(); // 날짜가 바뀌면 다시 그림, 지금 위치는 1분마다
-    var blink = sec % 2 === 0; lit(D.dig, 12 * 7 + 2, blink); lit(D.dig, 12 * 7 + 4, blink);
-    // 테두리 게이지: 낮/밤 50분 동안 위 가운데부터 시계 방향으로 한 바퀴
-    var gOn = Math.floor((inDay % HALF) / HALF * RING.length);
-    for (var g = 0; g < RING.length; g++) lit(D.g, g, g < gOn);
-    var sOn = Math.floor((sec - seasonStart) / SEASON_S * S_DOTS);
-    for (var k = 0; k < S_DOTS; k++) lit(D.s, k, k < sOn);
+    // 진행 막대: 낮/밤 50분, 계절 25시간
+    var p1 = (inDay % HALF) / HALF, p2s = (sec - seasonStart) / SEASON_S;
+    $("dvB1").style.width = (p1 * 100).toFixed(1) + "%"; $("dvB1v").textContent = Math.floor(p1 * 100) + "%";
+    $("dvB2").style.width = (p2s * 100).toFixed(1) + "%";
+    for (var k = 0; k < 3; k++) $("dvP" + k).classList.toggle("on", k === si);
 
     // 게이지가 다 차서 낮/밤・계절이 바뀌면 애니메이션(flip, 계절이면 sflip도)을 한 번 다시 튼다
     var base = "dev s" + si + (isDay ? " day" : " night");
@@ -197,9 +169,11 @@
     prev = { isDay: isDay, si: si };
 
     $("dvSeason").textContent = SEASONS[si];
-    $("dvDay").textContent = dayNo + "일째 · " + (isDay ? "낮" : "밤");
+    $("dvDay").textContent = dayNo + "일째 · " + (isDay ? "☀️ 낮" : "🌙 밤");
     $("dvCap").textContent = (isDay ? "밤" : "낮") + "까지";
-    $("dvS").innerHTML = "<span>" + SEASONS[si] + " " + dayNo + "/15일</span><span>→ <b>" + SEASONS[next] + "</b> " + leftStr(seasonEnd, now).replace(" 남음", "") + "</span>";
+    $("dvB1l").textContent = isDay ? "낮" : "밤";
+    $("dvB2l").textContent = SEASONS[si] + " " + dayNo + "/15";
+    $("dvB2v").innerHTML = "→ <b>" + SEASONS[next] + "</b> " + leftStr(seasonEnd, now).replace(" 남음", "");
     D.dev.setAttribute("aria-label", SEASONS[si] + " " + dayNo + "일째 " + (isDay ? "낮" : "밤") + ", " + (isDay ? "밤" : "낮") + "까지 " + mm + "분 " + ss + "초");
 
     var nexts = "";
