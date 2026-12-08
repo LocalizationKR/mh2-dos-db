@@ -127,15 +127,34 @@
     // 숫자 4개(5열) + 콜론(1열), 사이 1열: 0-4 | 6-10 | 12 | 14-18 | 20-24
     el.innerHTML = '<div class="clk2"><div class="dev" id="dev">' +
       '<div class="dev-top"><span class="dev-season" id="dvSeason"></span><span class="dev-day" id="dvDay"></span><span class="dn">' + SUN + MOON + "</span></div>" +
-      // 넓은 화면에서는 숫자+테두리 게이지(왼쪽)와 계절 게이지(오른쪽)를 나란히 놓는다
+      // 넓은 화면에서는 숫자+테두리 게이지(왼쪽)와 계절 달력+계절 게이지(오른쪽)를 나란히 놓는다. 달력은 넓을 때만 보임
       '<div class="dev-main"><div class="dev-l"><div class="dev-cap" id="dvCap"></div>' +
       '<svg class="dig" viewBox="0 0 ' + RW + " " + RH + '" aria-hidden="true"><g class="ring">' + RING.join("") + '</g><g class="digs"><g transform="translate(16 16)">' + dots(25, 7, 10, 3.7) + "</g></g></svg></div>" +
-      '<div class="dev-r"><svg class="gauge2" viewBox="0 0 ' + S_DOTS * 8 + ' 8" aria-hidden="true">' + dots(S_DOTS, 1, 8, 2.6) + "</svg>" +
+      '<div class="dev-r"><div class="cal" id="dvCal"></div><svg class="gauge2" viewBox="0 0 ' + S_DOTS * 8 + ' 8" aria-hidden="true">' + dots(S_DOTS, 1, 8, 2.6) + "</svg>" +
       '<div class="dev-row" id="dvS"></div></div></div>' +
       // 뉴스 헤드라인처럼 흐르는 글: 같은 내용 두 벌을 이어 붙여 끊김 없이 돈다
       '<div class="tick"><div class="tick-in"><span class="tick-t"></span><span class="tick-t" aria-hidden="true"></span></div></div></div></div>';
     D = { dev: $("dev"), dig: el.querySelectorAll(".digs circle"), g: el.querySelectorAll(".ring circle"), s: el.querySelectorAll("svg.gauge2 circle"),
       tick: el.querySelector(".tick-in"), tt: el.querySelectorAll(".tick-t"), tw: 0 };
+    $("dvCal").addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      var d = new Date(calView.y, calView.m + (+b.dataset.d), 1); calView = { y: d.getFullYear(), m: d.getMonth() }; renderCal();
+    });
+  }
+  // 계절 달력(한국 날짜): 날짜 칸을 그날의 계절 색으로 칠한다. 계절은 25시간마다 바뀌므로 하루에 많아야 한 번 바뀌고,
+  // 바뀌는 날은 바뀌는 시각 비율만큼 왼쪽(전 계절)・오른쪽(새 계절)으로 나눠 칠한다
+  var calView = (function () { var d = new Date(); return { y: d.getFullYear(), m: d.getMonth() }; })(), calDay = "";
+  function renderCal() {
+    var y = calView.y, m = calView.m, first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
+    var td = new Date(), today = new Date(td.getFullYear(), td.getMonth(), td.getDate()).getTime();
+    var h = '<div class="cal-h"><button type="button" data-d="-1" aria-label="이전 달">‹</button><b>' + y + "년 " + (m + 1) + '월</b><button type="button" data-d="1" aria-label="다음 달">›</button></div><div class="cal-g">' +
+      DOW.map(function (w) { return '<span class="cal-w">' + w + "</span>"; }).join("") + new Array(first + 1).join("<span></span>");
+    for (var d = 1; d <= days; d++) {
+      var t0 = new Date(y, m, d).getTime(), s0 = t0 / 1000, a = seasonAt(s0), bnd = (Math.floor(s0 / SEASON_S) + 1) * SEASON_S, b = a, x = 100, tip = SEASONS[a];
+      if (bnd < s0 + 86400) { b = seasonAt(bnd); x = Math.round((bnd - s0) / 864); tip = SEASONS[a] + " → " + tfmt(bnd * 1000, { hour: "2-digit", minute: "2-digit" }) + " " + SEASONS[b]; }
+      h += '<span class="cal-d' + (t0 === today ? " now" : t0 < today ? " past" : "") + '" style="--a:var(--k' + a + ");--b:var(--k" + b + ");--x:" + x + '%" title="' + (m + 1) + "/" + d + " " + tip + '">' + d + "</span>";
+    }
+    $("dvCal").innerHTML = h + '</div><div class="cal-lg">' + SEASONS.map(function (n, i) { return '<span class="s' + i + '"><i></i>' + n + "</span>"; }).join("") + "<span>두 색인 날 = 그날 바뀜</span></div>";
   }
   function setTicker(html) {
     D.tt[0].innerHTML = D.tt[1].innerHTML = html;
@@ -157,6 +176,7 @@
     // 큰 숫자: 낮/밤이 바뀔 때까지 남은 시간
     var mm = Math.floor(left / 60), ss = left % 60;
     drawDigit(Math.floor(mm / 10) % 10, 0); drawDigit(mm % 10, 6); drawDigit(Math.floor(ss / 10), 14); drawDigit(ss % 10, 20);
+    var dk = new Date(now).toDateString(); if (dk !== calDay) { calDay = dk; renderCal(); } // 한국 날짜가 바뀌면 달력 '오늘' 갱신
     var blink = sec % 2 === 0; lit(D.dig, 12 * 7 + 2, blink); lit(D.dig, 12 * 7 + 4, blink);
     // 테두리 게이지: 낮/밤 50분 동안 위 가운데부터 시계 방향으로 한 바퀴
     var gOn = Math.floor((inDay % HALF) / HALF * RING.length);

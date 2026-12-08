@@ -28,7 +28,7 @@
 .note2 { color:var(--sub); font-size:12px; } .note2.warn { color:var(--neg); font-weight:700; }
 /* 돈도르마 시계: LED 도트 기계. 계절 색 --c (온난기 주황・한랭기 파랑・번식기 초록) */
 @property --c { syntax:'<color>'; inherits:true; initial-value:#ff9a3c; }
-.s0 { --c:#ff9a3c; } .s1 { --c:#4fb6ff; } .s2 { --c:#4ee36a; }
+.s0 { --c:#ff9a3c; } .s1 { --c:#4fb6ff; } .s2 { --c:#9be34e; }
 .clk2 { padding:6px; container-type:inline-size; }
 .dev { --px:clamp(15px, 3cqi, 36px); width:100%; box-sizing:border-box; padding:clamp(11px, 2.2cqi, 26px) var(--px) 0; border-radius:4px; overflow:hidden; color:#9a9aa3; font:clamp(12px, 1.5cqi, 17px)/1.4 ui-monospace, Consolas, monospace;
   background:radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--c) 16%, transparent), transparent 70%), #141417;
@@ -47,7 +47,21 @@
 .dev circle.on { fill:var(--c); }
 .dev-row { display:flex; justify-content:space-between; gap:.5em; margin:.2em 0 .7em; } .dev-row b { color:var(--c); }
 /* 넓으면 숫자(왼쪽) | 게이지(오른쪽) 두 칸 */
-@container (min-width:640px) { .dev-main { display:grid; grid-template-columns:1.3fr 1fr; gap:0 4cqi; align-items:center; } }
+@container (min-width:640px) { .dev-main { display:grid; grid-template-columns:1.3fr 1fr; gap:0 4cqi; align-items:center; } .dev .cal { display:block; } }
+/* 계절 달력 (넓을 때만): 날짜 칸 = 계절 색. --a 왼쪽 / --b 오른쪽, --x 에서 나뉨 */
+.dev { --k0:#ff9a3c; --k1:#4fb6ff; --k2:#9be34e; }
+.cal { display:none; margin-bottom:.4em; }
+.cal-h { display:flex; align-items:center; justify-content:space-between; color:#e2e2e8; font-size:1.1em; margin-bottom:.45em; }
+.cal-h button { width:2em; height:1.7em; border:1px solid #3a3a44; border-radius:3px; background:#202027; color:#e2e2e8; font:inherit; cursor:pointer; }
+.cal-h button:hover { border-color:var(--c); color:var(--c); }
+.cal-g { display:grid; grid-template-columns:repeat(7, 1fr); gap:3px; }
+.cal-w { text-align:center; color:#7c7c86; font-size:.85em; } .cal-w:first-child { color:#e0706a; }
+.cal-d { text-align:center; padding:.3em 0; border-radius:2px; color:#f2f2f6; font-variant-numeric:tabular-nums;
+  background:linear-gradient(90deg, color-mix(in srgb, var(--a) 48%, #141417) var(--x), color-mix(in srgb, var(--b) 48%, #141417) var(--x)); }
+.cal-d.past { opacity:.4; }
+.cal-d.now { font-weight:700; box-shadow:0 0 0 2px #fff, 0 0 10px 2px var(--c); }
+.cal-lg { display:flex; flex-wrap:wrap; gap:.3em 1em; justify-content:flex-end; font-size:.85em; margin:.5em 0 .7em; }
+.cal-lg i { display:inline-block; width:.7em; height:.7em; margin-right:.3em; border-radius:2px; background:var(--c); }
 /* 다 차서 바뀔 때: 게이지 번쩍 → 비움, 숫자 튀어나옴. 계절이 바뀌면 테두리에 빛 고리 */
 .dev.flip .ring circle, .dev.sflip svg.gauge2 circle { animation:gfull 1.4s ease-out; }
 @keyframes gfull { 0%, 40% { fill:#fff; } 20%, 60% { fill:var(--c); } }
@@ -81,7 +95,7 @@
 <footer id="meta"></footer>
 </main>
 <script>/* 접속할 때마다 최신 일정 자료를 받는다(브라우저 캐시 무시) */ document.write('<script src="assets/schedule-data.js?t=' + Date.now() + '"><\/script>');</script>
-<script src="assets/schedule-quests.js?v=202612080855"></script>
-<script src="assets/schedule.js?v=202612080855"></script>
+<script src="assets/schedule-quests.js?v=202612080903"></script>
+<script src="assets/schedule.js?v=202612080903"></script>
 <script src="assets/guide.js"></script>
 </body></html>
