@@ -103,7 +103,7 @@
     var stars = ""; for (var i = 0; i < 14; i++) stars += '<i style="left:' + (7 + i * 37 % 86) + "%;top:" + (8 + i * 23 % 70) + "%;animation-delay:" + (i % 5) * .6 + 's"></i>';
     el.innerHTML = '<div class="clk2"><div class="dev" id="dev"><div class="sky" aria-hidden="true"><div class="sky-d"></div><div class="sky-n"></div>' +
       '<div class="sky-st">' + stars + '</div><div class="orb sun"></div><div class="orb moon"></div><div class="cloud c1"></div><div class="cloud c2"></div></div>' +
-      '<div class="dev-top"><span class="dev-season" id="dvSeason"></span><span class="dev-day" id="dvDay"></span></div>' +
+      '<div class="dev-top"><span class="dev-season" id="dvSeason"></span><span class="dev-day" id="dvDay"></span><span class="dev-shop" id="dvShop"></span></div>' +
       // 넓은 화면에서는 시계(왼쪽)와 이번 주 계절 띠(오른쪽)를 나란히 놓는다. 계절 띠는 넓을 때만 보임
       '<div class="dev-main"><div class="dev-l"><div class="dev-cap" id="dvCap"></div>' +
       '<div class="big tnum"><span id="dvMM"></span><span class="colon">:</span><span id="dvSS"></span></div>' +
@@ -173,6 +173,8 @@
 
     $("dvSeason").textContent = SEASONS[si];
     $("dvDay").textContent = dayNo + "일째 · " + (isDay ? "☀️ 낮" : "🌙 밤");
+    var shop = shopKo(shopOf(srvParts(now))), sh = "🛒 특매 <b>" + esc(shop.n) + "</b>"; // 오늘의 특매 (없는 날은 흐리게)
+    if (D.sh !== sh) { D.sh = sh; var se = $("dvShop"); se.innerHTML = sh; se.title = shop.d; se.classList.toggle("none", !shop.d); }
     $("dvCap").textContent = (isDay ? "밤" : "낮") + "까지";
     $("dvB1l").textContent = isDay ? "낮" : "밤";
     $("dvB2l").textContent = SEASONS[si] + " " + dayNo + "/15";

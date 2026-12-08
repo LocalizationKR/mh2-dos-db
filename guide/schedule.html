@@ -54,10 +54,11 @@
 .night .sky-st i { opacity:.85; }
 @keyframes tw { 50% { transform:scale(.4); } }
 /* 글자 */
-.dev-top { display:flex; align-items:center; gap:.5em; font-size:clamp(13px, 1.7cqi, 19px); }
+.dev-top { display:flex; align-items:center; gap:.4em .5em; flex-wrap:wrap; white-space:nowrap; font-size:clamp(13px, 1.7cqi, 19px); }
 .dev-season { padding:.1em .7em; border-radius:999px; background:var(--d); color:#fff; font-weight:700; transition:background 1.2s; }
 .night .dev-season { background:var(--c); color:#141a3a; }
 .dev-day { color:var(--tx); font-weight:700; }
+.dev-shop { margin-left:.3em; padding:.15em .7em; border-radius:999px; background:var(--chip); color:var(--tx2); font-size:.82em; white-space:nowrap; } .dev-shop b { color:var(--tx); } .dev-shop.none { opacity:.6; }
 .dev-cap { margin-top:.6em; color:var(--tx2); }
 .big { display:flex; align-items:baseline; font-weight:700; line-height:1; font-size:clamp(54px, 13cqi, 150px); letter-spacing:-.02em; color:var(--d); margin:.08em 0 .14em; transition:color 1.2s; }
 .night .big { color:var(--c); text-shadow:0 0 18px color-mix(in srgb, var(--c) 45%, transparent); }
@@ -113,16 +114,16 @@
 <h1 class="timg"><span class="ttl h" style="width:136.3px;height:26.3px;-webkit-mask-image:url(images/titles/t_2fe654d1eaa4.png);mask-image:url(images/titles/t_2fe654d1eaa4.png)" aria-hidden="true"></span><span class="sr">온라인 일정</span></h1>
 <p class="sub">온라인(멀티서버) 돈도르마의 이벤트 퀘스트・특매 일정을 한국 시간으로 바꿔 보여 줍니다. 퀘스트 이름・내용은 한글 패치 용어입니다.<br>자료 출처: <a href="https://wiki.mholdschool.com/mh2/">Monster Hunter 2 Wiki (MH Oldschool)</a></p>
 
-<div class="sch-box" id="now"></div>
 <div class="sch-box"><h2>돈도르마 시간・계절 <span class="meta">(한국 시간)</span></h2><div id="clock"></div>
 <p class="note2">*돈도르마의 낮/밤과 계절은 서버 시계로 정해지며 게임 안에서 바꿀 수 없습니다. 하루 100분(낮 50분・밤 50분), 계절 하나는 게임 안 15일(실제 25시간)이고 온난기 → 한랭기 → 번식기 순서로 돕니다. 계산식은 위키의 돈도르마 시계와 같습니다.</p></div>
+<div class="sch-box" id="now"></div>
 <div class="sch-box"><h2>오늘의 이벤트 퀘스트</h2><div id="today"></div></div>
 <div class="sch-box"><h2>이번 주 일정 <span class="meta">(한국 시간)</span></h2><div class="week" id="week"></div>
 <p class="note2 warn">*서버의 하루는 독일 시간 0시에 바뀝니다(한국 시간 오전 8시, 독일 서머타임 기간에는 오전 7시).</p></div>
 <footer id="meta"></footer>
 </main>
 <script>/* 접속할 때마다 최신 일정 자료를 받는다(브라우저 캐시 무시) */ document.write('<script src="assets/schedule-data.js?t=' + Date.now() + '"><\/script>');</script>
-<script src="assets/schedule-quests.js?v=202612080934"></script>
-<script src="assets/schedule.js?v=202612080934"></script>
+<script src="assets/schedule-quests.js?v=202612080938"></script>
+<script src="assets/schedule.js?v=202612080938"></script>
 <script src="assets/guide.js"></script>
 </body></html>
