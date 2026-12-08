@@ -98,7 +98,7 @@
   function buildClock(el) {
     var stars = ""; for (var i = 0; i < 14; i++) stars += '<i style="left:' + (7 + i * 37 % 86) + "%;top:" + (8 + i * 23 % 70) + "%;animation-delay:" + (i % 5) * .6 + 's"></i>';
     el.innerHTML = '<div class="clk2"><div class="dev" id="dev"><div class="sky" aria-hidden="true"><div class="sky-d"></div><div class="sky-n"></div>' +
-      '<div class="stars">' + stars + '</div><div class="orb sun"></div><div class="orb moon"></div><div class="cloud c1"></div><div class="cloud c2"></div></div>' +
+      '<div class="sky-st">' + stars + '</div><div class="orb sun"></div><div class="orb moon"></div><div class="cloud c1"></div><div class="cloud c2"></div></div>' +
       '<div class="dev-top"><span class="dev-season" id="dvSeason"></span><span class="dev-day" id="dvDay"></span></div>' +
       // 넓은 화면에서는 시계(왼쪽)와 이번 주 계절 띠(오른쪽)를 나란히 놓는다. 계절 띠는 넓을 때만 보임
       '<div class="dev-main"><div class="dev-l"><div class="dev-cap" id="dvCap"></div>' +

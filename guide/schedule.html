@@ -35,7 +35,7 @@
   color:var(--tx); font:600 clamp(12px, 1.5cqi, 16px)/1.4 Quicksand, "Trebuchet MS", "Segoe UI", system-ui, sans-serif; box-shadow:0 10px 30px rgba(120,140,190,.28); transition:color 1.2s; }
 .dev.night { --tx:#eef0ff; --tx2:#a9b0d6; --chip:rgba(255,255,255,.12); box-shadow:0 10px 30px rgba(10,10,40,.5); }
 /* 하늘: 낮・밤 두 장을 겹쳐 두고 투명도로 바꾼다 */
-.sky, .sky-d, .sky-n, .stars { position:absolute; inset:0; } .sky { z-index:-1; }
+.sky, .sky-d, .sky-n, .sky-st { position:absolute; inset:0; } .sky { z-index:-1; }
 .sky-d { background:linear-gradient(180deg, #86c8ff 0%, #c4e4ff 52%, #fbe3ee 100%); }
 .sky-n { background:linear-gradient(180deg, #141a3a 0%, #2b2a5c 55%, #573f74 100%); opacity:0; transition:opacity 1.6s; }
 .night .sky-n { opacity:1; }
@@ -50,8 +50,8 @@
 .c1 { top:12%; left:58%; } .c2 { top:26%; left:68%; transform:scale(1.35); animation-duration:52s; animation-delay:-20s; }
 @keyframes drift { 0% { translate:0; } 50% { translate:-3cqi; } 100% { translate:0; } }
 .night .cloud { opacity:.08; }
-.stars i { position:absolute; width:2px; height:2px; border-radius:50%; background:#fff; opacity:0; transition:opacity 1.6s; animation:tw 3s ease-in-out infinite; }
-.night .stars i { opacity:.85; }
+.sky-st i { position:absolute; width:2px; height:2px; border-radius:50%; background:#fff; opacity:0; transition:opacity 1.6s; animation:tw 3s ease-in-out infinite; }
+.night .sky-st i { opacity:.85; }
 @keyframes tw { 50% { transform:scale(.4); } }
 /* 글자 */
 .dev-top { display:flex; align-items:center; gap:.5em; font-size:clamp(13px, 1.7cqi, 19px); }
@@ -120,7 +120,7 @@
 <footer id="meta"></footer>
 </main>
 <script>/* 접속할 때마다 최신 일정 자료를 받는다(브라우저 캐시 무시) */ document.write('<script src="assets/schedule-data.js?t=' + Date.now() + '"><\/script>');</script>
-<script src="assets/schedule-quests.js?v=202612080926"></script>
-<script src="assets/schedule.js?v=202612080926"></script>
+<script src="assets/schedule-quests.js?v=202612080929"></script>
+<script src="assets/schedule.js?v=202612080929"></script>
 <script src="assets/guide.js"></script>
 </body></html>
