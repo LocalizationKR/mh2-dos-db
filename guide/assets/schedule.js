@@ -43,7 +43,7 @@
   }
   function tqItem(e) { // 시계 아래 흐르는 글용 (별점 클래스를 따로 씀)
     var q = Q[e.japanese], st = '<span class="tq-st">★' + e.stars + "</span>";
-    return q ? '<a href="' + GUIDE + "quests.html#" + q[0] + '" title="' + esc(e.japanese) + '">' + st + esc(q[1]) + "</a>" : "<span>" + st + esc(e.japanese) + "</span>";
+    return q ? '<a class="xlink" href="' + GUIDE + "quests.html#" + q[0] + '" title="' + esc(e.japanese) + '">' + st + esc(q[1]) + "</a>" : "<span>" + st + esc(e.japanese) + "</span>";
   }
   function nextChange(now) {
     var cur = dayKey(srvParts(now)), t = Math.floor(now / 3600000) * 3600000;

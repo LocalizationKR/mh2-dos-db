@@ -101,7 +101,7 @@
 .tick-in { display:inline-flex; animation:tick 40s linear infinite; } .tick:hover .tick-in { animation-play-state:paused; }
 @keyframes tick { to { transform:translateX(-50%); } }
 .tick b { color:var(--d); } .night .tick b { color:var(--c); } .tick em { font-style:normal; color:var(--tx2); margin:0 10px; }
-.tick a { color:inherit; text-decoration:none; } .tick a:hover { text-decoration:underline; }
+.tick a, .tick a.xlink { display:inline; vertical-align:baseline; color:inherit; text-decoration:none; } .tick a:hover { text-decoration:underline; }
 .tick .tk-h { font-weight:700; color:var(--d); margin:0 10px 0 2px; } .night .tick .tk-h { color:var(--c); }
 .tick .tq-st { color:#e0a000; font-weight:700; margin-right:4px; }
 @media (prefers-reduced-motion:reduce) { .tick { overflow-x:auto; } }
@@ -123,7 +123,7 @@
 <footer id="meta"></footer>
 </main>
 <script>/* 접속할 때마다 최신 일정 자료를 받는다(브라우저 캐시 무시) */ document.write('<script src="assets/schedule-data.js?t=' + Date.now() + '"><\/script>');</script>
-<script src="assets/schedule-quests.js?v=202612080954"></script>
-<script src="assets/schedule.js?v=202612080954"></script>
+<script src="assets/schedule-quests.js?v=202612080959"></script>
+<script src="assets/schedule.js?v=202612080959"></script>
 <script src="assets/guide.js"></script>
 </body></html>
