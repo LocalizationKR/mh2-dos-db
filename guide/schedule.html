@@ -37,7 +37,7 @@
 .dev-top { display:flex; align-items:center; gap:.5em; color:var(--c); font-weight:700; font-size:clamp(13px, 1.9cqi, 22px); }
 .dev-season { border:1.5px solid var(--c); border-radius:2px; padding:0 .4em; }
 .dn { --ic:clamp(24px, 3.4cqi, 42px); margin-left:auto; position:relative; width:var(--ic); height:var(--ic); overflow:hidden; }
-.dn .ic { position:absolute; inset:0; width:100%; height:100%; color:var(--c); filter:drop-shadow(0 0 4px var(--c)); transition:transform 1s ease, opacity 1s; }
+.dn .ic { position:absolute; inset:0; display:grid; place-items:center; font-size:calc(var(--ic) * .82); line-height:1; filter:drop-shadow(0 0 5px var(--c)); transition:transform 1s ease, opacity 1s; }
 .dev .moon, .dev.night .sun { transform:translateY(100%) rotate(50deg); opacity:0; }
 .dev.night .moon { transform:none; opacity:1; }
 .dev-cap { margin-top:.5em; }
@@ -51,9 +51,7 @@
 /* 계절 달력 (넓을 때만): 날짜 칸 = 계절 색. --a 왼쪽 / --b 오른쪽, --x 에서 나뉨 */
 .dev { --k0:#ff9a3c; --k1:#4fb6ff; --k2:#9be34e; }
 .cal { display:none; margin-bottom:.4em; }
-.cal-h { display:flex; align-items:center; justify-content:space-between; color:#e2e2e8; font-size:1.1em; margin-bottom:.45em; }
-.cal-h button { width:2em; height:1.7em; border:1px solid #3a3a44; border-radius:3px; background:#202027; color:#e2e2e8; font:inherit; cursor:pointer; }
-.cal-h button:hover { border-color:var(--c); color:var(--c); }
+.cal-h { display:flex; align-items:center; justify-content:center; color:#e2e2e8; font-size:1.1em; margin-bottom:.45em; }
 .cal-g { display:grid; grid-template-columns:repeat(7, 1fr); gap:3px; }
 .cal-w { text-align:center; color:#7c7c86; font-size:.85em; } .cal-w:first-child { color:#e0706a; }
 .cal-d { text-align:center; padding:.3em 0; border-radius:2px; color:#f2f2f6; font-variant-numeric:tabular-nums;
@@ -95,7 +93,7 @@
 <footer id="meta"></footer>
 </main>
 <script>/* 접속할 때마다 최신 일정 자료를 받는다(브라우저 캐시 무시) */ document.write('<script src="assets/schedule-data.js?t=' + Date.now() + '"><\/script>');</script>
-<script src="assets/schedule-quests.js?v=202612080903"></script>
-<script src="assets/schedule.js?v=202612080903"></script>
+<script src="assets/schedule-quests.js?v=202612080908"></script>
+<script src="assets/schedule.js?v=202612080908"></script>
 <script src="assets/guide.js"></script>
 </body></html>

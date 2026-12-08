@@ -115,8 +115,7 @@
     }
     return pts;
   })();
-  var SUN = '<svg class="ic sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></g></svg>';
-  var MOON = '<svg class="ic moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M15.5 2.5a9.5 9.5 0 1 0 6 16.6A8 8 0 0 1 15.5 2.5z"/><circle cx="19" cy="6" r="1" fill="currentColor"/><circle cx="21.5" cy="10.5" r=".7" fill="currentColor"/></svg>';
+  var SUN = '<span class="ic sun" aria-hidden="true">☀️</span>', MOON = '<span class="ic moon" aria-hidden="true">🌙</span>';
   function dots(cols, rows, step, r) {
     var s = "";
     for (var c = 0; c < cols; c++) for (var y = 0; y < rows; y++) s += '<circle cx="' + (c * step + step / 2) + '" cy="' + (y * step + step / 2) + '" r="' + r + '"/>';
@@ -136,23 +135,20 @@
       '<div class="tick"><div class="tick-in"><span class="tick-t"></span><span class="tick-t" aria-hidden="true"></span></div></div></div></div>';
     D = { dev: $("dev"), dig: el.querySelectorAll(".digs circle"), g: el.querySelectorAll(".ring circle"), s: el.querySelectorAll("svg.gauge2 circle"),
       tick: el.querySelector(".tick-in"), tt: el.querySelectorAll(".tick-t"), tw: 0 };
-    $("dvCal").addEventListener("click", function (e) {
-      var b = e.target.closest("button"); if (!b) return;
-      var d = new Date(calView.y, calView.m + (+b.dataset.d), 1); calView = { y: d.getFullYear(), m: d.getMonth() }; renderCal();
-    });
   }
-  // 계절 달력(한국 날짜): 날짜 칸을 그날의 계절 색으로 칠한다. 계절은 25시간마다 바뀌므로 하루에 많아야 한 번 바뀌고,
-  // 바뀌는 날은 바뀌는 시각 비율만큼 왼쪽(전 계절)・오른쪽(새 계절)으로 나눠 칠한다
-  var calView = (function () { var d = new Date(); return { y: d.getFullYear(), m: d.getMonth() }; })(), calDay = "";
+  // 계절 달력(한국 날짜): 이번 주 일요일부터 5주(약 한 달)만 보여 준다. 날짜 칸 = 그날의 계절 색.
+  // 계절은 25시간마다 바뀌므로 하루에 많아야 한 번 바뀌고, 바뀌는 날은 바뀌는 시각 비율만큼 왼쪽(전 계절)・오른쪽(새 계절)으로 나눠 칠한다
+  var calDay = "";
   function renderCal() {
-    var y = calView.y, m = calView.m, first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
-    var td = new Date(), today = new Date(td.getFullYear(), td.getMonth(), td.getDate()).getTime();
-    var h = '<div class="cal-h"><button type="button" data-d="-1" aria-label="이전 달">‹</button><b>' + y + "년 " + (m + 1) + '월</b><button type="button" data-d="1" aria-label="다음 달">›</button></div><div class="cal-g">' +
-      DOW.map(function (w) { return '<span class="cal-w">' + w + "</span>"; }).join("") + new Array(first + 1).join("<span></span>");
-    for (var d = 1; d <= days; d++) {
-      var t0 = new Date(y, m, d).getTime(), s0 = t0 / 1000, a = seasonAt(s0), bnd = (Math.floor(s0 / SEASON_S) + 1) * SEASON_S, b = a, x = 100, tip = SEASONS[a];
+    var td = new Date(), today = new Date(td.getFullYear(), td.getMonth(), td.getDate()), start = new Date(today.getFullYear(), today.getMonth(), today.getDate() - today.getDay());
+    var md = function (x) { return (x.getMonth() + 1) + "월 " + x.getDate() + "일"; }, last = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 34);
+    var h = '<div class="cal-h"><b>' + md(start) + " – " + md(last) + '</b></div><div class="cal-g">' + DOW.map(function (w) { return '<span class="cal-w">' + w + "</span>"; }).join("");
+    for (var i = 0; i < 35; i++) {
+      var dt = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), t0 = dt.getTime(), s0 = t0 / 1000;
+      var a = seasonAt(s0), bnd = (Math.floor(s0 / SEASON_S) + 1) * SEASON_S, b = a, x = 100, tip = SEASONS[a];
       if (bnd < s0 + 86400) { b = seasonAt(bnd); x = Math.round((bnd - s0) / 864); tip = SEASONS[a] + " → " + tfmt(bnd * 1000, { hour: "2-digit", minute: "2-digit" }) + " " + SEASONS[b]; }
-      h += '<span class="cal-d' + (t0 === today ? " now" : t0 < today ? " past" : "") + '" style="--a:var(--k' + a + ");--b:var(--k" + b + ");--x:" + x + '%" title="' + (m + 1) + "/" + d + " " + tip + '">' + d + "</span>";
+      var label = dt.getDate() === 1 || i === 0 ? (dt.getMonth() + 1) + "/" + dt.getDate() : dt.getDate(); // 달이 바뀌는 날은 월도 표시
+      h += '<span class="cal-d' + (t0 === today.getTime() ? " now" : t0 < today.getTime() ? " past" : "") + '" style="--a:var(--k' + a + ");--b:var(--k" + b + ");--x:" + x + '%" title="' + (dt.getMonth() + 1) + "/" + dt.getDate() + " " + tip + '">' + label + "</span>";
     }
     $("dvCal").innerHTML = h + '</div><div class="cal-lg">' + SEASONS.map(function (n, i) { return '<span class="s' + i + '"><i></i>' + n + "</span>"; }).join("") + "<span>두 색인 날 = 그날 바뀜</span></div>";
   }
