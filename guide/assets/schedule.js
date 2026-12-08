@@ -41,6 +41,10 @@
     var q = Q[e.japanese], st = '<span class="stars">★' + e.stars + "</span> ";
     return q ? '<a class="xlink" href="' + GUIDE + "quests.html#" + q[0] + '" title="' + esc(e.japanese) + '">' + st + esc(q[1]) + "</a>" : "<span>" + st + esc(e.japanese) + "</span>";
   }
+  function tqItem(e) { // 시계 아래 흐르는 글용 (별점 클래스를 따로 씀)
+    var q = Q[e.japanese], st = '<span class="tq-st">★' + e.stars + "</span>";
+    return q ? '<a href="' + GUIDE + "quests.html#" + q[0] + '" title="' + esc(e.japanese) + '">' + st + esc(q[1]) + "</a>" : "<span>" + st + esc(e.japanese) + "</span>";
+  }
   function nextChange(now) {
     var cur = dayKey(srvParts(now)), t = Math.floor(now / 3600000) * 3600000;
     for (var i = 1; i <= 30; i++) { var x = t + i * 3600000; if (dayKey(srvParts(x)) !== cur) return x; }
@@ -147,8 +151,7 @@
     if (!D) buildClock(el);
     var now = Date.now(), sec = Math.floor(now / 1000), inDay = sec % DAY_S, isDay = inDay < HALF;
     var si = seasonAt(sec), next = (si + 1) % 3, dayNo = Math.floor(sec / DAY_S % 15) + 1;
-    var gs = Math.floor(inDay / DAY_S * 86400); // 게임 안 하루(24시간)의 초: 실제 1초 = 게임 14.4초
-    var left = HALF - inDay % HALF, nextDN = (sec + left) * 1000;
+    var left = HALF - inDay % HALF;
     var seasonStart = Math.floor(sec / SEASON_S) * SEASON_S, seasonEnd = (seasonStart + SEASON_S) * 1000;
     var when = function (ms) { return tfmt(ms, { month: "numeric", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit" }); };
 
@@ -176,13 +179,12 @@
     $("dvB2v").innerHTML = "→ <b>" + SEASONS[next] + "</b> " + leftStr(seasonEnd, now).replace(" 남음", "");
     D.dev.setAttribute("aria-label", SEASONS[si] + " " + dayNo + "일째 " + (isDay ? "낮" : "밤") + ", " + (isDay ? "밤" : "낮") + "까지 " + mm + "분 " + ss + "초");
 
-    var nexts = "";
-    for (var k2 = 1; k2 <= 3; k2++) { var t = (seasonStart + k2 * SEASON_S) * 1000, n = seasonAt(seasonStart + k2 * SEASON_S); nexts += ' <span class="s' + n + '"><i></i>' + when(t) + " <b>" + SEASONS[n] + "</b></span>"; }
-    setTicker(["지금(한국) <b>" + tfmt(now, { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }) + "</b>",
-      "게임 안 시각 <b>" + p2(Math.floor(gs / 3600)) + ":" + p2(Math.floor(gs % 3600 / 60)) + "</b>",
-      (isDay ? "밤" : "낮") + "으로 바뀜 <b>" + when(nextDN) + "</b> (" + leftStr(nextDN, now) + ")",
-      "다음 계절 <b>" + SEASONS[next] + "</b> " + when(seasonEnd) + " (" + leftStr(seasonEnd, now) + ")",
-      "계절 순서" + nexts].join('<em>◆</em>') + "<em>◆</em>");
+    // 흐르는 글: 오늘의 이벤트 퀘스트(누르면 공략 페이지). 내용이 바뀔 때만 다시 넣어야 링크가 눌린다
+    var evs = eventsOf(srvParts(now));
+    var tk = '<span class="tk-h">오늘의 이벤트 퀘스트</span>' +
+      (evs.length ? evs.map(function (x) { return tqItem(x.e); }).join("<em>◆</em>") : "없음") +
+      (nc ? "<em>◆</em>다음 교체 <b>" + when(nc) + "</b>" : "") + "<em>◆</em>";
+    if (tk !== D.th) { D.th = tk; setTicker(tk); }
   }
   render(); renderClock();
   // 1초마다: 돈도르마 시계와 남은 시간. 서버 날짜가 바뀌면 일정 전체를 다시 그림
