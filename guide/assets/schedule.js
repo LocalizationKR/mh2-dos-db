@@ -136,21 +136,31 @@
     D = { dev: $("dev"), dig: el.querySelectorAll(".digs circle"), g: el.querySelectorAll(".ring circle"), s: el.querySelectorAll("svg.gauge2 circle"),
       tick: el.querySelector(".tick-in"), tt: el.querySelectorAll(".tick-t"), tw: 0 };
   }
-  // 계절 달력(한국 날짜): 이번 주 일요일부터 5주(약 한 달)만 보여 준다. 날짜 칸 = 그날의 계절 색.
-  // 계절은 25시간마다 바뀌므로 하루에 많아야 한 번 바뀌고, 바뀌는 날은 바뀌는 시각 비율만큼 왼쪽(전 계절)・오른쪽(새 계절)으로 나눠 칠한다
-  var calDay = "";
+  // 이번 주 계절 띠(한국 날짜, 오늘부터 7일): 날짜 줄 + 계절 색 띠(실제 시간 비율) + 바뀌는 시각 표시 + 지금 위치.
+  // 계절은 25시간마다 바뀌므로 거의 매일 한 번씩 바뀐다
+  var calDay = "", WEEK_MS = 7 * 86400000;
   function renderCal() {
-    var td = new Date(), today = new Date(td.getFullYear(), td.getMonth(), td.getDate()), start = new Date(today.getFullYear(), today.getMonth(), today.getDate() - today.getDay());
-    var md = function (x) { return (x.getMonth() + 1) + "월 " + x.getDate() + "일"; }, last = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 34);
-    var h = '<div class="cal-h"><b>' + md(start) + " – " + md(last) + '</b></div><div class="cal-g">' + DOW.map(function (w) { return '<span class="cal-w">' + w + "</span>"; }).join("");
-    for (var i = 0; i < 35; i++) {
-      var dt = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), t0 = dt.getTime(), s0 = t0 / 1000;
-      var a = seasonAt(s0), bnd = (Math.floor(s0 / SEASON_S) + 1) * SEASON_S, b = a, x = 100, tip = SEASONS[a];
-      if (bnd < s0 + 86400) { b = seasonAt(bnd); x = Math.round((bnd - s0) / 864); tip = SEASONS[a] + " → " + tfmt(bnd * 1000, { hour: "2-digit", minute: "2-digit" }) + " " + SEASONS[b]; }
-      var label = dt.getDate() === 1 || i === 0 ? (dt.getMonth() + 1) + "/" + dt.getDate() : dt.getDate(); // 달이 바뀌는 날은 월도 표시
-      h += '<span class="cal-d' + (t0 === today.getTime() ? " now" : t0 < today.getTime() ? " past" : "") + '" style="--a:var(--k' + a + ");--b:var(--k" + b + ");--x:" + x + '%" title="' + (dt.getMonth() + 1) + "/" + dt.getDate() + " " + tip + '">' + label + "</span>";
+    var td = new Date(), t0 = new Date(td.getFullYear(), td.getMonth(), td.getDate()).getTime(), t1 = t0 + WEEK_MS;
+    var pct = function (ms) { return ((ms - t0) / WEEK_MS * 100).toFixed(2) + "%"; };
+    var days = "", ticks = "", stops = [], labels = "";
+    for (var i = 0; i < 7; i++) {
+      var dt = new Date(t0 + i * 86400000);
+      days += '<span class="wk-c' + (i ? "" : " now s" + seasonAt(Date.now() / 1000)) + '"><small>' + DOW[dt.getDay()] + "</small><b>" + (dt.getDate() === 1 || !i ? (dt.getMonth() + 1) + "/" : "") + dt.getDate() + "</b></span>";
+      if (i) ticks += '<i class="wk-t" style="left:' + pct(t0 + i * 86400000) + '"></i>';
     }
-    $("dvCal").innerHTML = h + '</div><div class="cal-lg">' + SEASONS.map(function (n, i) { return '<span class="s' + i + '"><i></i>' + n + "</span>"; }).join("") + "<span>두 색인 날 = 그날 바뀜</span></div>";
+    for (var s = t0 / 1000; s * 1000 < t1;) {
+      var si = seasonAt(s), nb = (Math.floor(s / SEASON_S) + 1) * SEASON_S, e = Math.min(nb * 1000, t1);
+      stops.push("var(--k" + si + ") " + pct(s * 1000) + " " + pct(e));
+      if (nb * 1000 < t1) { var p = (nb * 1000 - t0) / WEEK_MS; labels += '<span class="wk-l s' + seasonAt(nb) + (nb * 1000 < Date.now() ? " past" : "") + (p < .06 ? " lft" : p > .94 ? " rgt" : "") + '" style="left:' + pct(nb * 1000) + '">' + tfmt(nb * 1000, { hour: "2-digit", minute: "2-digit", hour12: false }) + "<b>" + SEASONS[seasonAt(nb)] + "</b></span>"; }
+      s = nb;
+    }
+    $("dvCal").innerHTML = '<div class="wk-h">이번 주 계절</div><div class="wk-d">' + days + '</div><div class="wk-bar" style="background:linear-gradient(90deg,' + stops.join(",") + ')">' + ticks + '<i class="wk-past" id="wkPast"></i><i class="wk-now" id="wkNow"></i></div><div class="wk-lb">' + labels + "</div>";
+    moveNow();
+  }
+  function moveNow() { // 지금 위치 점 + 지난 부분 어둡게
+    var n = $("wkNow"); if (!n) return;
+    var td = new Date(), t0 = new Date(td.getFullYear(), td.getMonth(), td.getDate()).getTime(), p = ((Date.now() - t0) / WEEK_MS * 100).toFixed(2) + "%";
+    n.style.left = p; $("wkPast").style.width = p;
   }
   function setTicker(html) {
     D.tt[0].innerHTML = D.tt[1].innerHTML = html;
@@ -172,7 +182,7 @@
     // 큰 숫자: 낮/밤이 바뀔 때까지 남은 시간
     var mm = Math.floor(left / 60), ss = left % 60;
     drawDigit(Math.floor(mm / 10) % 10, 0); drawDigit(mm % 10, 6); drawDigit(Math.floor(ss / 10), 14); drawDigit(ss % 10, 20);
-    var dk = new Date(now).toDateString(); if (dk !== calDay) { calDay = dk; renderCal(); } // 한국 날짜가 바뀌면 달력 '오늘' 갱신
+    var dk = new Date(now).toDateString(); if (dk !== calDay) { calDay = dk; renderCal(); } else if (sec % 60 === 0) moveNow(); // 날짜가 바뀌면 다시 그림, 지금 위치는 1분마다
     var blink = sec % 2 === 0; lit(D.dig, 12 * 7 + 2, blink); lit(D.dig, 12 * 7 + 4, blink);
     // 테두리 게이지: 낮/밤 50분 동안 위 가운데부터 시계 방향으로 한 바퀴
     var gOn = Math.floor((inDay % HALF) / HALF * RING.length);

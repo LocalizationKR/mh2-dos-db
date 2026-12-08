@@ -48,18 +48,23 @@
 .dev-row { display:flex; justify-content:space-between; gap:.5em; margin:.2em 0 .7em; } .dev-row b { color:var(--c); }
 /* 넓으면 숫자(왼쪽) | 게이지(오른쪽) 두 칸 */
 @container (min-width:640px) { .dev-main { display:grid; grid-template-columns:1.3fr 1fr; gap:0 4cqi; align-items:center; } .dev .cal { display:block; } }
-/* 계절 달력 (넓을 때만): 날짜 칸 = 계절 색. --a 왼쪽 / --b 오른쪽, --x 에서 나뉨 */
+/* 이번 주 계절 띠 (넓을 때만): 날짜 줄 + 계절 색 띠 + 바뀌는 시각 */
 .dev { --k0:#ff9a3c; --k1:#4fb6ff; --k2:#9be34e; }
-.cal { display:none; margin-bottom:.4em; }
-.cal-h { display:flex; align-items:center; justify-content:center; color:#e2e2e8; font-size:1.1em; margin-bottom:.45em; }
-.cal-g { display:grid; grid-template-columns:repeat(7, 1fr); gap:3px; }
-.cal-w { text-align:center; color:#7c7c86; font-size:.85em; } .cal-w:first-child { color:#e0706a; }
-.cal-d { text-align:center; padding:.3em 0; border-radius:2px; color:#f2f2f6; font-variant-numeric:tabular-nums;
-  background:linear-gradient(90deg, color-mix(in srgb, var(--a) 48%, #141417) var(--x), color-mix(in srgb, var(--b) 48%, #141417) var(--x)); }
-.cal-d.past { opacity:.4; }
-.cal-d.now { font-weight:700; box-shadow:0 0 0 2px #fff, 0 0 10px 2px var(--c); }
-.cal-lg { display:flex; flex-wrap:wrap; gap:.3em 1em; justify-content:flex-end; font-size:.85em; margin:.5em 0 .7em; }
-.cal-lg i { display:inline-block; width:.7em; height:.7em; margin-right:.3em; border-radius:2px; background:var(--c); }
+.cal { display:none; margin-bottom:1em; }
+.wk-h { color:#e2e2e8; font-weight:700; font-size:1.05em; margin-bottom:.5em; }
+.wk-d { display:grid; grid-template-columns:repeat(7, 1fr); text-align:center; margin-bottom:.45em; }
+.wk-c { display:flex; flex-direction:column; align-items:center; gap:.15em; color:#d8d8de; }
+.wk-c small { color:#7c7c86; font-size:.8em; } .wk-c b { font-size:1.15em; font-variant-numeric:tabular-nums; }
+.wk-c.now b { display:grid; place-items:center; min-width:2.2em; height:2.2em; padding:0 .3em; box-sizing:border-box; border-radius:999px; background:var(--c); color:#101014; box-shadow:0 0 10px var(--c); }
+.wk-bar { position:relative; height:1.1em; border-radius:999px; box-shadow:inset 0 0 0 1px rgba(255,255,255,.15); }
+.wk-t { position:absolute; top:-.25em; bottom:-.25em; width:0; border-left:1px dashed rgba(20,20,23,.85); }
+.wk-past { position:absolute; left:0; top:0; bottom:0; border-radius:999px 0 0 999px; background:rgba(10,10,12,.6); }
+.wk-l.past { opacity:.4; }
+.wk-now { position:absolute; top:50%; width:.75em; height:.75em; border-radius:50%; background:#fff; border:2px solid #e2475a; transform:translate(-50%, -50%); box-shadow:0 0 6px #fff; }
+.wk-lb { position:relative; height:2.6em; margin-top:.35em; }
+.wk-l { position:absolute; top:0; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; font-size:.8em; line-height:1.25; color:#9a9aa3; white-space:nowrap; }
+.wk-l::before { content:""; width:1px; height:.4em; background:var(--c); margin-bottom:.1em; } .wk-l b { color:var(--c); }
+.wk-l.lft { transform:none; align-items:flex-start; } .wk-l.rgt { transform:translateX(-100%); align-items:flex-end; }
 /* 다 차서 바뀔 때: 게이지 번쩍 → 비움, 숫자 튀어나옴. 계절이 바뀌면 테두리에 빛 고리 */
 .dev.flip .ring circle, .dev.sflip svg.gauge2 circle { animation:gfull 1.4s ease-out; }
 @keyframes gfull { 0%, 40% { fill:#fff; } 20%, 60% { fill:var(--c); } }
@@ -93,7 +98,7 @@
 <footer id="meta"></footer>
 </main>
 <script>/* 접속할 때마다 최신 일정 자료를 받는다(브라우저 캐시 무시) */ document.write('<script src="assets/schedule-data.js?t=' + Date.now() + '"><\/script>');</script>
-<script src="assets/schedule-quests.js?v=202612080908"></script>
-<script src="assets/schedule.js?v=202612080908"></script>
+<script src="assets/schedule-quests.js?v=202612080916"></script>
+<script src="assets/schedule.js?v=202612080916"></script>
 <script src="assets/guide.js"></script>
 </body></html>
