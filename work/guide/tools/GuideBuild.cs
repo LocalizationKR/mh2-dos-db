@@ -1258,17 +1258,28 @@ public static class G
         int qStart = sb.Length; // 개인용 스케줄 페이지(work/schedule)가 쓰도록 돈도르마 퀘스트 한글 HTML을 모아 둔다
         string stars = S(q, "stars"); int st; int.TryParse(stars, out st);
         var money = A(q, "rewardMoney").Select(x => Money(Convert.ToString(x)));
-        sb.Append("<details class=\"q\" id=\"" + qid + "\"><summary><span class=\"qs\">" + (st > 0 ? string.Concat(Enumerable.Repeat("⭐", st)) : "") + "</span><span class=\"qt\">" + T(S(q, "japaneseTitle")) + " <b>" + T(S(q, "japanese")) + "</b></span>");
+        // 받을 조건(HR・아이템 소지・특별 조건)이 있으면 이름 옆에 🔒, 펼치면 조건 상자. 「방어구 착용 불가」는 잠금이 아니라 규칙
+        string req = S(q, "require"), spc; var lockl = new List<string>(); bool rule = req == "No armor allowed";
+        if (req != "" && !rule) lockl.Add(P(req));
+        if (CurLoc == "jumbo" && QuestSpecial.TryGetValue(S(q, "japanese"), out spc)) lockl.Add(spc);
+        string lockTxt = string.Join(" · ", lockl);
+        sb.Append("<details class=\"q" + (lockl.Count > 0 ? " locked" : "") + "\" id=\"" + qid + "\"><summary><span class=\"qs\">" + (st > 0 ? string.Concat(Enumerable.Repeat("⭐", st)) : "") + "</span><span class=\"qt\">" + T(S(q, "japaneseTitle")) + " <b>" + T(S(q, "japanese")) + "</b>" + (lockl.Count > 0 ? "<span class=\"qlock\" title=\"조건: " + H(Regex.Replace(lockTxt, "<[^>]+>", "")) + "\" aria-label=\"조건 있음\">🔒</span>" : "") + "</span>");
         sb.Append("<span class=\"qm\">" + (S(q, "localeJapanese") != "" ? T(S(q, "localeJapanese")) + " · " : "") + T(S(q, "seasonJapanese")) + (S(q, "timeOfDayJapanese") != "" ? " · " + T(S(q, "timeOfDayJapanese")) : "") + " · " + H(S(q, "time")) + "분 · 계약금 " + Money(S(q, "fee")) + " · 보수 " + string.Join(" / ", money) + "</span></summary>\n<div class=\"qb\">");
+        // 🔒 받을 조건 상자 (조건이 있는 퀘스트만)
+        if (lockl.Count > 0) {
+            var why = new List<string>();
+            if (Regex.IsMatch(req, "^HR\\d+\\+")) why.Add("헌터 랭크(HR)가 모자라면 퀘스트 게시판에 나오지 않습니다.");
+            if (req.Contains("to join")) why.Add("수주(퀘스트를 올리는 사람)와 참가(함께 가는 사람)의 HR 조건이 다릅니다.");
+            if (req.Contains("ossess")) why.Add("해당 아이템을 갖고 있어야 나옵니다.");
+            sb.Append("<div class=\"qlockd\"><b>🔒 받을 조건</b> " + string.Join("<span class=\"sep\">·</span>", lockl) + (why.Count > 0 ? "<small>" + string.Join(" ", why) + "</small>" : "") + "</div>");
+        }
         sb.Append("<p class=\"goals\">" + string.Join("<br>", A(q, "goals").Select((g, i) => "<span class=\"gl\">" + (i == 0 ? "메인" : i == 1 ? "서브A" : "서브B") + "</span> " + TJ(S(D(g), "j")))) + "</p>");
-        // 등장 조건
+        // 등장 조건 (계절・시간대, 규칙). 받을 조건은 위 🔒 상자에
         var cond = new List<string>();
-
         string sj = S(q, "seasonJapanese"); if (sj != "") cond.Add((sj.Contains("温暖") ? "☀️ " : sj.Contains("寒冷") ? "⛄ " : sj.Contains("繁殖") ? "🌳 " : "") + T(sj));
         if (S(q, "timeOfDayJapanese") != "") cond.Add((S(q, "timeOfDayJapanese").Contains("夜") ? "🌙 " : "🌞 ") + T(S(q, "timeOfDayJapanese")));
-        if (S(q, "require") != "") cond.Add("🎖️ " + P(S(q, "require")));
-        string spc; if (CurLoc == "jumbo" && QuestSpecial.TryGetValue(S(q, "japanese"), out spc)) cond.Add("📌 " + spc);
-        sb.Append("<p class=\"qcond\"><b>등장 조건</b> " + (cond.Count > 0 ? string.Join("<span class=\"sep\">·</span>", cond) : "언제나") + "</p>");
+        if (rule) cond.Add("🛡️ " + P(req));
+        if (!(cond.Count == 0 && lockl.Count > 0)) sb.Append("<p class=\"qcond\"><b>등장 조건</b> " + (cond.Count > 0 ? string.Join("<span class=\"sep\">·</span>", cond) : "언제나") + "</p>");
         var info = new List<string>();
         if (A(q, "largeMonsters").Length > 0) info.Add("대형 몬스터: " + string.Join(", ", A(q, "largeMonsters").Select(x => MLink(S(D(x), "japanese"), T(S(D(x), "japanese"))) + (S(D(x), "quantity") != "" ? " ×" + H(S(D(x), "quantity")) : ""))));
         if (A(q, "hrp").Length > 0) info.Add("HRP: " + string.Join(" / ", A(q, "hrp").Select(x => H(Convert.ToString(x)))));
