@@ -774,7 +774,9 @@ main.wrap > h1:first-child { margin-top:30px; }
   main.wrap, [data-page="villagepeople"] main { width:calc(100% - 12px); margin:22px auto 30px; padding:8px 16px 14px; }
   main.wrap::before, [data-page="villagepeople"] main::before { width:80%; height:210px; opacity:.42; }
 }
-main footer::after { content:"배경 그림: 몬스터헌터 2 (도스) 로딩 화면 © CAPCOM CO., LTD. 2006"; display:block; }
+/* 배경 출처. 접속 수(theme.js #visits)가 붙으면 그 줄 위로 옮겨 접속 수가 맨 마지막에 온다 */
+main footer:not(.counted)::after, footer.counted #visits::before { content:"배경 그림: 몬스터헌터 2 (도스) 로딩 화면 © CAPCOM CO., LTD. 2006"; display:block; }
+footer.counted #visits::before { font-size:13px; line-height:1.8; white-space:normal; }
 
 /* 상단 메뉴 「의뢰」: 금색 그라데이션 글씨 위로 빛이 지나간다 */
 header.top nav a[href^="villagepeople"] { --shine:linear-gradient(100deg, #c98a1e 0%, #f3c95c 22%, #d99a28 40%, #fffbe0 50%, #f0c048 60%, #c98a1e 78%, #f3c95c 100%); font-weight:700; color:transparent; -webkit-text-fill-color:transparent;

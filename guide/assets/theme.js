@@ -143,7 +143,7 @@
     if (into) into.appendChild(b); else el.parentNode.insertBefore(b, el.nextSibling);
   }
 
-  // 접속 수: GitHub Pages 사이트에서만 센다(hitscounter.dev, 계정 불필요). 위치는 맨 아래 「자료:」 줄 바로 위.
+  // 접속 수: GitHub Pages 사이트에서만 센다(hitscounter.dev, 계정 불필요). 위치는 맨 아래 칸(footer)의 마지막 줄, 배경 그림 출처 밑.
   //  Total = 사이트 주소의 누적 수, Today = 한국 시간(UTC+9) 날짜별 주소의 수 → 한국 시간 자정에 0부터 다시 센다.
   //  같은 탭(세션)에서는 하루에 한 번만 올리고, 다른 페이지에서는 저장해 둔 값을 보여 준다.
   function visits() {
@@ -151,15 +151,15 @@
     // 방문 통계(GoatCounter, 사이트 주인만 대시보드를 봄): 유입처・페이지별 조회. 스크립트는 사이트 안 사본(assets/count.js)
     if (!document.querySelector("script[data-goatcounter]")) { var gc = document.createElement("script"); gc.async = true; gc.src = "assets/count.js"; gc.setAttribute("data-goatcounter", "https://acropils.goatcounter.com/count"); document.head.appendChild(gc); }
     var st = document.createElement("style");
-    st.textContent = "#visits{margin:24px 0 -24px;font:12px/1.4 \"Wanted Sans\",\"Spoqa Han Sans Neo\",sans-serif;color:var(--sub);white-space:nowrap}" +
-      "#visits span{margin-right:10px}#visits b{color:var(--acc);font-weight:700}";
+    st.textContent = "#visits{font:12px/1.4 \"Wanted Sans\",\"Spoqa Han Sans Neo\",sans-serif;color:var(--sub);white-space:nowrap}" +
+      "#visits span{display:inline-block;margin:10px 10px 0 0}#visits b{color:var(--acc);font-weight:700}";
     document.head.appendChild(st);
     var el = document.createElement("div"); el.id = "visits";
     var fmt = function (n) { return String(Number(n) || 0).replace(/\B(?=(\d{3})+(?!\d))/g, ","); };
     var show = function (t, a) { el.innerHTML = "<span title=\"오늘(한국 시간) 방문\">[ Today : <b>" + fmt(t) + "</b> ]</span><span title=\"누적 방문\">[ Total : <b>" + fmt(a) + "</b> ]</span>"; };
-    el.textContent = "[ Today : … ] [ Total : … ]";
+    el.innerHTML = "<span>[ Today : … ]</span><span>[ Total : … ]</span>";
     var ft = document.querySelector("main footer") || document.querySelector("footer");
-    if (ft && ft.parentNode) ft.parentNode.insertBefore(el, ft); else document.body.appendChild(el);
+    if (ft) { ft.classList.add("counted"); ft.appendChild(el); } else document.body.appendChild(el);
     var day = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10); // 한국 시간 날짜
     var KEYS = "mh2-visits3", cached = null;
     try { cached = JSON.parse(sessionStorage.getItem(KEYS) || "null"); } catch (e) {}
