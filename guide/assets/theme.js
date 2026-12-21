@@ -17,15 +17,46 @@
 
   // 배경(guide.css): 온라인 돈도르마 시계로 용을 옮긴다. 계산식은 schedule.js・home.js 와 같다(하루 6000초 = 낮 3000 + 밤 3000, 계절 15일).
   //  낮과 밤이 바뀌는 순간 용이 화면 한가운데를 지나고, 낮 한가운데는 화면 전체가 낮, 밤 한가운데는 전체가 밤이다
-  function sky() {
-    var s = Date.now() / 1000, h = (s % 6000 / 6000 + .25) % 1 * 2, p = h % 1, sun = h < 1 ? "am" : "pm"; // h: 0 한밤, 1 한낮
-    var out = .42 * window.innerHeight / window.innerWidth; // 용이 화면 밖으로 다 나가는 거리
-    var put = function () { root.setAttribute("data-sun", sun); root.style.setProperty("--x", (.5 + (.5 + out) * (1 - 2 * p)).toFixed(4)); };
-    root.setAttribute("data-season", String(Math.floor(s / 90000) % 3));
-    var old = root.getAttribute("data-sun");
-    if (old && old !== sun && document.startViewTransition && !document.hidden) document.startViewTransition(put); else put(); // 그림이 좌우로 바뀔 때만 부드럽게 겹친다
+  //  용은 브라우저 애니메이션 하나로 50분 동안 끊김 없이 미끄러지고, 낮/밤 경계는 0.4초마다 반 픽셀쯤 따라간다(화면 전체를 매 프레임 다시 그리지 않으려고)
+  var SPAN = 3000000, fly = null, edge = null, sun = "", busy = false;
+  function sky(force) {
+    var t = Date.now(), h = t / 6000000 % 1 + .25, now = Math.floor(h * 2) % 2 ? "pm" : "am", at = (t + SPAN / 2) % SPAN; // am 한밤→한낮, pm 한낮→한밤. at: 이 구간에서 지난 시간
+    if (now !== sun || force === true) {
+      if (busy) return;
+      var flip = sun && now !== sun && document.startViewTransition && !document.hidden;
+      sun = now;
+      if (flip) { busy = true; var v = document.startViewTransition(function () { lay(at); }), end = function () { busy = false; }; v.finished.then(end, end); } // 그림이 좌우로 바뀔 때만 부드럽게 겹친다
+      else lay(at);
+      return;
+    }
+    if (edge) edge.currentTime = at;
+    if (!fly && document.body) glide(at);
+    if (fly && Math.abs(fly.currentTime - at) > 1500) fly.currentTime = at; // 절전 뒤에 어긋난 시간 맞추기
   }
-  sky(); setInterval(sky, 3000);
+  function out() { return .42 * window.innerHeight / window.innerWidth; } // 용이 화면 밖으로 다 나가는 거리
+  function lay(at) {
+    var o = out(), a = 1 + o, z = -o;
+    root.setAttribute("data-sun", sun); root.setAttribute("data-season", String(Math.floor(Date.now() / 90000000) % 3));
+    root.style.setProperty("--x", (a + (z - a) * at / SPAN).toFixed(4));
+    if (!root.animate) return;
+    var side = sun === "am" ? 100 : 0, cut = function (x) { // 톱니 모양 경계의 왼쪽
+      var p = [side + "% 0%"], k;
+      for (k = 0; k < 12; k++) p.push("calc(" + ((side ? 1 - x : x) * 100).toFixed(4) + "% " + (k % 2 ? "+" : "-") + " 1.6vh) " + (k * 100 / 11).toFixed(2) + "%");
+      return "polygon(" + p.concat(side + "% 100%").join(",") + ")";
+    };
+    if (edge) edge.cancel();
+    edge = root.animate({ clipPath: [cut(a), cut(z)] }, { duration: SPAN, fill: "both", pseudoElement: "::after" }); edge.pause(); edge.currentTime = at;
+    if (fly) { fly.cancel(); fly = null; }
+    if (document.body) glide(at);
+  }
+  function glide(at) {
+    if (!root.animate) return;
+    var o = out(), to = function (x) { return "translateX(calc(" + (x * 100).toFixed(4) + "vw - 39.1%))"; };
+    fly = document.body.animate({ transform: [to(1 + o), to(-o)] }, { duration: SPAN, fill: "both", pseudoElement: "::before" }); fly.currentTime = at;
+  }
+  sky(); setInterval(function () { sky(); }, 400);
+  document.addEventListener("DOMContentLoaded", function () { sky(); });
+  window.addEventListener("resize", function () { clearTimeout(sky.t); sky.t = setTimeout(function () { sky(true); }, 200); });
 
   // 안쪽 링크로 옮길 때 주소에 현재 모드를 붙인다 (저장소가 전혀 안 되는 환경 대비)
   document.addEventListener("click", function (e) {
