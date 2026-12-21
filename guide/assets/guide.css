@@ -603,11 +603,6 @@ header.top #themebtn { flex:none; background:#1b2520; border-color:#33413a; bord
 main.wrap { padding-bottom:8px; }
 
 /* 페이지 머리: 그림이 오른쪽에서 바탕색으로 스며든다 */
-html[data-page]:not([data-page="index"]) body::before { content:""; position:absolute; z-index:-1; top:54px; right:0; width:min(620px, 62vw); height:320px; pointer-events:none;
-  background:var(--art, none) center 42% / cover no-repeat; opacity:.62;
-  -webkit-mask-image:linear-gradient(90deg, transparent, #000 75%), linear-gradient(#000 45%, transparent); -webkit-mask-composite:source-in;
-  mask-image:linear-gradient(90deg, transparent, #000 75%), linear-gradient(#000 45%, transparent); mask-composite:intersect; }
-:root[data-theme="light"] body::before { opacity:.5 !important; }
 [data-page^="weapons"] { --art:url(../images/monsters/diablos.jpg); }
 [data-page="armor"], [data-page^="armor-b"], [data-page^="armor-g"], [data-page^="armor-d"] { --art:url(../images/monsters/daimyo_hermitaur.jpg); }
 [data-page="armor-skills"], [data-page="simulator"] { --art:url(../images/monsters/remobra.jpg); }
@@ -671,7 +666,7 @@ footer { margin-top:56px; padding:18px 0 8px; font-size:13px; line-height:1.8; }
   header.top .wrap { flex-wrap:wrap; min-height:0; padding-top:8px; }
   header.top .logo { flex:1; } #themebtn { order:1; } header.top nav { order:2; flex:1 0 100%; margin:0 -16px; padding:0 6px; width:calc(100% + 32px); }
   nav a { padding:9px 10px 8px; }
-  html[data-page]:not([data-page="index"]) body::before { top:84px; width:86vw; height:210px; opacity:.45; }
+  
   main > h1 { margin-top:34px; } main > h1 .ttl.h { zoom:1.1; }
   .gtabs.seas { gap:5px; } .gtabs.seas button { font-size:13px; padding:10px 2px; gap:4px; white-space:nowrap; } .gtabs.seas .cnt { margin-left:0; }
   .mongrid { grid-template-columns:repeat(auto-fill, minmax(145px, 1fr)); gap:10px; }
@@ -755,15 +750,22 @@ footer { margin-top:56px; padding:18px 0 8px; font-size:13px; line-height:1.8; }
 }
 
 
-/* ===== 전체 배경: 도트 지도 =====
-   504x252 그림을 정수 배로만 키워 화면에 고정하고, 본문은 지도 나침반과 같은 액자 안에 둔다. 다크에서는 지도를 어둡게 */
-html { background:#2a1f16; } html[data-page] body { background:none; }
-html::before { content:""; position:fixed; z-index:-2; left:0; top:0; width:100%; height:100vh; height:100lvh; pointer-events:none; background:url(../images/map_pixel.png) 50% 40% / 2016px 1008px no-repeat; image-rendering:pixelated; filter:brightness(.62); }
-:root[data-theme="light"]::before { filter:none; }
-@media (max-width:1512px) and (max-height:756px) { html::before { background-size:1512px 756px; } }
-@media (min-width:2017px), (min-height:1009px) { html::before { background-size:3024px 1512px; } }
-@media (min-width:3025px), (min-height:1513px) { html::before { background-size:5040px 2520px; } }
-html[data-page] body::before { display:none; }
+/* ===== 전체 배경: 게임 로딩 화면 =====
+   화면에 고정된 그림 두 장(지금 / 다음)과 검은 용. 용의 자리(--x, 0 왼쪽 끝 ~ 1 오른쪽 끝)와 낮/밤(data-sun), 계절(data-season)은 theme.js 가 접속 시각으로 정한다.
+   오전(night→day)에는 그림을 좌우로 뒤집어 달이 왼쪽, 해가 오른쪽에 오게 한다 */
+html { background:#16221f; --x:.5; --day:url(../images/theme/bg_day.webp); --night:url(../images/theme/bg_night.webp); --tint:transparent; --dusk:linear-gradient(rgba(8,16,46,.42) 0 0); }
+html[data-page] body { background:none; }
+html::before, html::after { content:""; position:fixed; z-index:-3; left:0; top:0; width:100%; height:100vh; height:100lvh; pointer-events:none; background:linear-gradient(var(--tint) 0 0), var(--day); background-position:50% 14%; background-size:cover; background-repeat:no-repeat; }
+html::after { z-index:-2; background-image:linear-gradient(var(--tint) 0 0), var(--dusk), var(--night); }
+/* ::after 는 경계 왼쪽(지금)만 보인다. pm = 낮에서 밤으로, am = 밤에서 낮으로 */
+html[data-sun="pm"]::before { background-image:linear-gradient(var(--tint) 0 0), var(--dusk), var(--night); }
+html[data-sun="pm"]::after { background-image:linear-gradient(var(--tint) 0 0), var(--day); clip-path:polygon(0 0, calc(var(--x)*100% - 1.6vh) 0.00%, calc(var(--x)*100% + 1.6vh) 9.09%, calc(var(--x)*100% - 1.6vh) 18.18%, calc(var(--x)*100% + 1.6vh) 27.27%, calc(var(--x)*100% - 1.6vh) 36.36%, calc(var(--x)*100% + 1.6vh) 45.45%, calc(var(--x)*100% - 1.6vh) 54.55%, calc(var(--x)*100% + 1.6vh) 63.64%, calc(var(--x)*100% - 1.6vh) 72.73%, calc(var(--x)*100% + 1.6vh) 81.82%, calc(var(--x)*100% - 1.6vh) 90.91%, calc(var(--x)*100% + 1.6vh) 100.00%, 0 100%); }
+html[data-sun="am"]::before, html[data-sun="am"]::after { transform:scaleX(-1); }
+html[data-sun="am"]::after { clip-path:polygon(100% 0, calc((1 - var(--x))*100% - 1.6vh) 0.00%, calc((1 - var(--x))*100% + 1.6vh) 9.09%, calc((1 - var(--x))*100% - 1.6vh) 18.18%, calc((1 - var(--x))*100% + 1.6vh) 27.27%, calc((1 - var(--x))*100% - 1.6vh) 36.36%, calc((1 - var(--x))*100% + 1.6vh) 45.45%, calc((1 - var(--x))*100% - 1.6vh) 54.55%, calc((1 - var(--x))*100% + 1.6vh) 63.64%, calc((1 - var(--x))*100% - 1.6vh) 72.73%, calc((1 - var(--x))*100% + 1.6vh) 81.82%, calc((1 - var(--x))*100% - 1.6vh) 90.91%, calc((1 - var(--x))*100% + 1.6vh) 100.00%, 100% 100%); }
+html[data-season="1"] { --tint:rgba(200,222,244,.26); } html[data-season="2"] { --tint:rgba(238,140,96,.13); }
+html[data-page] body::before { content:""; display:block; position:fixed; z-index:-1; left:0; top:-2vh; width:65.1vh; height:104vh; width:65.1lvh; height:104lvh; opacity:1; pointer-events:none; background:url(../images/theme/drake.svg) 0 0 / 100% 100% no-repeat; -webkit-mask-image:none; mask-image:none; transform:translateX(calc(var(--x)*100vw - 39.1%)); }
+:root[data-theme="light"][data-page] body::before { opacity:1 !important; }
+@media (max-width:760px) { html { --day:url(../images/theme/bg_day_s.webp); --night:url(../images/theme/bg_night_s.webp); } }
 main.wrap, [data-page="villagepeople"] main { position:relative; isolation:isolate; width:calc(100% - 72px); margin:34px auto 48px; padding:8px 32px 20px; background:var(--bg); border:4px solid #0d0805; box-shadow:inset 0 0 0 4px #cfa062, inset 0 0 0 8px #0d0805, 0 14px 40px rgba(0,0,0,.45); }
 main.wrap::before, [data-page="villagepeople"] main::before { content:""; position:absolute; z-index:-1; top:8px; right:8px; width:min(620px, 62%); height:300px; pointer-events:none; background:var(--art, none) center 42% / cover no-repeat; opacity:.55;
   -webkit-mask-image:linear-gradient(90deg, transparent, #000 75%), linear-gradient(#000 45%, transparent); -webkit-mask-composite:source-in; mask-image:linear-gradient(90deg, transparent, #000 75%), linear-gradient(#000 45%, transparent); mask-composite:intersect; }
@@ -772,3 +774,4 @@ main.wrap > h1:first-child { margin-top:30px; }
   main.wrap, [data-page="villagepeople"] main { width:calc(100% - 12px); margin:22px auto 30px; padding:8px 16px 14px; }
   main.wrap::before, [data-page="villagepeople"] main::before { width:80%; height:210px; opacity:.42; }
 }
+main footer::after { content:"배경 그림: 몬스터헌터 2 (도스) 로딩 화면 © CAPCOM CO., LTD. 2006"; display:block; }

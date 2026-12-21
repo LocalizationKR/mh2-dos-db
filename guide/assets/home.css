@@ -60,7 +60,7 @@
 @media (prefers-reduced-motion:reduce) { .pic img { transition:none; } }
 
 /* 첫 화면: 뒤의 지도(guide.css)가 그대로 보이고, 글은 액자 안에 */
-.hero { min-height:600px; background:none; }
+.hero { min-height:max(600px, min(calc(100vh - 100px), 1000px)); background:none; }
 .hero::before { display:none; }
 .hero .wrap { padding-top:44px; padding-bottom:44px; } .plate { width:min(440px, 100%); padding:32px 34px 34px; }
 .hero h1 img.mhl.big { height:150px; } .lead { text-shadow:none; }

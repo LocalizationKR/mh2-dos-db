@@ -15,6 +15,16 @@
   root.setAttribute("data-theme", cur); save(cur);
   root.setAttribute("data-page", (location.pathname.split("/").pop() || "index").replace(/\.html$/, "")); // 페이지 머리 그림(guide.css)용
 
+  // 배경(guide.css): 보는 사람의 시계로 용을 옮긴다. 용의 뒤쪽(오른쪽)이 다음 시간대라서 18시와 6시에 화면 한가운데를 지난다.
+  //  낮 12시 = 화면 전체가 낮 → 18시 반반 → 0시 전체가 밤 → 6시 반반 → 12시. 계절은 게임의 세 계절을 달에 맞춘다: 번식기 3~5월, 온난기 6~9월, 한랭기 10~2월
+  function sky() {
+    var d = new Date(), h = d.getHours() + d.getMinutes() / 60, m = d.getMonth() + 1;
+    root.setAttribute("data-sun", h < 12 ? "am" : "pm");
+    root.setAttribute("data-season", m >= 3 && m <= 5 ? "2" : m >= 6 && m <= 9 ? "0" : "1");
+    root.style.setProperty("--x", (1 - (h % 12) / 12).toFixed(4));
+  }
+  sky(); setInterval(sky, 60000);
+
   // 안쪽 링크로 옮길 때 주소에 현재 모드를 붙인다 (저장소가 전혀 안 되는 환경 대비)
   document.addEventListener("click", function (e) {
     var a = e.target.closest ? e.target.closest("a[href]") : null; if (!a) return;
