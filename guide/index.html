@@ -6,37 +6,71 @@
 <link rel="stylesheet" href="assets/guide.css">
 <link rel="stylesheet" href="assets/icons.css">
 <script src="assets/theme.js"></script>
-<style>
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin: 16px 0; }
-a.cardlink { display: block; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; color: var(--ink); text-decoration: none; }
-a.cardlink:hover { border-color: var(--acc); }
-a.cardlink b { display: flex; align-items: center; gap: 10px; font-size: 24px; line-height: 1.3; color: var(--acc); margin-bottom: 6px; }
-a.cardlink b .ico { width: 40px; height: 40px; margin: 0; flex: 0 0 auto; }
-a.cardlink span { color: var(--sub); }
-</style>
+<link rel="stylesheet" href="assets/home.css">
 </head><body>
 <header class="top"><div class="wrap"><a class="logo timg" href="index.html"><span class="ttl l" style="width:179px;height:18.3px;-webkit-mask-image:url(images/titles/t_36588366dc89.png);mask-image:url(images/titles/t_36588366dc89.png)" aria-hidden="true"></span><span class="sr">몬스터헌터2 (DOS) DB</span></a><nav><a href="index.html" class="on">홈</a><a href="weapons.html">무기</a><a href="armor.html">방어구</a><a href="armor-skills.html">스킬</a><a href="items.html">아이템</a><a href="bestiary.html">몬스터</a><a href="quests.html">퀘스트</a><a href="maps.html">지역</a><a href="meals.html">식사</a><a href="miscellany.html">기타</a><a href="villagepeople.html">⭐의뢰⭐</a><a href="simulator.html">장비 시뮬</a></nav></div></header>
-<main class="wrap">
-<h1 class="timg"><img class="mhl big" src="images/mh2_logo.png" alt="" aria-hidden="true"><span class="ttl h" style="width:288.3px;height:27.3px;-webkit-mask-image:url(images/titles/t_d5602df10d52.png);mask-image:url(images/titles/t_d5602df10d52.png)" aria-hidden="true"></span><span class="sr">몬스터헌터2 (DOS) DB</span></h1>
-<div class="intro">
+<main class="home">
+<section class="hero" id="hero"><svg class="land" viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<g class="stars"><circle cx="90" cy="70" r="2"/><circle cx="240" cy="140" r="1.5"/><circle cx="410" cy="50" r="2"/><circle cx="590" cy="120" r="1.5"/><circle cx="760" cy="60" r="2"/><circle cx="900" cy="150" r="1.5"/><circle cx="1010" cy="40" r="2"/><circle cx="1360" cy="60" r="2"/><circle cx="1480" cy="170" r="1.5"/><circle cx="1540" cy="80" r="2"/></g>
+<mask id="mb"><path fill="#fff" d="M0 0H1600V560H0Z"/><circle class="bite" cx="1128" cy="160" r="84"/></mask><circle class="orb" cx="1180" cy="190" r="92" mask="url(#mb)"/>
+<path class="l1" d="M0 390 L90 330 150 352 270 240 330 290 392 262 520 372 640 318 742 366 860 262 930 300 1010 206 1078 262 1130 240 1250 344 1340 290 1430 338 1520 270 1600 318 V560 H0Z"/>
+<path class="cap" d="M270 240 L330 290 306 288 282 306 262 284 236 282 236 271Z M1010 206 L1078 262 1050 262 1030 290 1004 258 976 266 962 251Z M860 262 L930 300 896 300 872 316 852 292 826 296Z M1520 270 L1580 306 1548 306 1518 326 1496 296 1484 298Z"/>
+<path class="l2" d="M0 440 C120 392 220 420 330 402 S560 350 700 398 900 440 1010 396 1200 350 1330 386 1500 420 1600 380 V560 H0Z"/>
+<g class="l2"><path d="M1296 392 V292 h-7 v-22 h13 v9 h10 v-9 h14 v9 h10 v-9 h14 v24 h-7 V420 H1296Z"/><path d="M1352 420 v-90 l22 -26 22 26 V420Z"/><path d="M1246 392 v-44 h-5 v-14 h9 v6 h8 v-6 h10 v6 h8 v-6 h9 v14 h-5 V420 H1246Z"/></g>
+<g class="win"><path d="M1314 312h8v14h-8zM1330 346h8v14h-8zM1368 344h11v14h-11zM1260 362h7v11h-7z"/></g>
+<path class="wy" transform="translate(300 40)" d="M856 172 C846 150 822 122 780 104 C792 122 792 138 786 152 C772 140 744 134 716 142 C742 152 756 166 760 184 C780 176 800 180 812 190 C796 206 768 220 730 222 C776 236 822 226 846 206 C860 216 878 216 892 206 C930 214 962 200 990 172 C962 184 936 186 912 180 C914 160 930 142 956 134 C936 124 912 124 896 132 C902 116 916 104 934 98 C896 98 868 130 862 166 L880 158 878 168 896 170 C880 178 866 180 856 172Z"/>
+<path class="l3" d="M0 492 C160 442 300 470 440 482 S760 470 900 492 1190 452 1330 470 1500 494 1600 468 V560 H0Z"/>
+<path class="l3" d="M40 486l22-78 22 78zM84 482l18-62 18 62zM128 476l26-94 26 94zM1420 486l24-88 24 88zM1466 488l18-64 18 64zM1510 484l28-104 28 104zM1562 480l20-72 20 72zM1386 484l14-48 14 48z"/>
+<path class="l4" d="M0 540 C200 512 420 536 640 528 S1060 506 1220 528 1460 540 1600 520 V560 H0Z"/>
+<g class="camp" transform="translate(-330 14)"><path class="tent" d="M1040 520 L1092 446 1150 520Z"/><path class="flap" d="M1078 520 L1092 446 1104 520Z"/><path class="pole" d="M1092 450 V420 M1172 520 V400"/><path class="flag" d="M1172 402 c14 -8 22 8 40 0 v24 c-18 8 -26 -8 -40 0Z"/><path class="fire" d="M1206 520 c-12 -14 2 -20 0 -34 c12 8 20 20 12 34Z"/></g>
+</svg>
+<div class="wrap"><h1 class="timg"><img class="mhl big" src="images/mh2_logo.png" alt="" aria-hidden="true"><span class="ttl h" style="width:288.3px;height:27.3px;-webkit-mask-image:url(images/titles/t_d5602df10d52.png);mask-image:url(images/titles/t_d5602df10d52.png)" aria-hidden="true"></span><span class="sr">몬스터헌터2 (DOS) DB</span></h1>
+<p class="lead">무기 강화 트리부터 육질, 채집 확률까지. 사냥 나가기 전에 펼쳐 보는 한국어 공략 Wiki입니다.</p>
+<div class="acts"><a class="cta" href="https://github.com/LocalizationKR/mh2-dos-db/releases/latest" target="_blank" rel="noopener">한글 패치 받기</a><a class="ghost" href="bestiary.html">몬스터 도감 보기</a></div>
+</div>
+<a class="now" id="now" href="schedule.html" hidden><span class="nw-t"><b id="nwSeason"></b><span id="nwDay"></span></span><span class="nw-c"><span id="nwCap"></span> <b id="nwLeft"></b></span><span class="nw-m">온라인 돈도르마의 지금 하늘이에요. 이벤트 일정 보기</span></a>
+</section>
+<div class="wrap">
+<div class="pics">
+<a class="pic" href="bestiary.html"><img src="images/monsters/lunastra.jpg" alt=""><b>몬스터</b><span>종족별로 그림을 눌러 생태・약점・육질・갈무리・보수 확인</span></a>
+<a class="pic" href="quests.html"><img src="images/monsters/teostra.jpg" alt=""><b>퀘스트</b><span>점보 마을・돈도르마 퀘스트의 목표, 지급품, 보수</span></a>
+<a class="pic" href="maps.html"><img src="images/monsters/anteka.jpg" alt=""><b>지역 채집</b><span>계절・지역을 고르고 지도 아이콘을 눌러 채집 아이템 확인</span></a>
+</div>
+<div class="groups">
+<section><h2>장비</h2>
+<a class="cardlink" href="weapons.html"><i class="ico white-icon great-sword-icon"></i><span><b>무기</b><small>11종 무기의 강화 트리, 눌러서 성능・소재 확인</small></span></a>
+<a class="cardlink" href="armor.html"><i class="ico white-icon torso-icon"></i><span><b>방어구</b><small>부위별 방어력・슬롯・내성・스킬, 강화 비용, 장식주</small></span></a>
+<a class="cardlink" href="armor-skills.html"><i class="ico cyan-icon gem-icon"></i><span><b>스킬</b><small>스킬 계통별 발동 포인트와 실제 효과</small></span></a>
+<a class="cardlink" href="simulator.html"><i class="ico orange-icon tools-icon"></i><span><b>장비 시뮬</b><small>원하는 스킬이 발동하는 방어구 조합 찾기</small></span></a>
+</section>
+<section><h2>사냥 준비</h2>
+<a class="cardlink" href="items.html"><i class="ico green-icon jar-icon"></i><span><b>아이템</b><small>게임 속 설명, 매매 가격, 실제 효과와 입수 방법</small></span></a>
+<a class="cardlink" href="meals.html"><i class="ico orange-icon meat-icon"></i><span><b>식사</b><small>계절별 식재료 조합과 식사 효과</small></span></a>
+<a class="cardlink" href="miscellany.html"><i class="ico yellow-icon coin-icon"></i><span><b>헌터 칭호</b><small>칭호 목록과 얻는 조건</small></span></a>
+</section>
+<section><h2>마을과 온라인</h2>
+<a class="cardlink" href="villagepeople.html"><i class="ico white-icon house-icon"></i><span><b>마을 의뢰</b><small>납품 아이템별 친밀도, 이벤트 조건, 선물, 식사 초대</small></span></a>
+<a class="cardlink" href="schedule.html"><i class="ico pink-icon ticket-icon"></i><span><b>온라인 일정</b><small>돈도르마 이벤트 퀘스트・특매 일정 (한국 시간)</small></span></a>
+<a class="cardlink" href="https://github.com/LocalizationKR/mh2-dos-db/releases/latest" target="_blank" rel="noopener"><i class="ico red-icon tools-icon"></i><span><b>한글 패치</b><small>최신 한글 패치 내려 받기 (GitHub)</small></span></a>
+</section>
+</div>
+<section class="hunt"><h2>오늘은 누구를 잡을까요?</h2><div class="strip">
+<a href="bestiary.html#w-kushala-daora"><img src="images/monsters/kushala_daora.jpg" alt="" loading="lazy"><b>크샬다오라</b></a>
+<a href="bestiary.html#w-teostra"><img src="images/monsters/teostra.jpg" alt="" loading="lazy"><b>테오 테스카토르</b></a>
+<a href="bestiary.html#w-gold-rathian"><img src="images/monsters/gold_rathian.jpg" alt="" loading="lazy"><b>리오레이아 희소종</b></a>
+<a href="bestiary.html#w-silver-rathalos"><img src="images/monsters/silver_rathalos.jpg" alt="" loading="lazy"><b>리오레우스 희소종</b></a>
+<a href="bestiary.html#w-yama-tsukami"><img src="images/monsters/yama_tsukami.jpg" alt="" loading="lazy"><b>야마츠카미</b></a>
+<a href="bestiary.html#w-diablos"><img src="images/monsters/diablos.jpg" alt="" loading="lazy"><b>디아블로스</b></a>
+<a href="bestiary.html#w-daimyo-hermitaur"><img src="images/monsters/daimyo_hermitaur.jpg" alt="" loading="lazy"><b>다이묘자자미</b></a>
+<a href="bestiary.html#w-yian-garuga"><img src="images/monsters/yian_garuga.jpg" alt="" loading="lazy"><b>얀가루루가</b></a>
+</div></section>
+<section class="about"><h2>몬스터헌터 2 (도스)는</h2>
 <p><b>몬스터헌터 2 (도스)</b>는 2006년 캡콤이 <b>플레이스테이션 2</b>로 일본에서 발매한 수렵 액션 게임입니다. 점보 마을을 거점으로 거대한 몬스터를 사냥하고, 얻은 소재로 무기와 방어구를 만들어 더 강한 상대에 도전합니다. 시리즈 최초로 <b>계절(온난기・한랭기・번식기)과 낮・밤</b>이 도입되어, 같은 사냥터라도 때에 따라 나오는 몬스터와 채집물이 달라집니다.</p>
 <p>*이 게임을 즐기는 분들의 플레이에 도움을 드리기 위한 한국어 Wiki 사이트입니다.</p>
-</div>
-<div class="cards">
-<a class="cardlink" href="weapons.html"><b><i class="ico white-icon great-sword-icon"></i>무기</b><span>11종 무기의 강화 트리 (생산 → 최종 강화), 눌러서 성능・소재 확인</span></a>
-<a class="cardlink" href="armor.html"><b><i class="ico white-icon torso-icon"></i>방어구</b><span>부위별 방어력・슬롯・내성・스킬, 강화 비용, 장식주</span></a>
-<a class="cardlink" href="armor-skills.html"><b><i class="ico cyan-icon gem-icon"></i>스킬</b><span>스킬 계통별 발동 포인트와 실제 효과</span></a>
-<a class="cardlink" href="items.html"><b><i class="ico green-icon jar-icon"></i>아이템</b><span>게임 속 설명, 매매 가격, 실제 효과와 입수 방법</span></a>
-<a class="cardlink" href="bestiary.html"><b><i class="ico white-icon creature-icon"></i>몬스터</b><span>종족별로 그림을 눌러 생태・약점・육질・갈무리・보수 확인</span></a>
-<a class="cardlink" href="quests.html"><b><i class="ico white-icon book-icon"></i>퀘스트</b><span>점보 마을・돈도르마 퀘스트의 목표, 지급품, 보수</span></a>
-<a class="cardlink" href="maps.html"><b><i class="ico yellow-icon map-icon"></i>지역 채집</b><span>계절・지역을 고르고 지도 아이콘을 눌러 채집 아이템 확인, 아이템 검색</span></a>
-<a class="cardlink" href="meals.html"><b><i class="ico orange-icon meat-icon"></i>식사</b><span>계절별 식재료 조합과 식사 효과</span></a>
-<a class="cardlink" href="miscellany.html"><b><i class="ico yellow-icon coin-icon"></i>헌터 칭호</b><span>칭호 목록과 얻는 조건</span></a>
-<a class="cardlink" href="villagepeople.html"><b><i class="ico white-icon house-icon"></i>마을 의뢰</b><span>납품 아이템별 친밀도, 이벤트 조건, 선물, 식사 초대</span></a>
-<a class="cardlink" href="schedule.html"><b><i class="ico pink-icon ticket-icon"></i>온라인 일정</b><span>온라인 돈도르마 이벤트 퀘스트・특매 일정 (한국 시간)</span></a>
-<a class="cardlink" href="https://github.com/LocalizationKR/mh2-dos-db/releases/latest" target="_blank" rel="noopener"><b><i class="ico red-icon tools-icon"></i>한글 패치</b><span>최신 한글 패치 내려 받기 (GitHub)</span></a>
-</div>
+</section>
 <footer>자료: <a href="https://wiki.mholdschool.com/mh2/">Monster Hunter Oldschool MH2 Wiki</a>, mmPotato 「モンスターハンター２解析情報」<br>조합법: <a href="https://w.atwiki.jp/alter2/pages/32.html">ＭＨ２@Wiki 「調合」</a><br>용어는 몬스터헌터 2 (도스) 한글 패치 표기를 따랐습니다. 지도・아이콘・몬스터 그림은 같은 위키의 것입니다.<br>
 글꼴: <a href="fonts/LICENSE_SpoqaHanSansNeo.txt">Spoqa Han Sans Neo</a>, 영문 <a href="fonts/LICENSE_WantedSans.txt">Wanted Sans</a>, 일본어 <a href="fonts/LICENSE_MPLUSRounded1c.txt">M PLUS Rounded 1c</a> (SIL Open Font License 1.1), 제목 G마켓 산스.</footer>
+</div>
 </main>
+<script src="assets/home.js"></script>
 </body></html>

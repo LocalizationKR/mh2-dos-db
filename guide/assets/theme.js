@@ -13,6 +13,7 @@
   var cur = fromName() || fromUrl() || fromStore() || "dark";
   if (cur !== "light") cur = "dark";
   root.setAttribute("data-theme", cur); save(cur);
+  root.setAttribute("data-page", (location.pathname.split("/").pop() || "index").replace(/\.html$/, "")); // 페이지 머리 그림(guide.css)용
 
   // 안쪽 링크로 옮길 때 주소에 현재 모드를 붙인다 (저장소가 전혀 안 되는 환경 대비)
   document.addEventListener("click", function (e) {
@@ -42,6 +43,7 @@
     });
     paint();
     var bar = document.querySelector("header.top .wrap");
+    var on = document.querySelector("header.top nav a.on"), nv = on && on.parentNode; if (nv) nv.scrollLeft = on.offsetLeft - nv.offsetLeft - 60; // 좁은 화면: 지금 탭이 보이게
     if (bar) bar.appendChild(btn); else { btn.classList.add("floating"); document.body.appendChild(btn); }
     visits();
   }

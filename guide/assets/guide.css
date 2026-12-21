@@ -10,15 +10,17 @@
 @font-face { font-family: "Wanted Sans"; src: url("../fonts/WantedSans-Medium.woff2") format("woff2"); font-weight: 500 700; font-display: swap; unicode-range: U+0020-007E, U+00A0-00FF, U+2010-2027, U+2030-203A; }
 
 :root {
-  --bg: #f3ecdf; --card: #fffaf0; --ink: #2b2420; --sub: #6f6357; --line: #d9ccb6; --head: #ece1cd;
-  --acc: #8a3b1e; --acc2: #2f5d7c; --pos: #2c7a3a; --neg: #b03a2e; --hi: #fff2b8;
+  --bg: #f4f1e8; --card: #fffdf7; --ink: #1f2722; --sub: #5d675f; --line: #d8d4c4; --head: #e9e6d8;
+  --acc: #8a5a0c; --acc2: #1f6472; --pos: #2c7a3a; --neg: #b03a2e; --hi: #fff0b0;
+  --gold: #b98322; --deep: #1c2b25; --lift: 0 1px 2px rgba(40,45,30,.08), 0 6px 18px rgba(40,45,30,.07);
   --fire: #c8432b; --water: #2c6fb5; --thunder: #b8920c; --ice: #3a9db3; --dragon: #7b3fa6;
   --poison: #8e44ad; --para: #c49a00; --sleep: #3d8b8b;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
-    --bg: #1b1815; --card: #24201c; --ink: #ece4d8; --sub: #a59886; --line: #3c352e; --head: #2d2823;
-    --acc: #e48f5f; --acc2: #7fb2d6; --pos: #6fcf7f; --neg: #ef7a6c; --hi: #4a4120;
+    --bg: #0f1512; --card: #18201c; --ink: #edf0e6; --sub: #9daaa0; --line: #2c3831; --head: #222d27;
+  --acc: #ecbe62; --acc2: #7cc3cf; --pos: #74d088; --neg: #f27d6c; --hi: #4a4018;
+  --gold: #d9a441; --deep: #0a0f0d; --lift: 0 1px 2px rgba(0,0,0,.4), 0 8px 22px rgba(0,0,0,.28);
     --fire: #f07055; --water: #6aa8ec; --thunder: #e6c440; --ice: #6fd0e4; --dragon: #b98ae0;
     --poison: #c08ae0; --para: #e6c440; --sleep: #74c4c4;
   }
@@ -193,8 +195,8 @@ table.wpn .sh { width:100%; max-width:120px; }
 
 /* 맨 위로 버튼: 게임 메뉴 창 느낌(어두운 판 + 주황 테두리 + 픽셀 글꼴) */
 #totop { position:fixed; right:16px; bottom:16px; z-index:20; width:52px; height:52px; padding:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0;
-  font:700 12px/1 "Wanted Sans", "Spoqa Han Sans Neo", sans-serif; color:#f3d9a4; background:#2a221b; border:2px solid #c8752f; border-radius:4px;
-  box-shadow:inset 0 0 0 2px #1a1410, inset 0 0 0 4px #5a4330, 0 2px 6px rgba(0,0,0,.45); cursor:pointer;
+  font:700 12px/1 "Wanted Sans", "Spoqa Han Sans Neo", sans-serif; color:#f3d9a4; background:#1b2520; border:2px solid #c9973c; border-radius:4px;
+  box-shadow:inset 0 0 0 2px #0a0f0d, inset 0 0 0 4px #3d4c43, 0 2px 6px rgba(0,0,0,.45); cursor:pointer;
   opacity:0; visibility:hidden; transform:translateY(8px); transition:opacity .2s, transform .2s, visibility .2s; }
 #totop.show { opacity:1; visibility:visible; transform:none; }
 #totop .ar { font-size:16px; color:#f0a040; line-height:18px; }
@@ -254,7 +256,7 @@ table.upt td:first-child { white-space:nowrap; width:200px; }
 .wtabs button.on { background:var(--acc); border-color:var(--acc); color:var(--card); font-weight:700; }
 section.wcls.off { display:none; }
 section.wcls > h2 { font-size:24px; line-height:1.3; margin:16px 0 8px; display:flex; align-items:center; }
-.wscroll { overflow-x:auto; background:#1a1612; border:1px solid #3a3026; border-radius:6px; padding:8px 0; }
+.wscroll { overflow-x:auto; background:#121a16; border:1px solid #2c3831; border-radius:6px; padding:8px 0; }
 .wtree { position:relative; margin:0 0 14px; }
 .wtree:last-child { margin-bottom:0; }
 .wrow { position:absolute; left:0; height:50px; background:linear-gradient(90deg, rgba(120,170,200,.16), rgba(120,170,200,.05) 60%, transparent); border-top:1px solid rgba(255,255,255,.04); }
@@ -263,11 +265,11 @@ section.wcls > h2 { font-size:24px; line-height:1.3; margin:16px 0 8px; display:
 svg.wlines { position:absolute; left:0; top:0; pointer-events:none; }
 svg.wlines path { fill:none; stroke:#9d8f7c; stroke-width:2; }
 svg.wlines path.ah { fill:#9d8f7c; stroke:none; }
-.wn { position:absolute; width:116px; height:38px; display:flex; align-items:center; gap:4px; padding:0 6px 0 3px; font:12px/1.2 "Wanted Sans", "Spoqa Han Sans Neo", sans-serif; color:#efe6d6; text-align:left;
-  background:#26201a; border:1px solid #5a4a38; border-radius:4px; box-shadow:inset 0 0 0 1px #000; cursor:pointer; }
+.wn { position:absolute; width:116px; height:38px; display:flex; align-items:center; gap:4px; padding:0 6px 0 3px; font:12px/1.2 "Wanted Sans", "Spoqa Han Sans Neo", sans-serif; color:#edf0e6; text-align:left;
+  background:#1c2621; border:1px solid #3d4c43; border-radius:4px; box-shadow:inset 0 0 0 1px #000; cursor:pointer; }
 .wn .ico { width:28px; height:28px; margin:0; flex:0 0 auto; }
 .wn .nm { overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; word-break:keep-all; }
-.wn:hover, .wn:focus-visible { border-color:#f0a040; outline:none; background:#33291f; }
+.wn:hover, .wn:focus-visible { border-color:#f0a040; outline:none; background:#26332c; }
 .wn.sel { border-color:#6fd0e4; box-shadow:0 0 0 2px #6fd0e4, 0 0 10px rgba(111,208,228,.6); }
 .wn.other { opacity:.45; }
 .wn.hit { border-color:#ffd27a; box-shadow:0 0 0 2px #ffd27a; opacity:1; }
@@ -275,27 +277,27 @@ svg.wlines path.ah { fill:#9d8f7c; stroke:none; }
 /* 상세 창 */
 #wpop { position:fixed; inset:0; z-index:50; background:rgba(0,0,0,.55); display:flex; align-items:center; justify-content:center; padding:16px; }
 #wpop[hidden] { display:none; }
-.wp-box { position:relative; width:min(460px, 100%); max-height:90vh; overflow:auto; background:#241d17; color:#efe6d6; border:2px solid #c8752f; border-radius:6px;
-  box-shadow:inset 0 0 0 2px #1a1410, inset 0 0 0 4px #5a4330, 0 8px 30px rgba(0,0,0,.6); padding:14px 16px; }
-.wp-box .meta, .wp-box .note { color:#b9ab95; }
-.wp-x { position:absolute; right:8px; top:8px; font:inherit; color:#f3d9a4; background:#2a221b; border:1px solid #c8752f; border-radius:4px; width:28px; height:28px; cursor:pointer; }
+.wp-box { position:relative; width:min(460px, 100%); max-height:90vh; overflow:auto; background:#18201c; color:#edf0e6; border:2px solid #c9973c; border-radius:6px;
+  box-shadow:inset 0 0 0 2px #0a0f0d, inset 0 0 0 4px #3d4c43, 0 8px 30px rgba(0,0,0,.6); padding:14px 16px; }
+.wp-box .meta, .wp-box .note { color:#9daaa0; }
+.wp-x { position:absolute; right:8px; top:8px; font:inherit; color:#f3d9a4; background:#1b2520; border:1px solid #c9973c; border-radius:4px; width:28px; height:28px; cursor:pointer; }
 .wd-head { display:flex; gap:10px; align-items:center; padding-right:30px; margin-bottom:8px; }
 .wd-head .ico.big { width:48px; height:48px; }
 .wd-name { font-size:24px; line-height:1.3; color:#ffd9a0; }
-.wd-ja { color:#b9ab95; }
-table.wd-stats { width:100%; border-collapse:collapse; margin:4px 0 8px; background:#1d1813; border:1px solid #4a3c2e; }
-table.wd-stats th, table.wd-stats td { border-bottom:1px solid #3a3026; padding:3px 8px; text-align:left; vertical-align:middle; }
-table.wd-stats th { width:90px; color:#e9a35a; font-weight:400; background:#2a221b; position:static; }
+.wd-ja { color:#9daaa0; }
+table.wd-stats { width:100%; border-collapse:collapse; margin:4px 0 8px; background:#121a16; border:1px solid #33413a; }
+table.wd-stats th, table.wd-stats td { border-bottom:1px solid #2c3831; padding:3px 8px; text-align:left; vertical-align:middle; }
+table.wd-stats th { width:90px; color:#ecbe62; font-weight:400; background:#1b2520; position:static; }
 .sh.wide { width:100%; max-width:220px; height:8px; }
 .wd-h { margin:10px 0 4px; color:#ffd9a0; font-size:12px; display:flex; align-items:center; flex-wrap:wrap; gap:4px; }
-.wd-mats { padding:4px 8px; background:#1d1813; border:1px solid #3a3026; border-radius:4px; }
-.wd-link { font:inherit; color:#bfe3f2; background:#2a221b; border:1px solid #4a3c2e; border-radius:4px; padding:2px 8px; cursor:pointer; display:inline-flex; align-items:center; margin:2px; }
+.wd-mats { padding:4px 8px; background:#121a16; border:1px solid #2c3831; border-radius:4px; }
+.wd-link { font:inherit; color:#bfe3f2; background:#1b2520; border:1px solid #33413a; border-radius:4px; padding:2px 8px; cursor:pointer; display:inline-flex; align-items:center; margin:2px; }
 .wd-link .ico { width:20px; height:20px; }
 .wd-link:hover { border-color:#f0a040; }
 .wd-final { margin-top:10px; color:#ffd27a; }
 .wflat { display:flex; flex-wrap:wrap; gap:8px; padding:4px 10px; }
 .wn.flat { position:static; width:150px; }
-.wflat-note { color:#b9ab95; margin:0 10px 8px; }
+.wflat-note { color:#9daaa0; margin:0 10px 8px; }
 
 /* 트리 폭 줄이기: 세로형 노드(아이콘 위, 이름 아래) — 10칸이 약 960px */
 .wrow { height:64px; }
@@ -308,8 +310,9 @@ table.wd-stats th { width:90px; color:#e9a35a; font-weight:400; background:#2a22
 
 /* ===== 라이트/다크 전환 (data-theme) ===== */
 :root[data-theme="dark"] {
-  --bg: #1b1815; --card: #24201c; --ink: #ece4d8; --sub: #a59886; --line: #3c352e; --head: #2d2823;
-  --acc: #e48f5f; --acc2: #7fb2d6; --pos: #6fcf7f; --neg: #ef7a6c; --hi: #4a4120;
+  --bg: #0f1512; --card: #18201c; --ink: #edf0e6; --sub: #9daaa0; --line: #2c3831; --head: #222d27;
+  --acc: #ecbe62; --acc2: #7cc3cf; --pos: #74d088; --neg: #f27d6c; --hi: #4a4018;
+  --gold: #d9a441; --deep: #0a0f0d; --lift: 0 1px 2px rgba(0,0,0,.4), 0 8px 22px rgba(0,0,0,.28);
   --fire: #f07055; --water: #6aa8ec; --thunder: #e6c440; --ice: #6fd0e4; --dragon: #b98ae0;
   --poison: #c08ae0; --para: #e6c440; --sleep: #74c4c4;
 }
@@ -327,22 +330,22 @@ table.wd-stats th { width:90px; color:#e9a35a; font-weight:400; background:#2a22
 #themebtn .ti { color:var(--acc); }
 #themebtn.floating { position:fixed; top:12px; right:16px; z-index:30; }
 /* 라이트 모드: 무기 트리・상세 창도 밝게 */
-:root[data-theme="light"] .wscroll { background:#efe6d6; border-color:#d3c4a8; }
+:root[data-theme="light"] .wscroll { background:#edf0e6; border-color:#cfcbb8; }
 :root[data-theme="light"] .wrow { background:linear-gradient(90deg, rgba(60,110,140,.16), rgba(60,110,140,.05) 60%, transparent); border-top-color:rgba(0,0,0,.05); }
 :root[data-theme="light"] .wrow.alt { background:linear-gradient(90deg, rgba(60,110,140,.10), rgba(60,110,140,.03) 60%, transparent); }
 :root[data-theme="light"] .wlab { color:#1f4a60; text-shadow:none; }
 :root[data-theme="light"] svg.wlines path { stroke:#8a7a62; } :root[data-theme="light"] svg.wlines path.ah { fill:#8a7a62; }
-:root[data-theme="light"] .wn { background:#fffaf0; color:#2b2420; border-color:#c9b591; box-shadow:none; }
-:root[data-theme="light"] .wn:hover, :root[data-theme="light"] .wn:focus-visible { background:#fff3dc; border-color:#c8752f; }
-:root[data-theme="light"] .wflat-note { color:#6f6357; }
-:root[data-theme="light"] .wp-box { background:#fffaf0; color:#2b2420; border-color:#c8752f; box-shadow:inset 0 0 0 2px #fff, inset 0 0 0 4px #e6d6b8, 0 8px 30px rgba(0,0,0,.35); }
-:root[data-theme="light"] .wp-box .meta, :root[data-theme="light"] .wp-box .note, :root[data-theme="light"] .wd-ja { color:#6f6357; }
-:root[data-theme="light"] .wd-name, :root[data-theme="light"] .wd-h { color:#8a3b1e; }
-:root[data-theme="light"] table.wd-stats, :root[data-theme="light"] .wd-mats { background:#f6efe2; border-color:#ddd2c2; }
-:root[data-theme="light"] table.wd-stats th { background:#ece1cd; color:#8a3b1e; }
-:root[data-theme="light"] table.wd-stats th, :root[data-theme="light"] table.wd-stats td { border-bottom-color:#ddd2c2; }
-:root[data-theme="light"] .wd-link { background:#fff; color:#2f5d7c; border-color:#ddd2c2; }
-:root[data-theme="light"] .wp-x { background:#fff; color:#8a3b1e; }
+:root[data-theme="light"] .wn { background:#fffdf7; color:#1f2722; border-color:#c6c2ae; box-shadow:none; }
+:root[data-theme="light"] .wn:hover, :root[data-theme="light"] .wn:focus-visible { background:#fff3dc; border-color:#c9973c; }
+:root[data-theme="light"] .wflat-note { color:#5d675f; }
+:root[data-theme="light"] .wp-box { background:#fffdf7; color:#1f2722; border-color:#c9973c; box-shadow:inset 0 0 0 2px #fff, inset 0 0 0 4px #e0dcc8, 0 8px 30px rgba(0,0,0,.35); }
+:root[data-theme="light"] .wp-box .meta, :root[data-theme="light"] .wp-box .note, :root[data-theme="light"] .wd-ja { color:#5d675f; }
+:root[data-theme="light"] .wd-name, :root[data-theme="light"] .wd-h { color:#8a5a0c; }
+:root[data-theme="light"] table.wd-stats, :root[data-theme="light"] .wd-mats { background:#f4f1e8; border-color:#d8d4c4; }
+:root[data-theme="light"] table.wd-stats th { background:#e9e6d8; color:#8a5a0c; }
+:root[data-theme="light"] table.wd-stats th, :root[data-theme="light"] table.wd-stats td { border-bottom-color:#d8d4c4; }
+:root[data-theme="light"] .wd-link { background:#fff; color:#1f6472; border-color:#d8d4c4; }
+:root[data-theme="light"] .wp-x { background:#fff; color:#8a5a0c; }
 :root[data-theme="light"] .wd-final { color:#a06a00; }
 :root[data-theme="light"] .wn .ico.white-icon, :root[data-theme="light"] .wd-link .ico.white-icon, :root[data-theme="light"] .wd-head .ico.white-icon { filter:drop-shadow(1px 0 0 #3a2f25) drop-shadow(-1px 0 0 #3a2f25) drop-shadow(0 1px 0 #3a2f25) drop-shadow(0 -1px 0 #3a2f25); } /* 라이트: 흰 아이콘을 어둡게 하지 않고 테두리만 둘러 다크와 같은 색으로 보이게 */
 
@@ -354,8 +357,8 @@ table.wd-stats th { width:90px; color:#e9a35a; font-weight:400; background:#2a22
 .wn.sk .ico { width:32px; height:32px; }
 .sk-t { display:flex; flex-direction:column; min-width:0; }
 .wn.sk .nm { font-weight:700; text-align:left; word-break:keep-all; -webkit-line-clamp:1; }
-.sk-r { color:#b9ab95; font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-:root[data-theme="light"] .sk-r { color:#6f6357; }
+.sk-r { color:#9daaa0; font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+:root[data-theme="light"] .sk-r { color:#5d675f; }
 .sk-desc { margin:4px 0 8px; }
 table.sk-st th { width:auto; }
 table.sk-st td { font-size:12px; }
@@ -382,7 +385,7 @@ a.tab.home { color:var(--acc); font-weight:700; }
 .mregion .rg.has { border-color:#e6c440; }
 .rgimg { width:56px; height:56px; image-rendering:pixelated; border-radius:4px; background:#000; display:block; }
 .rgimg.big { width:40px; height:40px; display:inline-block; vertical-align:middle; margin-right:8px; }
-.mregion .rg .hitn { position:absolute; top:-6px; right:-6px; min-width:18px; padding:0 4px; font-style:normal; font-size:12px; line-height:18px; border-radius:9px; background:#e6c440; color:#2a221b; font-weight:700; }
+.mregion .rg .hitn { position:absolute; top:-6px; right:-6px; min-width:18px; padding:0 4px; font-style:normal; font-size:12px; line-height:18px; border-radius:9px; background:#e6c440; color:#1b2520; font-weight:700; }
 .mregion .rg .hitn:empty { display:none; }
 section.loc.off { display:none; }
 .mfilter { background:var(--card); border:1px solid var(--line); border-radius:6px; padding:6px 10px; margin:0 0 10px; }
@@ -405,9 +408,9 @@ section.loc.off { display:none; }
 .mapside { flex:1 1 220px; }
 .extra { margin-top:6px; } .xpt { font:inherit; margin:2px; padding:2px 8px; cursor:pointer; color:var(--ink); background:var(--card); border:1px dashed var(--line); border-radius:4px; }
 .xpt.hit { border-color:#e6c440; border-style:solid; } .xpt.na { opacity:.4; }
-.prk { margin:4px 0 6px; } .prk button { font:inherit; padding:2px 10px; cursor:pointer; color:#efe6d6; background:#2a221b; border:1px solid #4a3c2e; border-radius:4px; }
+.prk { margin:4px 0 6px; } .prk button { font:inherit; padding:2px 10px; cursor:pointer; color:#edf0e6; background:#1b2520; border:1px solid #33413a; border-radius:4px; }
 .prk button.on { border-color:#f0a040; color:#ffd9a0; } .prk button:disabled { opacity:.35; cursor:default; }
-:root[data-theme="light"] .prk button { color:#2b2420; background:#fff; border-color:#ddd2c2; } :root[data-theme="light"] .prk button.on { border-color:#c8752f; color:#8a3b1e; }
+:root[data-theme="light"] .prk button { color:#1f2722; background:#fff; border-color:#d8d4c4; } :root[data-theme="light"] .prk button.on { border-color:#c9973c; color:#8a5a0c; }
 table.ptab th.cur, table.ptab td.cur { background:rgba(240,160,64,.18); }
 table.ptab tr.qhit td { color:#ffd27a; font-weight:700; } :root[data-theme="light"] table.ptab tr.qhit td { color:#a06a00; }
 .rgimg { background:transparent; image-rendering:pixelated; } .mregion .rg .rgimg { width:48px; height:48px; } .rgimg.big { width:36px; height:36px; }
@@ -426,14 +429,14 @@ section.loc > .vtabs { justify-content:center; }
 .wn.mon img { width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:4px; background:#000; display:block; }
 .wn.mon .noimg { width:100%; aspect-ratio:1/1; background:#000; border-radius:4px; display:block; }
 .wn.mon .nm { font-weight:700; text-align:center; -webkit-line-clamp:1; }
-.wn.mon .mt { color:#b9ab95; font-size:12px; }
-:root[data-theme="light"] .wn.mon .mt { color:#6f6357; }
+.wn.mon .mt { color:#9daaa0; font-size:12px; }
+:root[data-theme="light"] .wn.mon .mt { color:#5d675f; }
 #wpop.wide .wp-box { width:min(980px, 100%); }
 .mon-head { display:flex; gap:12px; align-items:center; padding-right:30px; margin-bottom:8px; }
-.mon-head img { width:120px; height:120px; object-fit:cover; border-radius:6px; border:1px solid #5a4a38; }
-#wpop .wp-box .tw { background:transparent; border-color:#4a3c2e; }
-#wpop .wp-box h3 { color:#e9a35a; }
-:root[data-theme="light"] #wpop .wp-box h3 { color:#2f5d7c; }
+.mon-head img { width:120px; height:120px; object-fit:cover; border-radius:6px; border:1px solid #3d4c43; }
+#wpop .wp-box .tw { background:transparent; border-color:#33413a; }
+#wpop .wp-box h3 { color:#ecbe62; }
+:root[data-theme="light"] #wpop .wp-box h3 { color:#1f6472; }
 #wpop .wp-box table.rw { background:transparent; }
 #wpop .wp-box .stars b { color:#e6c440; }
 
@@ -454,8 +457,8 @@ table.ft, table.st { border-collapse:collapse; }
 a.xlink { color:inherit; text-decoration:underline dotted; text-underline-offset:3px; }
 a.xlink:hover { color:var(--acc); text-decoration-style:solid; }
 .wp-box a.xlink:hover { color:#f0a040; }
-#backbtn { position:fixed; left:16px; bottom:16px; z-index:20; font:700 12px/1 "Wanted Sans", "Spoqa Han Sans Neo", sans-serif; padding:10px 14px; color:#f3d9a4; background:#2a221b; border:2px solid #c8752f; border-radius:4px;
-  box-shadow:inset 0 0 0 2px #1a1410, inset 0 0 0 4px #5a4330, 0 2px 6px rgba(0,0,0,.45); cursor:pointer; }
+#backbtn { position:fixed; left:16px; bottom:16px; z-index:20; font:700 12px/1 "Wanted Sans", "Spoqa Han Sans Neo", sans-serif; padding:10px 14px; color:#f3d9a4; background:#1b2520; border:2px solid #c9973c; border-radius:4px;
+  box-shadow:inset 0 0 0 2px #0a0f0d, inset 0 0 0 4px #3d4c43, 0 2px 6px rgba(0,0,0,.45); cursor:pointer; }
 #backbtn:hover { border-color:#f0a040; color:#fff3d6; }
 a.xlink { display:inline-block; vertical-align:top; } table.rw a.xlink { display:block; }
 .vtabs.col { flex-direction:column; align-items:flex-start; } .vtabs.col a.tab { min-width:170px; }
@@ -576,3 +579,101 @@ img.mhl:not(.big) { width:28px; height:28px; object-fit:contain; }
 @media (max-width:640px) { #backbtn { font-size:15px; padding:12px 16px; left:12px; bottom:12px; } }
 .swatch { display:inline-block; width:14px; height:14px; border-radius:3px; border:1px solid var(--line); margin-right:6px; vertical-align:-2px; }
 
+
+/* ===== 2026-12-22 새 디자인 =====
+   색: 숲 그늘 같은 짙은 초록 바탕 + 금색 하나. 페이지마다 오른쪽 위에 그 주제의 사냥터 그림(theme.js가 data-page를 붙임) */
+body { min-height:100vh; position:relative; }
+:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+::selection { background:var(--gold); color:#14100a; }
+
+/* 상단 바: 두 테마 모두 짙은 초록, 아래에 금색 톱니 장식 */
+header.top { background:#101915; border-bottom:0; box-shadow:0 2px 14px rgba(0,0,0,.28); }
+header.top::after { content:""; position:absolute; left:0; right:0; top:100%; height:6px; pointer-events:none;
+  background:conic-gradient(from 135deg at 50% 0, #c9973c 90deg, transparent 0) 0 0 / 12px 6px repeat-x; }
+header.top .wrap { flex-wrap:nowrap; gap:0 18px; padding-top:0; padding-bottom:0; min-height:54px; }
+header.top .logo { color:#f1d08a; flex:none; }
+header.top nav { flex:1 1 auto; min-width:0; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; gap:0; }
+header.top nav::-webkit-scrollbar { display:none; }
+nav a { color:#c9d3ca; padding:15px 11px 13px; border-radius:0; white-space:nowrap; border-bottom:2px solid transparent; transition:color .15s; }
+nav a:hover { background:none; color:#fff; }
+nav a.on { background:none; color:#f6d78f; border-bottom-color:#d9a441; }
+header.top #themebtn { flex:none; background:#1b2520; border-color:#33413a; border-radius:8px; }
+#themebtn:hover { border-color:#d9a441; }
+.tools { top:60px; background:none; pointer-events:none; } .tools > * { pointer-events:auto; }
+main.wrap { padding-bottom:8px; }
+
+/* 페이지 머리: 그림이 오른쪽에서 바탕색으로 스며든다 */
+html[data-page]:not([data-page="index"]) body::before { content:""; position:absolute; z-index:-1; top:54px; right:0; width:min(620px, 62vw); height:320px; pointer-events:none;
+  background:var(--art, none) center 42% / cover no-repeat; opacity:.62;
+  -webkit-mask-image:linear-gradient(90deg, transparent, #000 75%), linear-gradient(#000 45%, transparent); -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg, transparent, #000 75%), linear-gradient(#000 45%, transparent); mask-composite:intersect; }
+:root[data-theme="light"] body::before { opacity:.5 !important; }
+[data-page^="weapons"] { --art:url(../images/monsters/diablos.jpg); }
+[data-page="armor"], [data-page^="armor-b"], [data-page^="armor-g"], [data-page^="armor-d"] { --art:url(../images/monsters/daimyo_hermitaur.jpg); }
+[data-page="armor-skills"], [data-page="simulator"] { --art:url(../images/monsters/remobra.jpg); }
+[data-page="items"] { --art:url(../images/monsters/kelbi.jpg); }
+[data-page="bestiary"] { --art:url(../images/monsters/lunastra.jpg); }
+[data-page="quests"] { --art:url(../images/monsters/teostra.jpg); }
+[data-page="maps"] { --art:url(../images/monsters/anteka.jpg); }
+[data-page="meals"] { --art:url(../images/monsters/popo.jpg); }
+[data-page="miscellany"] { --art:url(../images/monsters/gold_rathian.jpg); }
+[data-page="villagepeople"] { --art:url(../images/monsters/felyne.jpg); }
+[data-page="schedule"] { --art:url(../images/monsters/kushala_daora_rusted.jpg); }
+main > h1 { margin:42px 0 10px; }
+main > h1 .ttl.h { zoom:1.28; }
+main > .sub { max-width:min(720px, 100%); font-size:14px; line-height:1.75; color:color-mix(in srgb, var(--ink) 78%, var(--sub)); margin-bottom:18px; }
+
+/* 면: 테두리 대신 얇은 선 + 그림자 */
+.card, .sch-box, .sim-box, .intro, details.q, .mfilter { border-radius:10px; box-shadow:var(--lift); }
+.tw { border-radius:10px; } table.rw { border-radius:8px; }
+thead th { color:var(--acc); font-weight:500; }
+#q, #wq, #mq, #skq { font:inherit; font-size:15px; min-height:42px; width:min(420px, 100%); padding:8px 14px; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:10px; box-shadow:var(--lift); }
+#q:focus, #wq:focus, #mq:focus, #skq:focus { outline:2px solid var(--gold); outline-offset:0; border-color:transparent; }
+.tools:empty { display:none; }
+
+/* 탭 */
+.wtabs button, .ctabs button, .gtabs button, .vtabs button, .daynight button, a.tab { border-radius:8px; min-height:36px; transition:border-color .15s, background .15s; }
+.wtabs button:hover, .ctabs button:hover, .gtabs button:hover, a.tab:hover { border-color:var(--gold); }
+.wtabs button.on, .ctabs button.on, .gtabs button.on, .vtabs button.on, .daynight button.on, a.tab.on, .mseason .se.on, .mchip.rk.on {
+  background:linear-gradient(#efc772, #d9a441); border-color:#d9a441; color:#1c1406; }
+.wtabs button.on .cnt, .ctabs button.on .cnt, .gtabs button.on .cnt, a.tab.on .meta { background:rgba(28,20,6,.16); color:#1c1406; }
+.gtabs.vill button { min-height:72px; border-radius:12px; border-width:1px; box-shadow:var(--lift); }
+.mregion .rg, .mseason .se { border-radius:10px; }
+
+/* 퀘스트 줄 */
+details.q { margin-bottom:6px; overflow:hidden; }
+details.q summary { padding:9px 14px; list-style:none; } details.q summary::-webkit-details-marker { display:none; }
+details.q summary:hover { background:var(--head); }
+details.q[open] { border-color:var(--gold); } details.q[open] summary { background:var(--head); }
+.qm { font-size:13px; font-variant-numeric:tabular-nums; }
+
+/* 몬스터 타일: 그림을 크게, 이름은 그림 위 */
+.mongrid { grid-template-columns:repeat(auto-fill, minmax(168px, 1fr)); gap:12px; }
+.wn.mon { position:relative; padding:0; border:0; border-radius:12px; overflow:hidden; background:#0a0f0d; box-shadow:var(--lift); }
+.wn.mon img, .wn.mon .noimg { border-radius:0; transition:transform .35s; }
+.wn.mon::after { content:""; position:absolute; inset:45% 0 0; background:linear-gradient(transparent, rgba(6,10,8,.9)); }
+.wn.mon .nm, .wn.mon .mt { position:absolute; z-index:1; left:12px; right:12px; width:auto; text-align:left; }
+.wn.mon .nm { bottom:26px; font-size:15px; line-height:1.3; color:#fff; } .wn.mon .mt, :root[data-theme="light"] .wn.mon .mt { bottom:9px; line-height:1.2; color:#d3dbd2; }
+.wn.mon:hover img { transform:scale(1.06); }
+.wn.mon:hover, .wn.mon:focus-visible { box-shadow:0 0 0 2px var(--gold), var(--lift); }
+.mon-head img { border-color:#3d4c43; border-radius:10px; }
+.wscroll { border-radius:10px; }
+
+/* 창 */
+.wp-box { border:1px solid #c9973c; border-radius:14px; box-shadow:0 24px 70px rgba(0,0,0,.6); }
+:root[data-theme="light"] .wp-box { box-shadow:0 24px 70px rgba(20,30,20,.4); }
+.wp-x { border-radius:8px; }
+#totop, #backbtn { border-width:1px; border-radius:10px; box-shadow:0 6px 18px rgba(0,0,0,.4); }
+
+footer { margin-top:56px; padding:18px 0 8px; font-size:13px; line-height:1.8; }
+@media (max-width:760px) {
+  header.top { position:sticky; }
+  header.top .wrap { flex-wrap:wrap; min-height:0; padding-top:8px; }
+  header.top .logo { flex:1; } #themebtn { order:1; } header.top nav { order:2; flex:1 0 100%; margin:0 -16px; padding:0 6px; width:calc(100% + 32px); }
+  nav a { padding:9px 10px 8px; }
+  html[data-page]:not([data-page="index"]) body::before { top:84px; width:86vw; height:210px; opacity:.45; }
+  main > h1 { margin-top:34px; } main > h1 .ttl.h { zoom:1.1; }
+  .gtabs.seas { gap:5px; } .gtabs.seas button { font-size:13px; padding:10px 2px; gap:4px; white-space:nowrap; } .gtabs.seas .cnt { margin-left:0; }
+  .mongrid { grid-template-columns:repeat(auto-fill, minmax(145px, 1fr)); gap:10px; }
+}
+@media (prefers-reduced-motion:reduce) { .wn.mon img { transition:none; } }
