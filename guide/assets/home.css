@@ -75,3 +75,12 @@
   .hero { min-height:0; } .hero .wrap { padding:20px 16px 250px; } .plate { padding:24px 22px 26px; } .hero h1 img.mhl.big { height:104px; } .plate h1 { margin-bottom:12px; } .plate .acts { gap:8px; } .plate .acts a { padding:11px 12px; font-size:14.5px; }
   .groups, .hunt, .about, .home footer { padding:22px 20px; }
 }
+
+/* 첫 화면 빈 공간 줄이기(2026-12-22 사용자 요청): 화면 높이를 채우지 않고 액자 높이만큼만, 시계 카드는 액자 아래 끝에 맞춤 */
+.hero { min-height:0; }
+.hero .wrap { padding-top:28px; padding-bottom:28px; }
+.now { bottom:28px; }
+@media (max-width:640px) {
+  .hero .wrap { padding:16px 16px 122px; }
+  .now { bottom:16px; }
+}
