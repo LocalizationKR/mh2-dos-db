@@ -43,9 +43,61 @@
     });
     paint();
     var bar = document.querySelector("header.top .wrap");
-    var on = document.querySelector("header.top nav a.on"), nv = on && on.parentNode; if (nv) nv.scrollLeft = on.offsetLeft - nv.offsetLeft - 60; // 좁은 화면: 지금 탭이 보이게
+    var on = document.querySelector("header.top nav a.on"), nv = document.querySelector("header.top nav"); if (on) nv.scrollLeft = on.offsetLeft - nv.offsetLeft - 60; // 좁은 화면: 지금 탭이 보이게
     if (bar) bar.appendChild(btn); else { btn.classList.add("floating"); document.body.appendChild(btn); }
+    if (bar && nv) menu(bar, nv);
+    phone();
     visits();
+  }
+
+  // 폰: 메뉴 버튼을 누르면 모든 메뉴가 한 번에 펼쳐진다 (보이는 것은 guide.css 의 900px 이하에서만)
+  function menu(bar, nav) {
+    var b = document.createElement("button"), head = bar.parentNode;
+    b.type = "button"; b.id = "menubtn"; b.innerHTML = "<i></i>메뉴";
+    var set = function (open) { head.classList.toggle("open", open); b.setAttribute("aria-expanded", String(open)); };
+    set(false);
+    b.addEventListener("click", function () { set(!head.classList.contains("open")); });
+    document.addEventListener("click", function (e) { if (!head.contains(e.target)) set(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") set(false); });
+    bar.appendChild(b);
+  }
+
+  // 폰: 넓은 표를 카드로 쌓을 수 있게 칸마다 제목을 붙이고, 긴 목록은 접어 둔다. 모양은 guide.css 의 900px 이하에만 있다.
+  var SHORT = /^(레어|최대|매입|매각|구분|가격|공격력|속성|회심|슬롯|속사|방어력|장전 \/ 반동)$/;
+  function phone() {
+    var mq = window.matchMedia("(max-width:900px)"), done = false;
+    var run = function () {
+      if (done || !mq.matches) return; done = true;
+      Array.prototype.forEach.call(document.querySelectorAll("table.items, table.wpn, table.armor, table.meals"), function (t) {
+        var names = Array.prototype.map.call(t.tHead.rows[0].cells, function (c) { return c.textContent.trim(); });
+        Array.prototype.forEach.call(t.tBodies[0].rows, function (r) {
+          for (var i = 1; i < r.cells.length; i++) {
+            var c = r.cells[i], v = c.textContent.trim();
+            c.setAttribute("data-l", names[i] || "");
+            if (SHORT.test(names[i])) c.classList.add("sc");
+            if ((v === "-" || v === "") && !c.firstElementChild) c.classList.add("nil"); // 값이 없는 칸은 카드에서 뺀다
+          }
+        });
+        if (t.classList.contains("items")) Array.prototype.forEach.call(t.tBodies[0].rows, function (r) { // 입수처가 긴 아이템은 접어 둔다
+          var c = r.cells[r.cells.length - 1]; if (c.querySelectorAll(".drop").length < 5) return;
+          var w = document.createElement("div"); while (c.firstChild) w.appendChild(c.firstChild); c.appendChild(w); w.className = "long"; fold(w, "입수 방법 모두 보기");
+        });
+        t.classList.add("stack");
+      });
+      Array.prototype.forEach.call(document.querySelectorAll(".toc"), function (el) { if (el.scrollHeight > 200) fold(el, "목록 모두 보기"); });
+      var mf = document.querySelector(".mfilter"), k = mf && mf.querySelector(".kgrp");
+      if (k) { mf.classList.add("fold"); toggle(mf, "채집 종류 고르기", k.previousElementSibling); }
+    };
+    run(); if (mq.addEventListener) mq.addEventListener("change", run);
+  }
+  function fold(el, label) { el.classList.add("fold"); toggle(el, label, null); }
+  function toggle(el, label, into) {
+    var b = document.createElement("button"); b.type = "button"; b.className = "foldbtn"; b.textContent = label + " ▾";
+    b.setAttribute("aria-expanded", "false");
+    b.addEventListener("click", function () {
+      var open = el.classList.toggle("open"); b.textContent = open ? "접기 ▴" : label + " ▾"; b.setAttribute("aria-expanded", String(open));
+    });
+    if (into) into.appendChild(b); else el.parentNode.insertBefore(b, el.nextSibling);
   }
 
   // 접속 수: GitHub Pages 사이트에서만 센다(hitscounter.dev, 계정 불필요). 위치는 맨 아래 「자료:」 줄 바로 위.
