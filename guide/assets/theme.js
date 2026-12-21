@@ -37,7 +37,7 @@
     };
     btn.addEventListener("click", function () {
       var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      save(next); sweep(function () { root.setAttribute("data-theme", next); paint(); });
+      root.setAttribute("data-theme", next); save(next); paint();
       // 주소에 남은 ?theme= 도 맞춰 둔다 (새로고침해도 유지)
       if (fromUrl() && history.replaceState) try { history.replaceState(null, "", location.href.replace(/theme=(light|dark)/, "theme=" + next)); } catch (e) {}
     });
@@ -48,33 +48,6 @@
     if (bar && nv) menu(bar, nv);
     phone();
     visits();
-  }
-
-  // 테마 전환: 게임 로딩 화면처럼 검은 용이 오른쪽에서 왼쪽으로 지나가고, 지나간 자리부터 새 색이 된다
-  var flying = false;
-  function sweep(change) {
-    if (flying) return change();
-    if (!document.startViewTransition || !root.animate || window.matchMedia("(prefers-reduced-motion:reduce)").matches) return change();
-    flying = true;
-    var d = document.createElement("img"); d.id = "drake"; d.alt = ""; d.src = "images/theme/drake.svg";
-    var go = function () {
-      var W = root.clientWidth, H = window.innerHeight, w = H * 1.1 * 494 / 789, body = w * .39, a = W + w * .45, z = -w * .7;
-      var edge = function (x) { // 톱니 모양 경계의 오른쪽 전부
-        var p = ["110% 0", "110% 100%"], k;
-        for (k = 12; k >= 0; k--) p.push((x + (k % 2 ? 1 : -1) * H * .02).toFixed(1) + "px " + (k / 12 * 100).toFixed(2) + "%");
-        return "polygon(" + p.join(",") + ")";
-      };
-      d.style.width = w + "px";
-      var vt = document.startViewTransition(function () { document.body.appendChild(d); change(); });
-      vt.ready.then(function () {
-        var o = { duration: Math.min(1900, 1200 + W * .4), easing: "cubic-bezier(.45,.05,.55,.95)", fill: "both" };
-        root.animate({ clipPath: [edge(a), edge(z)] }, Object.assign({ pseudoElement: "::view-transition-new(root)" }, o));
-        root.animate({ transform: ["translate(" + (a - body) + "px,-2vh)", "translate(" + (z - body) + "px,-2vh)"] }, Object.assign({ pseudoElement: "::view-transition-group(drake)" }, o));
-      }).catch(function () {});
-      vt.finished.then(end, end);
-    };
-    var end = function () { if (d.parentNode) d.parentNode.removeChild(d); flying = false; };
-    if (d.decode) d.decode().then(go, function () { flying = false; change(); }); else go();
   }
 
   // 폰: 메뉴 버튼을 누르면 모든 메뉴가 한 번에 펼쳐진다 (보이는 것은 guide.css 의 900px 이하에서만)
