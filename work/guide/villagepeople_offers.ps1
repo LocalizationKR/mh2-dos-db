@@ -171,8 +171,8 @@ A '<p class="note">캐 오는 아이템은 맡긴 곡괭이 종류에 따라 정
 A @'
 <script>
 (function(){ var bs=document.querySelectorAll('.ptabs button'), ps=document.querySelectorAll('section.person');
- function show(id){ for(var i=0;i<ps.length;i++) ps[i].hidden=(ps[i].id!==id); for(var j=0;j<bs.length;j++) bs[j].classList.toggle('on', bs[j].getAttribute('data-p')===id); try{ history.replaceState(null,'','#'+id); }catch(e){} }
- for(var k=0;k<bs.length;k++) bs[k].addEventListener('click', function(){ show(this.getAttribute('data-p')); });
+ function show(id, click){ for(var i=0;i<ps.length;i++) ps[i].hidden=(ps[i].id!==id); for(var j=0;j<bs.length;j++) bs[j].classList.toggle('on', bs[j].getAttribute('data-p')===id); if(click) try{ history.replaceState(null,'','#'+id); }catch(e){} }
+ for(var k=0;k<bs.length;k++) bs[k].addEventListener('click', function(){ show(this.getAttribute('data-p'), true); });
  var h=(location.hash||'').slice(1); show(document.getElementById(h) && /^p\d+$/.test(h) ? h : 'p0'); })();
 </script>
 '@
