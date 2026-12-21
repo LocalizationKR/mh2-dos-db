@@ -1,33 +1,31 @@
-/* 홈 전용. 풍경 색은 계절(s0 온난기, s1 한랭기, s2 번식기) × 낮/밤(day/night)으로 정한다 */
-.hero { --k1:#2f86b5; --k2:#f6dfa4; --o:#fff3c4; --a:#8fb3ae; --b:#4f8070; --c:#24513f; --d:#12291f; --cap:#dbe9e2;
-  position:relative; isolation:isolate; overflow:hidden; min-height:min(600px, 82vh); display:flex; align-items:center; background:linear-gradient(var(--k1), var(--k2) 78%); color:#fff; }
-.hero.s1 { --k1:#5b8fb8; --k2:#e9f1f4; --o:#fff; --a:#a9c4d3; --b:#7197ac; --c:#38596e; --d:#172b38; --cap:#fff; }
-.hero.s2 { --k1:#d9713c; --k2:#fbd88a; --o:#fff0b8; --a:#c98f63; --b:#8c5f3f; --c:#4b4a26; --d:#221f12; --cap:#f3d3a8; }
-.hero.night { --k1:#0b1c2e; --k2:#2f6474; --o:#f4edc9; --a:#28505e; --b:#1b3b45; --c:#10262a; --d:#081315; --cap:#6d95a0; }
-.hero.s1.night { --k1:#0c1a33; --k2:#46709a; --a:#38587c; --b:#263f5e; --c:#152740; --d:#0a1424; --cap:#a9c4dd; }
-.hero.s2.night { --k1:#1b1430; --k2:#8a4a55; --a:#5a3650; --b:#3a2540; --c:#21172a; --d:#120c17; --cap:#a5718a; }
-.hero::before { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg, rgba(5,14,12,.72), rgba(5,14,12,.35) 45%, transparent 70%); }
-.land { position:absolute; inset:0; z-index:-2; width:100%; height:100%; }
-.stars { fill:#fff; opacity:0; } .night .stars { opacity:.8; }
-.orb { fill:var(--o); } .bite { fill:#fff; } .night .bite { fill:#000; }
-.l1 { fill:var(--a); } .cap { fill:var(--cap); } .l2 { fill:var(--b); } .l3 { fill:var(--c); } .l4 { fill:var(--d); }
-.win { fill:var(--b); } .night .win { fill:#ffd071; }
-.wy { fill:color-mix(in srgb, var(--d) 88%, var(--a)); }
-.tent { fill:#c9973c; } .flap { fill:#7d5a1f; } .night .tent { fill:#8d6a2c; } .pole { stroke:var(--d); stroke-width:4; } .flag { fill:#b8392b; } .fire { fill:#ffb03a; }
-.hero .wrap { width:100%; padding-top:36px; padding-bottom:150px; }
+/* 홈 전용. 첫 화면은 게임 로딩 화면 그림: 용의 왼쪽은 지금, 오른쪽은 다음 낮/밤이고 용의 자리(--x)는 home.js가 돈도르마 시계로 정한다 */
+.hero { position:relative; isolation:isolate; overflow:hidden; background:#3b3069; color:#fff; }
+.hero::before { content:""; position:absolute; inset:0; z-index:-1; opacity:.5; background:radial-gradient(circle, #6d9a8c 1.6px, transparent 2px) 0 0 / 14px 14px;
+  -webkit-mask-image:linear-gradient(#000, transparent 90px, transparent calc(100% - 90px), #000); mask-image:linear-gradient(#000, transparent 90px, transparent calc(100% - 90px), #000); }
+.hero::after { content:""; position:absolute; left:0; right:0; bottom:0; height:6px; background:conic-gradient(from -45deg at 50% 100%, #c9973c 90deg, transparent 0) 0 0 / 12px 6px repeat-x; }
+.hero .wrap { display:grid; grid-template-columns:minmax(0, 5fr) minmax(0, 7fr); gap:20px 44px; align-items:center; padding-top:40px; padding-bottom:40px; }
 .hero h1 { margin:0 0 18px; color:#fff; }
 .hero h1.timg:has(img.mhl) { flex-flow:column nowrap; align-items:flex-start; gap:18px; }
-.hero h1 img.mhl.big { height:clamp(130px, 17vw, 200px); margin:0; filter:drop-shadow(0 6px 18px rgba(0,0,0,.5)); }
+.hero h1 img.mhl.big { height:clamp(120px, 15vw, 190px); margin:0; filter:drop-shadow(0 6px 18px rgba(0,0,0,.5)); }
 .hero h1 .ttl { transform:scale(1.25); transform-origin:left center; }
-.lead { max-width:30em; margin:0 0 22px; font-size:17px; line-height:1.65; word-break:keep-all; text-shadow:0 1px 6px rgba(0,0,0,.45); }
+.lead { max-width:26em; margin:0 0 22px; font-size:17px; line-height:1.65; word-break:keep-all; }
 .acts { display:flex; flex-wrap:wrap; gap:10px; }
 .acts a { padding:12px 22px; border-radius:10px; font-size:16px; font-weight:500; text-decoration:none; }
 .cta { background:linear-gradient(#f3cf80, #d9a441); color:#1c1406; box-shadow:0 6px 18px rgba(0,0,0,.35); } .cta:hover { filter:brightness(1.07); }
-.ghost { color:#fff; background:rgba(8,20,16,.45); border:1px solid rgba(255,255,255,.5); } .ghost:hover { background:rgba(8,20,16,.7); }
-.now { position:absolute; right:max(16px, calc(50% - 624px)); bottom:28px; display:grid; gap:2px 22px; grid-template-columns:auto auto; align-items:baseline; padding:14px 20px; border-radius:12px; background:rgba(8,18,15,.8); color:#fff; text-decoration:none; }
-.now[hidden] { display:none; } .now:hover { background:rgba(8,18,15,.95); }
+.ghost { color:#fff; background:rgba(20,14,44,.45); border:1px solid rgba(255,255,255,.5); } .ghost:hover { background:rgba(20,14,44,.75); }
+
+/* 그림: 액자 1280x1024 가운데 x130 y117 1022x790 이 풍경. 바깥 천 무늬는 가장자리에서 배경으로 스며든다 */
+.paint { position:relative; aspect-ratio:1280 / 1024; --x:.5; }
+.sky { position:absolute; left:10.156%; top:11.426%; width:79.844%; height:77.148%; overflow:hidden; container-type:inline-size; }
+.sky img { position:absolute; left:0; top:0; width:100%; height:100%; }
+.p-frame { position:absolute; inset:0; width:100%; height:100%; -webkit-mask-image:linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent), linear-gradient(transparent, #000 4%, #000 96%, transparent); -webkit-mask-composite:source-in; mask-image:linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent), linear-gradient(transparent, #000 4%, #000 96%, transparent); mask-composite:intersect; }
+/* 낮/밤 경계는 원본처럼 톱니 모양 */
+.sky .p-new { clip-path:polygon(0 0, calc(var(--x)*100% + 2%) 0, calc(var(--x)*100% - 1%) 8%, calc(var(--x)*100% + 2%) 14%, calc(var(--x)*100% - 1.5%) 22%, calc(var(--x)*100% + 2%) 31%, calc(var(--x)*100% - 1.5%) 39%, calc(var(--x)*100% + 2%) 50%, calc(var(--x)*100% - 1.5%) 58%, calc(var(--x)*100% + 2%) 66%, calc(var(--x)*100% - 1.5%) 75%, calc(var(--x)*100% + 2%) 83%, calc(var(--x)*100% - 1.5%) 91%, calc(var(--x)*100% + 1%) 100%, 0 100%); }
+.sky .p-drake { width:48.34%; transform:translateX(calc(var(--x)*100cqw - 18.9cqw)); }
+.now { display:grid; gap:2px 22px; grid-template-columns:auto auto; align-items:baseline; justify-content:space-between; margin:2px 5% 0; padding:12px 18px; border-radius:12px; background:rgba(20,14,44,.6); color:#fff; text-decoration:none; }
+.now[hidden] { display:none; } .now:hover { background:rgba(20,14,44,.9); }
 .nw-t b { font-size:20px; margin-right:8px; color:#f6d78f; } .nw-c { text-align:right; } .nw-c b { font-size:20px; font-variant-numeric:tabular-nums; }
-.nw-m { grid-column:1 / -1; font-size:13px; color:#c9d3ca; }
+.nw-m { grid-column:1 / -1; font-size:13px; color:#d6d0ea; word-break:keep-all; }
 
 .home h2 { font-size:20px; line-height:1.3; margin:0 0 12px; color:var(--ink); }
 .pics { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); grid-auto-rows:300px; gap:14px; margin:28px 0 36px; }
@@ -50,11 +48,11 @@
 .strip b { font-weight:500; font-size:13px; line-height:1.35; display:block; word-break:keep-all; } .strip a:hover { color:var(--acc); } .strip a:hover img { outline:2px solid var(--gold); }
 .about { margin-top:44px; max-width:760px; } .about p { margin:0 0 10px; font-size:15px; line-height:1.85; word-break:keep-all; }
 @media (max-width:900px) { .groups { grid-template-columns:1fr; gap:22px; } .strip { grid-template-columns:repeat(4, minmax(0, 1fr)); } }
+@media (max-width:760px) {
+  .hero .wrap { grid-template-columns:1fr; padding-top:26px; padding-bottom:26px; } .scene { margin:0 -16px; } .now { margin:0 16px; }
+  .hero h1 .ttl { transform:none; } .hero h1 img.mhl.big { height:110px; } .lead { font-size:16px; }
+}
 @media (max-width:640px) {
-  .hero { min-height:560px; align-items:flex-start; } .hero .wrap { padding-top:30px; padding-bottom:140px; }
-  .hero::before { background:linear-gradient(rgba(5,14,12,.55), rgba(5,14,12,.3) 65%, transparent); }
-  .hero h1 .ttl { transform:none; }
-  .now { left:16px; right:16px; bottom:16px; } .lead { font-size:16px; }
   .pics { grid-template-columns:1fr; grid-auto-rows:190px; }
 }
 @media (prefers-reduced-motion:reduce) { .pic img { transition:none; } }

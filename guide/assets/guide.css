@@ -587,17 +587,17 @@ body { min-height:100vh; position:relative; }
 ::selection { background:var(--gold); color:#14100a; }
 
 /* 상단 바: 두 테마 모두 짙은 초록, 아래에 금색 톱니 장식 */
-header.top { background:#101915; border-bottom:0; box-shadow:0 2px 14px rgba(0,0,0,.28); }
+header.top { background:#2c2352; border-bottom:0; box-shadow:0 2px 14px rgba(0,0,0,.28); }
 header.top::after { content:""; position:absolute; left:0; right:0; top:100%; height:6px; pointer-events:none;
   background:conic-gradient(from 135deg at 50% 0, #c9973c 90deg, transparent 0) 0 0 / 12px 6px repeat-x; }
 header.top .wrap { flex-wrap:nowrap; gap:0 18px; padding-top:0; padding-bottom:0; min-height:54px; }
 header.top .logo { color:#f1d08a; flex:none; }
 header.top nav { flex:1 1 auto; min-width:0; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; gap:0; }
 header.top nav::-webkit-scrollbar { display:none; }
-nav a { color:#c9d3ca; padding:15px 11px 13px; border-radius:0; white-space:nowrap; border-bottom:2px solid transparent; transition:color .15s; }
+nav a { color:#d8d2ea; padding:15px 11px 13px; border-radius:0; white-space:nowrap; border-bottom:2px solid transparent; transition:color .15s; }
 nav a:hover { background:none; color:#fff; }
 nav a.on { background:none; color:#f6d78f; border-bottom-color:#d9a441; }
-header.top #themebtn { flex:none; background:#1b2520; border-color:#33413a; border-radius:8px; }
+header.top #themebtn { flex:none; background:#392e68; border-color:#5a4d92; border-radius:8px; }
 #themebtn:hover { border-color:#d9a441; }
 .tools { top:60px; background:none; pointer-events:none; } .tools > * { pointer-events:auto; }
 main.wrap { padding-bottom:8px; }
@@ -677,6 +677,11 @@ footer { margin-top:56px; padding:18px 0 8px; font-size:13px; line-height:1.8; }
   .mongrid { grid-template-columns:repeat(auto-fill, minmax(145px, 1fr)); gap:10px; }
 }
 @media (prefers-reduced-motion:reduce) { .wn.mon img { transition:none; } }
+/* 테마 전환: 로딩 화면의 용 (움직임은 theme.js sweep) */
+#drake { position:fixed; left:0; top:0; z-index:99; height:auto; pointer-events:none; view-transition-name:drake; filter:drop-shadow(0 0 1.5px #e7c77a); }
+::view-transition-old(root), ::view-transition-new(root) { animation:none; mix-blend-mode:normal; }
+::view-transition-group(drake), ::view-transition-new(drake) { animation:none; }
+
 /* ===== 폰 =====
    표는 한 줄이 카드 하나(제목은 theme.js 가 data-l 로 붙임), 누르는 것은 36px 이상, 입력 글자는 16px(아이폰 자동 확대 방지) */
 #menubtn, .foldbtn { display:none; }
@@ -685,13 +690,13 @@ footer { margin-top:56px; padding:18px 0 8px; font-size:13px; line-height:1.8; }
   body { overflow-wrap:break-word; } .tools, thead th { position:static; }
   header.top .wrap { gap:0 8px; }
   #themebtn { min-height:38px; }
-  #menubtn { order:1; display:inline-flex; align-items:center; gap:8px; min-height:38px; padding:0 12px; font:500 14px/1 "Wanted Sans", "Spoqa Han Sans Neo", sans-serif; color:#f1d08a; background:#1b2520; border:1px solid #33413a; border-radius:8px; cursor:pointer; }
+  #menubtn { order:1; display:inline-flex; align-items:center; gap:8px; min-height:38px; padding:0 12px; font:500 14px/1 "Wanted Sans", "Spoqa Han Sans Neo", sans-serif; color:#f1d08a; background:#392e68; border:1px solid #5a4d92; border-radius:8px; cursor:pointer; }
   #menubtn i { width:15px; height:11px; background:linear-gradient(currentColor 0 0) 0 0 / 100% 2px no-repeat, linear-gradient(currentColor 0 0) 0 50% / 100% 2px no-repeat, linear-gradient(currentColor 0 0) 0 100% / 100% 2px no-repeat; }
   header.top.open #menubtn { color:#1c1406; background:#d9a441; border-color:#d9a441; }
   header.top nav { -webkit-mask-image:linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask-image:linear-gradient(90deg, #000 calc(100% - 36px), transparent); padding-right:30px; }
   header.top nav a { padding:11px 10px 10px; }
   header.top.open nav { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin:10px 0 14px; padding:0; width:100%; -webkit-mask-image:none; mask-image:none; }
-  header.top.open nav a { padding:12px 4px; text-align:center; background:#1b2520; border:1px solid #2c3831; border-radius:8px; }
+  header.top.open nav a { padding:12px 4px; text-align:center; background:#392e68; border:1px solid #5a4d92; border-radius:8px; }
   header.top.open nav a.on { color:#1c1406; background:linear-gradient(#efc772, #d9a441); border-color:#d9a441; }
 
   main > .sub { font-size:13.5px; line-height:1.7; }
