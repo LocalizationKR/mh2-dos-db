@@ -751,8 +751,8 @@ footer { margin-top:56px; padding:18px 0 8px; font-size:13px; line-height:1.8; }
 
 
 /* ===== 전체 배경: 게임 로딩 화면 =====
-   화면에 고정된 그림 두 장(지금 / 다음)과 검은 용. 용의 자리(--x, 0 왼쪽 끝 ~ 1 오른쪽 끝)와 낮/밤(data-sun), 계절(data-season)은 theme.js 가 접속 시각으로 정한다.
-   오전(night→day)에는 그림을 좌우로 뒤집어 달이 왼쪽, 해가 오른쪽에 오게 한다 */
+   화면에 고정된 그림 두 장(지금 / 다음)과 검은 용. 용의 자리(--x, 0 왼쪽 끝 ~ 1 오른쪽 끝)와 낮/밤(data-sun), 계절(data-season)은 theme.js 가 온라인 돈도르마 시계로 정한다.
+   am(밤→낮)에는 그림을 좌우로 뒤집어 달이 왼쪽, 해가 오른쪽에 오게 한다 */
 html { background:#16221f; --x:.5; --day:url(../images/theme/bg_day.webp); --night:url(../images/theme/bg_night.webp); --tint:transparent; --dusk:linear-gradient(rgba(8,16,46,.42) 0 0); }
 html[data-page] body { background:none; }
 html::before, html::after { content:""; position:fixed; z-index:-3; left:0; top:0; width:100%; height:100vh; height:100lvh; pointer-events:none; background:linear-gradient(var(--tint) 0 0), var(--day); background-position:50% 14%; background-size:cover; background-repeat:no-repeat; }

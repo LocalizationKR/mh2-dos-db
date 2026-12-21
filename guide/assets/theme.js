@@ -15,15 +15,17 @@
   root.setAttribute("data-theme", cur); save(cur);
   root.setAttribute("data-page", (location.pathname.split("/").pop() || "index").replace(/\.html$/, "")); // 페이지 머리 그림(guide.css)용
 
-  // 배경(guide.css): 보는 사람의 시계로 용을 옮긴다. 용의 뒤쪽(오른쪽)이 다음 시간대라서 18시와 6시에 화면 한가운데를 지난다.
-  //  낮 12시 = 화면 전체가 낮 → 18시 반반 → 0시 전체가 밤 → 6시 반반 → 12시. 계절은 게임의 세 계절을 달에 맞춘다: 번식기 3~5월, 온난기 6~9월, 한랭기 10~2월
+  // 배경(guide.css): 온라인 돈도르마 시계로 용을 옮긴다. 계산식은 schedule.js・home.js 와 같다(하루 6000초 = 낮 3000 + 밤 3000, 계절 15일).
+  //  낮과 밤이 바뀌는 순간 용이 화면 한가운데를 지나고, 낮 한가운데는 화면 전체가 낮, 밤 한가운데는 전체가 밤이다
   function sky() {
-    var d = new Date(), h = d.getHours() + d.getMinutes() / 60, m = d.getMonth() + 1;
-    root.setAttribute("data-sun", h < 12 ? "am" : "pm");
-    root.setAttribute("data-season", m >= 3 && m <= 5 ? "2" : m >= 6 && m <= 9 ? "0" : "1");
-    root.style.setProperty("--x", (1 - (h % 12) / 12).toFixed(4));
+    var s = Date.now() / 1000, h = (s % 6000 / 6000 + .25) % 1 * 2, p = h % 1, sun = h < 1 ? "am" : "pm"; // h: 0 한밤, 1 한낮
+    var out = .42 * window.innerHeight / window.innerWidth; // 용이 화면 밖으로 다 나가는 거리
+    var put = function () { root.setAttribute("data-sun", sun); root.style.setProperty("--x", (.5 + (.5 + out) * (1 - 2 * p)).toFixed(4)); };
+    root.setAttribute("data-season", String(Math.floor(s / 90000) % 3));
+    var old = root.getAttribute("data-sun");
+    if (old && old !== sun && document.startViewTransition && !document.hidden) document.startViewTransition(put); else put(); // 그림이 좌우로 바뀔 때만 부드럽게 겹친다
   }
-  sky(); setInterval(sky, 60000);
+  sky(); setInterval(sky, 3000);
 
   // 안쪽 링크로 옮길 때 주소에 현재 모드를 붙인다 (저장소가 전혀 안 되는 환경 대비)
   document.addEventListener("click", function (e) {
