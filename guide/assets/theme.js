@@ -15,7 +15,7 @@
   root.setAttribute("data-theme", cur); save(cur);
   root.setAttribute("data-page", (location.pathname.split("/").pop() || "index").replace(/\.html$/, "")); // 페이지 머리 그림(guide.css)용
 
-  // 배경(guide.css): 온라인 돈도르마 시계로 용을 옮긴다. 계산식은 schedule.js・home.js 와 같다(하루 6000초 = 낮 3000 + 밤 3000, 계절 15일).
+  // 배경(guide.css): 온라인 돈도르마 시계로 용을 옮긴다. 계산식은 schedule.js 와 같다(하루 6000초 = 낮 3000 + 밤 3000, 계절 15일).
   //  낮과 밤이 바뀌는 순간 용이 화면 한가운데를 지나고, 낮 한가운데는 화면 전체가 낮, 밤 한가운데는 전체가 밤이다
   //  용은 브라우저 애니메이션 하나로 50분 동안 끊김 없이 미끄러지고, 낮/밤 경계는 0.4초마다 반 픽셀쯤 따라간다(화면 전체를 매 프레임 다시 그리지 않으려고)
   var SPAN = 3000000, fly = null, edge = null, sun = "", busy = false;
