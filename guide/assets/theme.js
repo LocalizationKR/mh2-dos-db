@@ -17,8 +17,10 @@
 
   // 배경(guide.css): 온라인 돈도르마 시계로 용을 옮긴다. 계산식은 schedule.js 와 같다(하루 6000초 = 낮 3000 + 밤 3000, 계절 15일).
   //  낮과 밤이 바뀌는 순간 용이 화면 한가운데를 지나고, 낮 한가운데는 화면 전체가 낮, 밤 한가운데는 전체가 밤이다
-  //  용은 브라우저 애니메이션 하나로 50분 동안 끊김 없이 미끄러지고, 낮/밤 경계는 0.4초마다 반 픽셀쯤 따라간다(화면 전체를 매 프레임 다시 그리지 않으려고)
-  var SPAN = 3000000, fly = null, edge = null, sun = "", busy = false;
+  //  용과 낮/밤 경계(#veil)는 브라우저 애니메이션으로 50분 동안 함께 미끄러진다. 1초에 1픽셀도 안 되는 속도라 픽셀에 딱 맞춰 그리면 뚝뚝 끊겨 보인다.
+  //  그래서 용을 0.02도 기울여 픽셀 사이에도 그려지게 하고, 용 그림(drake.svg)의 테두리도 살짝 번지게 했다
+  var SPAN = 3000000, anims = [], sun = "", busy = false, veil = document.createElement("div");
+  veil.id = "veil"; veil.setAttribute("aria-hidden", "true"); veil.appendChild(document.createElement("i")); root.appendChild(veil);
   function sky(force) {
     var t = Date.now(), h = t / 6000000 % 1 + .25, now = Math.floor(h * 2) % 2 ? "pm" : "am", at = (t + SPAN / 2) % SPAN; // am 한밤→한낮, pm 한낮→한밤. at: 이 구간에서 지난 시간
     if (now !== sun || force === true) {
@@ -29,32 +31,27 @@
       else lay(at);
       return;
     }
-    if (edge) edge.currentTime = at;
-    if (!fly && document.body) glide(at);
-    if (fly && Math.abs(fly.currentTime - at) > 1500) fly.currentTime = at; // 절전 뒤에 어긋난 시간 맞추기
+    if (anims.length < 3 && document.body) lay(at);
+    anims.forEach(function (a) { if (Math.abs(a.currentTime - at) > 1500) a.currentTime = at; }); // 절전 뒤에 어긋난 시간 맞추기
   }
-  function out() { return .42 * window.innerHeight / window.innerWidth; } // 용이 화면 밖으로 다 나가는 거리
   function lay(at) {
-    var o = out(), a = 1 + o, z = -o;
+    var tall = window.innerHeight / window.innerWidth, o = .42 * tall, e = .016 * tall, s = (o - e) / (1 + 2 * o); // o 용이, e 톱니가 화면 밖으로 다 나가는 거리. s 경계가 화면에 들어오는 때
     root.setAttribute("data-sun", sun); root.setAttribute("data-season", String(Math.floor(Date.now() / 90000000) % 3));
-    root.style.setProperty("--x", (a + (z - a) * at / SPAN).toFixed(4));
+    root.style.setProperty("--x", (1 + o - (1 + 2 * o) * at / SPAN).toFixed(4));
     if (!root.animate) return;
-    var side = sun === "am" ? 100 : 0, cut = function (x) { // 톱니 모양 경계의 왼쪽
-      var p = [side + "% 0%"], k;
-      for (k = 0; k < 12; k++) p.push("calc(" + ((side ? 1 - x : x) * 100).toFixed(4) + "% " + (k % 2 ? "+" : "-") + " 1.6vh) " + (k * 100 / 11).toFixed(2) + "%");
-      return "polygon(" + p.concat(side + "% 100%").join(",") + ")";
+    anims.forEach(function (a) { a.cancel(); }); anims = [];
+    var run = function (el, frames, pseudo) {
+      var a = el.animate(frames, { duration: SPAN, fill: "both", pseudoElement: pseudo }); a.currentTime = at; anims.push(a);
     };
-    if (edge) edge.cancel();
-    edge = root.animate({ clipPath: [cut(a), cut(z)] }, { duration: SPAN, fill: "both", pseudoElement: "::after" }); edge.pause(); edge.currentTime = at;
-    if (fly) { fly.cancel(); fly = null; }
-    if (document.body) glide(at);
+    var slide = function (sign, tail) { // 경계가 화면 밖에 있는 동안은 끝에서 기다린다
+      var on = "translateX(0px)" + tail, off = "translateX(calc(" + sign * 100 + "vw + " + sign * 3.2 + "vh))" + tail;
+      return [{ transform: on, offset: 0 }, { transform: on, offset: s }, { transform: off, offset: 1 - s }, { transform: off, offset: 1 }];
+    };
+    run(veil, slide(-1, "")); run(veil.firstChild, slide(1, " scaleX(" + (sun === "am" ? -1 : 1) + ")"));
+    var to = function (x) { return { transform: "translateX(calc(" + (x * 100).toFixed(4) + "vw - 39.1%)) rotate(.02deg)" }; };
+    if (document.body) run(document.body, [to(1 + o), to(-o)], "::before");
   }
-  function glide(at) {
-    if (!root.animate) return;
-    var o = out(), to = function (x) { return "translateX(calc(" + (x * 100).toFixed(4) + "vw - 39.1%))"; };
-    fly = document.body.animate({ transform: [to(1 + o), to(-o)] }, { duration: SPAN, fill: "both", pseudoElement: "::before" }); fly.currentTime = at;
-  }
-  sky(); setInterval(function () { sky(); }, 400);
+  sky(); setInterval(function () { sky(); }, 1000);
   document.addEventListener("DOMContentLoaded", function () { sky(); });
   window.addEventListener("resize", function () { clearTimeout(sky.t); sky.t = setTimeout(function () { sky(true); }, 200); });
 
