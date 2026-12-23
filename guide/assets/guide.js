@@ -200,9 +200,9 @@ function safeDec(s) { try { return decodeURIComponent(s); } catch (e) { return S
       var regEl = hs || document.querySelector("section.loc:not(.off)");
       var hitsIn = function () { apply(); return regEl ? regEl.querySelectorAll(".mapbox .pt.hit, .xpt.hit").length : 0; };
       if (!hitsIn()) {
-        var s0 = st.s, r0 = st.r, found = false;
+        var s1 = st.s, r1 = st.r, found = false;
         for (var rr = 0; rr < 3 && !found; rr++) for (var ss = 0; ss < 3 && !found; ss++) { st.r = rr; st.s = ss; if (hitsIn()) found = true; }
-        if (!found) { st.s = s0; st.r = r0; }
+        if (!found) { st.s = s1; st.r = r1; }
       }
     }
     apply();
@@ -258,7 +258,7 @@ function safeDec(s) { try { return decodeURIComponent(s); } catch (e) { return S
     var wq = document.getElementById("wq"), wqn = document.getElementById("wqn"), wt;
     wq.addEventListener("input", function () {
       clearTimeout(wt); wt = setTimeout(function () {
-        var s = wq.value.trim().toLowerCase(), first = null, n = 0, cls = null;
+        var s = wq.value.trim().toLowerCase(), first = null, n = 0;
         $$(".wn").forEach(function (b) { b.classList.remove("hit", "dim"); });
         if (s) {
           var cur = document.querySelector("section.wcls:not(.off)");

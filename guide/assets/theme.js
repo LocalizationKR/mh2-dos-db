@@ -85,13 +85,13 @@
     var bar = document.querySelector("header.top .wrap");
     var on = document.querySelector("header.top nav a.on"), nv = document.querySelector("header.top nav"); if (on) nv.scrollLeft = on.offsetLeft - nv.offsetLeft - 60; // 좁은 화면: 지금 탭이 보이게
     if (bar) bar.appendChild(btn); else { btn.classList.add("floating"); document.body.appendChild(btn); }
-    if (bar && nv) menu(bar, nv);
+    if (bar) menu(bar);
     phone();
     visits();
   }
 
   // 폰: 메뉴 버튼을 누르면 모든 메뉴가 한 번에 펼쳐진다 (보이는 것은 guide.css 의 900px 이하에서만)
-  function menu(bar, nav) {
+  function menu(bar) {
     var b = document.createElement("button"), head = bar.parentNode;
     b.type = "button"; b.id = "menubtn"; b.innerHTML = "<i></i>메뉴";
     var set = function (open) { head.classList.toggle("open", open); b.setAttribute("aria-expanded", String(open)); };
