@@ -64,7 +64,7 @@ td.num, .num { text-align: right; white-space: nowrap; }
 .up { display: inline-block; white-space: nowrap; }
 
 .rar { display: inline-block; min-width: 20px; text-align: center; border-radius: 3px; padding: 0 4px; background: var(--head); }
-.rar.r5, .rar.r6 { background: #d9eef5; color: #1d5466; } .rar.r7, .rar.r8 { background: #f6e0b5; color: #6b4a00; } .rar.r9, .rar.r10 { background: #f3cfcf; color: #7a1f1f; }
+.rar.r5, .rar.r6 { background: #d9eef5; color: #1d5466; } .rar.r7 { background: #f6e0b5; color: #6b4a00; }
 
 .el { white-space: nowrap; font-weight: 700; }
 .el.fire, .res.fire { color: var(--fire); } .el.water, .res.water { color: var(--water); } .el.thunder, .res.thunder { color: var(--thunder); }
@@ -113,7 +113,6 @@ details.q[open] summary { border-bottom: 1px solid var(--line); }
 .qb { padding: 8px 12px; }
 .goals { margin: 0 0 8px; }
 .gl { display: inline-block; min-width: 44px; color: var(--acc); }
-.pc { color: var(--sub); }
 
 .hidden { display: none !important; }
 footer { margin: 40px 0 24px; border-top: 1px solid var(--line); color: var(--sub); }
@@ -296,8 +295,7 @@ table.wd-stats th { width:90px; color:#ecbe62; font-weight:400; background:#1b25
   --poison: #c08ae0; --para: #e6c440; --sleep: #74c4c4;
 }
 :root[data-theme="dark"] .rar.r5, :root[data-theme="dark"] .rar.r6 { background:#1f3e48; color:#bfe6f2; }
-:root[data-theme="dark"] .rar.r7, :root[data-theme="dark"] .rar.r8 { background:#4a3a14; color:#f3d99a; }
-:root[data-theme="dark"] .rar.r9, :root[data-theme="dark"] .rar.r10 { background:#4d2222; color:#f3c0c0; }
+:root[data-theme="dark"] .rar.r7 { background:#4a3a14; color:#f3d99a; }
 :root[data-theme="light"] { color-scheme:light; --rim:drop-shadow(1px 0 0 #3a2f25) drop-shadow(-1px 0 0 #3a2f25) drop-shadow(0 1px 0 #3a2f25) drop-shadow(0 -1px 0 #3a2f25); } :root[data-theme="dark"] { color-scheme:dark; }
 /* 라이트에서 흰 아이콘이 묻히지 않게 테두리(--rim)를 두른다 */
 :root[data-theme="light"] .toc .ico.white-icon, :root[data-theme="light"] h2 .ico.white-icon, :root[data-theme="light"] .cardlink .ico.white-icon,
