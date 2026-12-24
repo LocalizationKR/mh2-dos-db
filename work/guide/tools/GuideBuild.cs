@@ -109,7 +109,10 @@ public static class G
         return sb.Append("</nav></div></header>").ToString();
     }
     public const string Footer = "<footer>자료: <a href=\"https://wiki.mholdschool.com/mh2/\">Monster Hunter Oldschool MH2 Wiki</a>, mmPotato 「モンスターハンター２解析情報」<br>조합법: <a href=\"https://w.atwiki.jp/alter2/pages/32.html\">ＭＨ２@Wiki 「調合」</a><br>용어는 몬스터헌터 2 (도스) 한글 패치 표기를 따랐습니다. 지도・아이콘・몬스터 그림은 같은 위키의 것입니다.<br>\n글꼴: <a href=\"fonts/LICENSE_SpoqaHanSansNeo.txt\">Spoqa Han Sans Neo</a>, 영문 <a href=\"fonts/LICENSE_WantedSans.txt\">Wanted Sans</a>, 일본어 <a href=\"fonts/LICENSE_MPLUSRounded1c.txt\">M PLUS Rounded 1c</a> (SIL Open Font License 1.1), 제목 G마켓 산스.</footer>";
-    public static string Foot() { return "\n" + Footer + "\n</main>\n<script src=\"assets/guide.js\"></script>\n</body></html>\n"; }
+    public const string Ver = "20261224"; // guide.js 나 따로 받는 자료를 바꾸면 올린다 (브라우저에 남은 예전 파일 방지)
+    public static string Foot(string more = null) { return "\n" + Footer + "\n</main>\n<script src=\"assets/guide.js?v=" + Ver + "\"" + (more == null ? "" : " data-more=\"assets/" + more + "?v=" + Ver + "\"") + "></script>\n</body></html>\n"; }
+    // 무겁고 눌러야 보이는 내용은 assets/ 의 자료 파일로 떼어 둔다 (guide.js 가 필요할 때 window.MORE 로 받는다)
+    static void WriteMore(string file, IEnumerable<string> pairs) { File.WriteAllText(Path.Combine(OutDir, "assets", file), "window.MORE={" + string.Join(",", pairs) + "};\n", new UTF8Encoding(false)); }
 
     // 이름 → 다른 페이지로 가는 링크
     public static Dictionary<string, string> ItemLink = new Dictionary<string, string>(), MonLink = new Dictionary<string, string>();
@@ -196,7 +199,7 @@ public static class G
     static string Off(int i) { return i == 0 ? "" : " off"; }
     static string TabBtn(string attr, int i, string inner) { return "<button type=\"button\" " + attr + "=\"" + i + "\"" + (i == 0 ? " class=\"on\"" : "") + ">" + inner + "</button>"; }
     static string SearchBox(string placeholder) { return "<div class=\"tools wtools\"><input id=\"wq\" type=\"search\" placeholder=\"" + placeholder + "\" autocomplete=\"off\"><span id=\"wqn\"></span></div>"; }
-    // 눌렀을 때 뜨는 상세 창 (guide.js 가 window.WD 내용을 넣는다)
+    // 눌렀을 때 뜨는 상세 창 (guide.js 가 window.WD 나 따로 받은 자료를 넣는다)
     static string Popup(bool wide) { return "<div id=\"wpop\"" + (wide ? " class=\"wide\"" : "") + " hidden><div class=\"wp-box\" role=\"dialog\" aria-modal=\"true\"><button type=\"button\" class=\"wp-x\" aria-label=\"닫기\">✕</button><div class=\"wp-body\"></div></div></div>\n"; }
     public static readonly string[] SeasonJa = { "温暖期", "寒冷期", "繁殖期" };
     public static readonly string[] SeasonEmoji = { "☀️", "⛄", "🌳" };
@@ -362,10 +365,8 @@ public static class G
             sb.Append("</div></section>\n");
         }
         sb.Append(Popup(false));
-        sb.Append("<script>window.WD={");
-        sb.Append(string.Join(",", nodes.Select(n => n.Id + ":" + Js(WeaponDetail(n)))));
-        sb.Append("};window.WC={" + string.Join(",", nodes.Select(n => n.Id + ":" + Array.IndexOf(WClasses, S(n.W, "weaponClass")))) + "};</script>\n");
-        Write("weapons.html", sb.Append(Foot()).ToString());
+        WriteMore("weapons-data.js", nodes.Select(n => n.Id + ":" + Js(WeaponDetail(n))));
+        Write("weapons.html", sb.Append(Foot("weapons-data.js")).ToString());
     }
     static string Js(string s) { return "\"" + s.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\n", "\\n").Replace("</", "<\\/") + "\""; }
 
@@ -750,6 +751,7 @@ public static class G
         foreach (var s in A(Load("meals"))) foreach (var m in A(D(s), "meals")) foreach (var g in A(D(m), "ingredients")) MealIngredients.Add(S(D(g), "japanese"));
         var sb = new StringBuilder(Head("items.html", "아이템", "용도별 탭으로 나눴습니다. 게임 속 설명은 한글 패치 문장 그대로이고, 「효과・입수」는 공략 위키의 실측・해석 정보이고, 조합법은 <a href=\"https://w.atwiki.jp/alter2/pages/32.html\">ＭＨ２@Wiki 「調合」</a>의 재료・성공률입니다. 검색하면 모든 탭에서 찾습니다.", true));
         var rows = new List<string>[4]; for (int i = 0; i < 4; i++) rows[i] = new List<string>();
+        var more = new List<string>(); // 퀘스트 보수가 긴 아이템: 펼칠 때 받는 내용
         var drops = MonsterDrops(); var qdrops = QuestDrops(); var mdrops = MapDrops(); var cdrops = ComboDrops(); var shopsAll = ItemShops();
         int idx = 0;
         foreach (var o in data) {
@@ -775,8 +777,10 @@ public static class G
             if (drops.TryGetValue(S(it, "japanese"), out dl)) fx.Add("<span class=\"tk\">몬스터에게서 입수 (갈무리・포획・부위 파괴):</span>" + string.Join("", dl));
             if (qdrops.TryGetValue(S(it, "japanese"), out dl)) {
                 string body = string.Join("", dl);
-                fx.Add(dl.Count > 5 ? "<details class=\"qdrop\"><summary><span class=\"tk\">퀘스트 보수:</span> " + dl.Count + "개 퀘스트 (눌러서 펼치기)</summary>" + body + "</details>"
-                                    : "<span class=\"tk\">퀘스트 보수:</span>" + body);
+                if (dl.Count > 5) {
+                    more.Add(idx + ":" + Js(body));
+                    fx.Add("<details class=\"qdrop\" data-n=\"" + dl.Count + "\"><summary><span class=\"tk\">퀘스트 보수:</span> " + dl.Count + "개 퀘스트 (눌러서 펼치기)</summary></details>");
+                } else fx.Add("<span class=\"tk\">퀘스트 보수:</span>" + body);
             }
             if (S(it, "japanese") == "もえないゴミ") fx.Add("<span class=\"tk\">조합:</span> 조합에 실패하면 생깁니다.");
             bool anySrc = (buy != "" && buy != "0") || Has(it, "acquireSpecial") || Has(it, "supply") || Has(it, "account") || Has(it, "unavailable") || A(it, "rewards").Length > 0
@@ -795,7 +799,8 @@ public static class G
             foreach (var r in rows[i]) sb.Append(r);
             sb.Append(TEnd + "</section>\n");
         }
-        Write("items.html", sb.Append(Foot()).ToString());
+        WriteMore("items-data.js", more);
+        Write("items.html", sb.Append(Foot("items-data.js")).ToString());
     }
     // 조합표 (ＭＨ２@Wiki 調合 의 재료・성공률・개수만 work/guide/src/combos_atwiki.tsv 로 옮김). 이름 표기 차이는 아이템 목록 이름으로 맞춘다
     static string ItemNorm(string j)

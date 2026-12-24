@@ -184,14 +184,14 @@ A ("<tr><td>초대하는 사람</td><td>{0}</td><td>{1}</td><td>{2}</td></tr>" -
 foreach ($r in $mealRows) { A ("<tr><td>{0}</td><td>{1}</td><td>{2}</td><td>{3}</td></tr>" -f (Esc $r[0]), (Esc $r[1]), (Esc $r[2]), (Esc $r[3])) }
 A '</table></div></details>'
 A ([G]::Footer)
-A @'
+A (@'
 </main>
 <script>
 function f(){ var q=document.getElementById('q').value.trim(); var rows=document.querySelectorAll('#items tr'); for (var i=1;i<rows.length;i++){ rows[i].style.display = (!q || rows[i].textContent.indexOf(q)>=0) ? '' : 'none'; } }
 </script>
-<script src="assets/guide.js"></script>
+<script src="assets/guide.js?v=__VER__"></script>
 </body></html>
-'@
+'@).Replace('__VER__', [G]::Ver)
 New-Item -ItemType Directory -Force "$root\guide" | Out-Null
 [IO.File]::WriteAllText("$root\guide\villagepeople.html", $sb.ToString(), $u8)
 "items $($req.Count), events $($ev.Count), gifts $($gift.Count), meal rows $($mealRows.Count)"

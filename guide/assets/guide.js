@@ -6,6 +6,18 @@ function safeDec(s) { try { return decodeURIComponent(s); } catch (e) { return S
                 set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   var $$ = function (sel, root) { return [].slice.call((root || document).querySelectorAll(sel)); };
   var page = location.pathname.split("/").pop();
+  // 눌러야 보이는 무거운 내용(무기 상세 창, 아이템의 퀘스트 보수)은 따로 받는다. 처음 필요할 때, 또는 페이지가 다 열린 뒤 쉬는 틈에
+  var moreSrc = document.currentScript && document.currentScript.getAttribute("data-more"), moreWait = null;
+  function more(fn) { // fn(자료). 못 받으면 부르지 않고 다음에 다시 받는다
+    if (window.MORE) return fn(window.MORE);
+    if (moreWait) { moreWait.push(fn); return; }
+    moreWait = [fn];
+    var s = document.createElement("script"), w = moreWait; s.src = moreSrc;
+    s.onload = function () { moreWait = null; w.forEach(function (f) { f(window.MORE); }); };
+    s.onerror = function () { moreWait = null; s.remove(); };
+    document.head.appendChild(s);
+  }
+  if (moreSrc) window.addEventListener("load", function () { setTimeout(function () { more(function () {}); }, 1500); });
   // 주소 # 가 가리키는 요소 (없으면 null)
   var hashEl = function () { return location.hash ? document.getElementById(safeDec(location.hash.slice(1))) : null; };
   // 탭 묶음: 버튼 [data-c] ↔ 구역 secSel[data-c], 고른 탭은 key 로 기억
@@ -240,15 +252,20 @@ function safeDec(s) { try { return decodeURIComponent(s); } catch (e) { return S
   if (wtabs) {
     var showClass = tabs(wtabs, "section.wcls", "mh2-wclass:" + page);
     var pop = document.getElementById("wpop"), body = pop.querySelector(".wp-body");
+    var last;
     var openW = function (id) {
-      if (!window.WD || !(id in window.WD)) return;
-      body.innerHTML = window.WD[id]; pop.hidden = false; pop.querySelector(".wp-box").scrollTop = 0; setHash("w-" + id);
+      if (window.WD || !moreSrc) { showW(window.WD || {}, id); return; }
+      last = id; more(function (d) { if (last === id) showW(d, id); }); // 받는 동안 다른 것을 누르면 마지막 것만 연다
+    };
+    var showW = function (data, id) {
+      if (!(id in data)) return;
+      body.innerHTML = data[id]; pop.hidden = false; pop.querySelector(".wp-box").scrollTop = 0; setHash("w-" + id);
       var any = document.querySelector('.wn[data-w="' + id + '"]'); var asec = any && any.closest("section.wcls"); if (asec && asec.classList.contains("off")) showClass(asec.getAttribute("data-c"));
       $$(".wn.sel").forEach(function (n) { n.classList.remove("sel"); });
       var sec = document.querySelector("section.wcls:not(.off)");
       var node = sec && sec.querySelector('.wn[data-w="' + id + '"]'); if (node) node.classList.add("sel");
     };
-    var closeW = function () { pop.hidden = true; setHash(""); };
+    var closeW = function () { last = null; pop.hidden = true; setHash(""); };
     document.addEventListener("click", function (e) {
       var n = e.target.closest(".wn, .wd-link"); if (n) { openW(n.getAttribute("data-w")); return; }
       if (e.target === pop || e.target.closest(".wp-x")) closeW();
@@ -263,7 +280,7 @@ function safeDec(s) { try { return decodeURIComponent(s); } catch (e) { return S
         if (s) {
           var cur = document.querySelector("section.wcls:not(.off)");
           $$(".wn").forEach(function (b) {
-            var hit = b.textContent.toLowerCase().indexOf(s) >= 0 || (window.WD[b.getAttribute("data-w")] || "").toLowerCase().indexOf(s) >= 0 && b.querySelector(".nm").textContent.toLowerCase().indexOf(s) >= 0;
+            var hit = b.textContent.toLowerCase().indexOf(s) >= 0;
             b.classList.add(hit ? "hit" : "dim"); if (hit) { n++; if (!first || (b.closest("section") === cur && first.closest("section") !== cur)) first = b; }
           });
           if (first) { showClass(first.closest("section").getAttribute("data-c")); first.scrollIntoView({ block: "center", inline: "center" }); }
@@ -277,11 +294,21 @@ function safeDec(s) { try { return decodeURIComponent(s); } catch (e) { return S
   if (!q) return;
   // 검색 대상: 표의 줄, 카드(몬스터・스킬), 퀘스트
   var units = $$("table.ft tbody tr, section.card, details.mon, details.q");
-  var texts = units.map(function (u) { return u.textContent.toLowerCase(); });
+  var texts = null, qdrops = $$("details.qdrop");
+  // 아이템: 펼칠 때 퀘스트 보수를 채운다
+  qdrops.forEach(function (d) { d.addEventListener("toggle", function () { if (d.open) more(function (m) { if (d.children.length === 1) d.insertAdjacentHTML("beforeend", m[d.closest("tr").id.slice(5)]); }); }); });
+  function readTexts(m) {
+    texts = units.map(function (u) { return u.textContent.toLowerCase(); });
+    if (m) qdrops.forEach(function (d) { // 아직 펼치지 않은 퀘스트 이름도 찾을 수 있게
+      if (d.children.length > 1) return;
+      var tr = d.closest("tr"), t = document.createElement("template"); t.innerHTML = m[tr.id.slice(5)]; texts[units.indexOf(tr)] += t.content.textContent.toLowerCase();
+    });
+  }
   var groups = $$("section.grp");
   var timer;
   function run() {
     var s = q.value.trim().toLowerCase(), n = 0;
+    if (s && !texts) { readTexts(window.MORE); if (moreSrc && !window.MORE) more(function (m) { readTexts(m); run(); }); }
     document.body.classList.toggle("searching", !!s); // 검색 중엔 낮・밤 모두 보여 줌
     units.forEach(function (u, i) {
       var hit = !s || texts[i].indexOf(s) >= 0;

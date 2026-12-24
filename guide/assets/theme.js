@@ -119,7 +119,7 @@
           }
         });
         if (t.classList.contains("items")) Array.prototype.forEach.call(t.tBodies[0].rows, function (r) { // 입수처가 긴 아이템은 접어 둔다
-          var c = r.cells[r.cells.length - 1]; if (c.querySelectorAll(".drop").length < 5) return;
+          var c = r.cells[r.cells.length - 1]; var qd = c.querySelector(".qdrop"); if (c.querySelectorAll(".drop").length + (qd ? +qd.getAttribute("data-n") : 0) < 5) return;
           var w = document.createElement("div"); while (c.firstChild) w.appendChild(c.firstChild); c.appendChild(w); w.className = "long"; fold(w, "입수 방법 모두 보기");
         });
         t.classList.add("stack");

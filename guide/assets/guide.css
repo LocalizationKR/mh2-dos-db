@@ -669,7 +669,7 @@ footer { margin-top:56px; padding:18px 0 8px; font-size:13px; line-height:1.8; }
   .tw:has(> table.stack) { overflow:visible; border:0; background:none; }
   table.stack, table.stack tbody { display:block; width:100% !important; min-width:0 !important; }
   table.stack thead, table.stack colgroup { display:none; }
-  table.stack tr { display:flex; flex-wrap:wrap; align-items:baseline; gap:5px 14px; padding:12px 14px; margin:0 0 8px; background:var(--card); border:1px solid var(--line); border-radius:10px; }
+  table.stack tr { display:flex; flex-wrap:wrap; align-items:baseline; gap:5px 14px; padding:12px 14px; margin:0 0 8px; background:var(--card); border:1px solid var(--line); border-radius:10px; content-visibility:auto; contain-intrinsic-size:auto 220px; } /* 화면 밖 카드는 가까이 갈 때 그린다 */
   .card table.stack tr { background:var(--bg); }
   table.stack td { display:block; flex:1 0 100%; min-width:0; max-width:100%; padding:0; border:0; white-space:normal; text-align:left; background:none; }
   table.stack td:first-child { white-space:normal; font-size:15px; }
