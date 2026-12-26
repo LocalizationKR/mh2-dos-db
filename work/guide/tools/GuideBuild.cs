@@ -1214,9 +1214,19 @@ public static class G
         return questLocsCache = res;
     }
     // 데이터에 없는 특별 등장 조건 (ＭＨ２@Wiki ジャンボ村 에서 확인)
-    static readonly Dictionary<string, string> QuestSpecial = new Dictionary<string, string> { { "水辺のダイミョウ", "「" + "유해를 잇는 자" + "」에서 다이묘자자미 등장 장면을 본 뒤" },
-        // 주민 의뢰 페이지(villagepeople_offers.ps1 라이벌 헌터)와 같은 조건
-        { "黒狼鳥の逆襲！", "촌장의 「촌장의 실력 시험」을 끝내고 PSP 「몬스터헌터 포터블」 연동 특전을 받은 뒤 <a class=\"xlink\" href=\"villagepeople.html#p2\">라이벌 헌터</a>에게서 받음 (클리어 뒤에는 마을 전체 친밀도 40pt마다 퀘스트 1번 동안 다시 나옴)" } };
+    static readonly Dictionary<string, string> QuestSpecial = new Dictionary<string, string> { { "水辺のダイミョウ", "「" + "유해를 잇는 자" + "」에서 다이묘자자미 등장 장면을 본 뒤" } };
+    // 점보 마을 긴급 의뢰 등의 받을 조건: 퀘스트 id → 조건. 내용은 villagepeople_offers.ps1 의 고정 의뢰와 같게 유지
+    static readonly Dictionary<string, string> QuestOffer = new Dictionary<string, string> {
+        { "q-jumbo-1-0-0", "공방 LV3일 때 공방 관계자 친밀도 합계가 20pt 단위를 넘으면, 다음 퀘스트 뒤 마을에 온 <a class=\"xlink\" href=\"villagepeople.html#p16\">용 장인</a>에게서 받음 (퀘스트 3번 동안 머묾)" },
+        { "q-jumbo-2-0-0", "촌장의 「촌장의 실력 시험」을 끝내고 PSP 「몬스터헌터 포터블」 연동 특전을 받은 뒤 <a class=\"xlink\" href=\"villagepeople.html#p2\">라이벌 헌터</a>에게서 받음 (클리어 뒤에는 마을 전체 친밀도 40pt마다 퀘스트 1번 동안 다시 나옴)" },
+        { "q-jumbo-2-0-1", "행상 할머니의 「행상 할머니의 부탁」을 끝낸 뒤 <a class=\"xlink\" href=\"villagepeople.html#p4\">용인족 언니</a>에게서 받음" },
+        { "q-jumbo-2-1-0", "프리 퀘스트에서 도스가레오스를 사냥한 뒤 <a class=\"xlink\" href=\"villagepeople.html#p0\">촌장</a>에게서 받음" },
+        { "q-jumbo-2-1-1", "「밀림을 가르는 폭우」를 클리어한 뒤 <a class=\"xlink\" href=\"villagepeople.html#p4\">용인족 언니</a>에게서 받음" },
+        { "q-jumbo-2-1-2", "「홍염 왕비」를 클리어한 뒤 <a class=\"xlink\" href=\"villagepeople.html#p0\">촌장</a>에게서 받음" },
+        { "q-jumbo-2-2-0", "잡화고양이의 「얼음산의 특산품」을 끝내고 용인족 언니와 대화한 뒤 <a class=\"xlink\" href=\"villagepeople.html#p0\">촌장</a>에게서 받음" },
+        { "q-jumbo-2-3-0", "용인족 언니의 「잊힌 땅으로」를 끝낸 뒤 <a class=\"xlink\" href=\"villagepeople.html#p0\">촌장</a>에게서 받음" },
+        { "q-jumbo-2-4-0", "「모래에 진 태양」을 클리어한 뒤 <a class=\"xlink\" href=\"villagepeople.html#p0\">촌장</a>에게서 받음" }
+    };
     static string CurLoc = "";
     static string RegionImg(string en)
     {
@@ -1269,6 +1279,7 @@ public static class G
         string req = S(q, "require"), spc; var lockl = new List<string>(); bool rule = req == "No armor allowed";
         if (req != "" && !rule) lockl.Add(P(req));
         if (CurLoc == "jumbo" && QuestSpecial.TryGetValue(S(q, "japanese"), out spc)) lockl.Add(spc);
+        if (QuestOffer.TryGetValue(qid, out spc)) lockl.Add(spc);
         string lockTxt = string.Join(" · ", lockl);
         sb.Append("<details class=\"q" + (lockl.Count > 0 ? " locked" : "") + "\" id=\"" + qid + "\"><summary><span class=\"qs\">" + (st > 0 ? string.Concat(Enumerable.Repeat("⭐", st)) : "") + "</span><span class=\"qt\">" + T(S(q, "japaneseTitle")) + " <b>" + T(S(q, "japanese")) + "</b>" + (lockl.Count > 0 ? "<span class=\"qlock\" title=\"조건: " + H(Regex.Replace(lockTxt, "<[^>]+>", "")) + "\" aria-label=\"조건 있음\">🔒</span>" : "") + "</span>");
         sb.Append("<span class=\"qm\">" + (S(q, "localeJapanese") != "" ? T(S(q, "localeJapanese")) + " · " : "") + T(S(q, "seasonJapanese")) + (S(q, "timeOfDayJapanese") != "" ? " · " + T(S(q, "timeOfDayJapanese")) : "") + " · " + H(S(q, "time")) + "분 · 계약금 " + Money(S(q, "fee")) + " · 보수 " + string.Join(" / ", money) + "</span></summary>\n<div class=\"qb\">");
