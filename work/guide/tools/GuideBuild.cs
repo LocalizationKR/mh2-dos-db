@@ -1214,7 +1214,9 @@ public static class G
         return questLocsCache = res;
     }
     // 데이터에 없는 특별 등장 조건 (ＭＨ２@Wiki ジャンボ村 에서 확인)
-    static readonly Dictionary<string, string> QuestSpecial = new Dictionary<string, string> { { "水辺のダイミョウ", "「" + "유해를 잇는 자" + "」에서 다이묘자자미 등장 장면을 본 뒤" } };
+    static readonly Dictionary<string, string> QuestSpecial = new Dictionary<string, string> { { "水辺のダイミョウ", "「" + "유해를 잇는 자" + "」에서 다이묘자자미 등장 장면을 본 뒤" },
+        // 주민 의뢰 페이지(villagepeople_offers.ps1 라이벌 헌터)와 같은 조건
+        { "黒狼鳥の逆襲！", "촌장의 「촌장의 실력 시험」을 끝내고 PSP 「몬스터헌터 포터블」 연동 특전을 받은 뒤 <a class=\"xlink\" href=\"villagepeople.html#p2\">라이벌 헌터</a>에게서 받음 (클리어 뒤에는 마을 전체 친밀도 40pt마다 퀘스트 1번 동안 다시 나옴)" } };
     static string CurLoc = "";
     static string RegionImg(string en)
     {
