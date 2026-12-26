@@ -85,6 +85,7 @@ u.lv { text-decoration:underline; text-decoration-thickness:2px; text-underline-
 ol.tips { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px 14px 8px 34px } ol.tips > li { margin:8px 0 } ol.best { margin:6px 0; padding-left:22px } ol.best li { margin:2px 0 }
 footer { margin-top:40px; color:var(--sub) }
 ul.sum { margin:6px 0 4px; padding-left:20px; font-size:15px } ul.sum li { margin:2px 0 }
+dl.qpt { display:grid; grid-template-columns:repeat(4,1fr); max-width:460px; margin:8px 0 14px; border:1px solid var(--line); border-radius:8px; overflow:hidden; text-align:center } dl.qpt div + div { border-left:1px solid var(--line) } dl.qpt dt { padding:5px 2px; font-size:12px; background:var(--head); white-space:nowrap } dl.qpt dd { margin:0; padding:5px 2px; font-size:17px; font-weight:700; color:var(--acc) }
 :root { --grn:#1f7a3a } :root[data-theme="dark"] { --grn:#6fd08c }
 .redb { color:var(--red); font-weight:700 } .lvup { color:var(--grn); font-weight:700 } .lvnpc { color:var(--grn) } .ptabs button.lvnpc { color:var(--grn); border-color:var(--grn) } .ptabs button.lvnpc.on { background:var(--grn); border-color:var(--grn); color:var(--bg) } .who { font-weight:700 } .pt { color:var(--sub); white-space:nowrap }
 .late { display:inline-block; font-size:11px; line-height:1.4; padding:0 6px; border-radius:9px; color:var(--acc); border:1px solid var(--acc); vertical-align:1px }

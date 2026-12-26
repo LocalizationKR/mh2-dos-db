@@ -121,7 +121,7 @@ foreach ($g in @(@('공방 할머니', 0, '공방', '공방'), @('조선소 대�
   $fixed[$g[0]] = $rows }
 
 A '<h2>마을 NPC별 의뢰</h2>'
-A ('<ul class="sum note"><li><span class="lvnpc"><b>초록 이름</b></span> = 주점・공방・항구 LV을 올려 주는 NPC</li><li><b>납품 의뢰</b> = NPC마다 정해진 아이템 목록에서 1~3종이 무작위로 나옴 (친밀도 = 아이템 pt 합)</li><li>납품 의뢰는 의뢰 퀘스트와 번갈아 나옴. 의뢰 퀘스트 친밀도는 ★1 6pt · ★2 8pt · ★3 10pt · ★4 12pt</li><li><span class="late">후반</span> = 촌장 ' + (Qn 5004) + ' 클리어 뒤 추가되는 아이템</li></ul>')
+A ('<ul class="sum note"><li><span class="lvnpc"><b>초록 이름</b></span>: 주점・공방・항구 LV을 올려 주는 NPC</li><li><span class="late">후반</span>: 촌장 ' + (Qn 5004) + ' 클리어 뒤 추가되는 아이템</li><li><b>납품 의뢰</b>: 정해진 아이템 중 1~3종이 무작위로 나옴. 친밀도는 아이템 pt의 합</li><li><b>의뢰 퀘스트</b>: 납품 의뢰와 번갈아 나옴. 친밀도는 퀘스트 난이도에 따라 다름</li></ul><dl class="qpt"><div><dt>⭐</dt><dd>6pt</dd></div><div><dt>⭐⭐</dt><dd>8pt</dd></div><div><dt>⭐⭐⭐</dt><dd>10pt</dd></div><div><dt>⭐⭐⭐⭐</dt><dd>12pt</dd></div></dl>')
 $order = @(); foreach ($kd in 0, 1, 2) { for ($i = 0; $i -lt 14; $i++) { if ($vNpc[$i].Kind -eq $kd) { $order += $i } } }
 A '<div class="ptabs">'
 foreach ($kd in 0, 1, 2) { A "<div class=""pgrp""><span class=""pk"">$($kindName[$kd])</span>"; foreach ($i in $order | Where-Object { $vNpc[$_].Kind -eq $kd }) { A "<button type=""button"" class=""$((LvC $people[$i]).Trim())"" data-p=""p$i"">$(Esc $people[$i])</button>" }; A '</div>' }
